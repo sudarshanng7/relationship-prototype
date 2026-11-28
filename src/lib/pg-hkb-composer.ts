@@ -62,6 +62,11 @@ export function extractRichBehavioralRelationship(bound: BoundSituation): {
     researchActivity?: string;
     outcomeChoice?: string;
     interferingActivity?: string;
+    triggeringCondition?: string;
+    consequenceState?: string;
+    postureLocation?: string;
+    postureEntity?: string;
+    preparationFor?: string;
   };
 } {
   const norm = bound.normalizedText.toLowerCase();
@@ -90,6 +95,11 @@ export function extractRichBehavioralRelationship(bound: BoundSituation): {
         researchActivity: ev.researchActivity,
         outcomeChoice: ev.outcomeChoice,
         interferingActivity: ev.interferingActivity,
+        triggeringCondition: ev.triggeringCondition,
+        consequenceState: ev.consequenceState,
+        postureLocation: ev.postureLocation,
+        postureEntity: ev.postureEntity,
+        preparationFor: ev.preparationFor,
       },
     };
   }
@@ -1446,21 +1456,23 @@ export function realizeCompositionalIdeaPlan(
       : `Establishing an official nocturnal digital residency where sleep is repeatedly postponed for critical viral updates.`;
   }
 
-  // 29. Sleep Media Dependency / Television As Sleep Aid (Cat 8)
-  if (relationship === "sleep_media_dependency") {
+  // 29. Environmental State Transition Contrast (e.g. falls asleep with television on but wakes up when turned off)
+  if (relationship === "environmental_state_transition" || relationship === "sleep_media_dependency") {
+    const stimulus = details.primaryEntity || "the television";
+    const consequence = details.consequenceState || "waking up";
     if (idea.tone === "gentle") {
       return variant === 0
-        ? `Finding comfort in the familiar ambient hum of the television to help welcome deep sleep.`
-        : `Using the gentle nighttime glow of the screen as a steady, reliable bedtime companion.`;
+        ? `Finding comfort in the ambient presence of ${stimulus}, where even the quietest silence instantly announces itself.`
+        : `Using ${stimulus} as a trusted soothing backdrop, noticing right away the exact second the room falls quiet.`;
     }
     if (idea.tone === "playful") {
       return variant === 0
-        ? `Employing a 55-inch television screen as an extravagant, high-definition electronic nightlight.`
-        : `Requiring a full cable broadcast lineup to softly narrate the transition into dreamland.`;
+        ? `Requiring ${stimulus} as an active audio-visual sleep contract, immediately triggering ${consequence} the moment someone hits power.`
+        : `Treating ${stimulus} like a physiological life-support monitor where turning it off sounds an instantaneous wake-up siren.`;
     }
     return variant === 0
-      ? `Demanding a continuous national television broadcast network solely to operate as an ambient bedroom sleep aid.`
-      : `Designating the late-night television schedule an indispensable physiological requirement for nighttime rest.`;
+      ? `Operating under a biological lock mechanism that achieves deep sleep only while ${stimulus} plays, but sounds a national emergency when switched off.`
+      : `Filing a constitutional injunction against turning off ${stimulus}, because the silence is apparently loud enough to shatter slumber instantly.`;
   }
 
   // 30. Damp Laundry in Washer Drum / Delayed Unloading (Cat 1)
@@ -1497,6 +1509,68 @@ export function realizeCompositionalIdeaPlan(
       : `Submitting a formal request to map the supermarket aisles as an official national scenic trail network.`;
   }
 
+  // 32. Generalized Post-Event Omission (Expected action omitted following an event)
+  if (relationship === "post_event_omission" || relationship === "hygiene_omission_avoidance") {
+    let omittedAct = details.omittedAction || (details.actionVerb ? `${details.actionVerb} ${details.primaryEntity || "things"}` : "the expected routine");
+    // Ensure gerund or base form agreements: e.g. "wiping the kitchen counter"
+    omittedAct = omittedAct.replace(/\b(?:wipes?|cleans?|washes?|locks?)\b/i, (m) => m.toLowerCase().startsWith("wipe") ? "wiping" : m.toLowerCase().startsWith("clean") ? "cleaning" : m.toLowerCase().startsWith("wash") ? "washing" : m.toLowerCase().startsWith("lock") ? "locking" : m);
+    const triggeringEvt = details.triggeringCondition || details.taskTarget || "arriving";
+    const isDomesticReturn = /\b(coming|arriving|outside|door|home|work)\b/i.test(triggeringEvt);
+    if (idea.tone === "gentle") {
+      return variant === 0
+        ? (isDomesticReturn
+            ? `Welcoming partner home with open warmth, gently easing into ${omittedAct} once settled after ${triggeringEvt}.`
+            : `Allowing everyday moments to unfold with patient calm, gently returning to ${omittedAct} after ${triggeringEvt}.`)
+        : `Giving things a quiet moment to settle after ${triggeringEvt} before turning attention to ${omittedAct}.`;
+    }
+    if (idea.tone === "playful") {
+      return variant === 0
+        ? `Treating ${omittedAct} after ${triggeringEvt} like an optional terms-of-service agreement that got happily skipped.`
+        : `Approaching ${triggeringEvt} like a visiting dignitary who considers ${omittedAct} purely ceremonial fine print.`;
+    }
+    return variant === 0
+      ? `Declaring personal biological immunity from ${triggeringEvt} the moment the threshold is crossed, firmly vetoing ${omittedAct}.`
+      : `Operating under an executive decree that whatever happened during ${triggeringEvt} magically resets without needing ${omittedAct}.`;
+  }
+
+  // 33. Generalized Persistent Physical Positioning / Sprawling
+  if (relationship === "persistent_physical_positioning" || relationship === "furniture_posture_relaxation") {
+    const positionedItem = details.postureEntity || details.taskTarget || "belongings";
+    const surfaceLoc = details.postureLocation || details.primaryEntity || "the furniture";
+    if (idea.tone === "gentle") {
+      return variant === 0
+        ? `Making the most of ${surfaceLoc} for maximum, unhurried relaxation, letting ${positionedItem} rest in comfort.`
+        : `Finding the coziest configuration on ${surfaceLoc} to unwind completely, giving ${positionedItem} a soft landing.`;
+    }
+    if (idea.tone === "playful") {
+      return variant === 0
+        ? `Treating ${surfaceLoc} like a dedicated horizontal lounge where ${positionedItem} hold permanent reserved seating rights.`
+        : `Adopting an ergonomic alignment that designates ${surfaceLoc} an official resting pavilion for ${positionedItem}.`;
+    }
+    return variant === 0
+      ? `Annexing the entire ${surfaceLoc} under an official declaration of total horizontal sovereignty for ${positionedItem}.`
+      : `Establishing an uncontested domestic commonwealth where ${positionedItem} command ninety percent of ${surfaceLoc}.`;
+  }
+
+  // 34. Generalized Preparation Delay Relative to an Expected Event
+  if (relationship === "event_preparation_delay" || relationship === "preparation_dressing_delay") {
+    const prepAct = details.actionVerb || "getting ready";
+    const targetEvent = details.preparationFor || details.primaryEntity || "the occasion";
+    if (idea.tone === "gentle") {
+      return variant === 0
+        ? `Taking all the time needed for ${prepAct} so leaving for ${targetEvent} feels thoughtful and calm.`
+        : `Approaching preparation for ${targetEvent} with thorough care, letting ${prepAct} find its natural, peaceful pace.`;
+    }
+    if (idea.tone === "playful") {
+      return variant === 0
+        ? `Treating ${prepAct} for ${targetEvent} like a high-fashion runway finale that refuses to rush for the schedule.`
+        : `Operating on a glamorous red-carpet timetable where arrival times for ${targetEvent} are purely decorative guidelines.`;
+    }
+    return variant === 0
+      ? `Declaring full temporal independence from ${targetEvent}, letting ${prepAct} stretch into historic folklore.`
+      : `Submitting a formal request to the organizers of ${targetEvent} to delay proceedings until ${prepAct} achieves absolute perfection.`;
+  }
+
   // 28. Repetition & Frequency Habits (e.g. Cleans tiny silverware but sidesteps heavy roasting pan)
   if (relationship === "repetition_frequency") {
     const isAvoided = bound.actionPolarity === "avoided" || /\b(?:sidesteps?|skips?|leaves? behind|avoids?)\b/i.test(norm);
@@ -1515,19 +1589,20 @@ export function realizeCompositionalIdeaPlan(
         ? `Granting the ${target} sovereign diplomatic immunity from the sponge under official household decree.`
         : `Designating the ${target} an untouchable archaeological relic requiring specialized museum clearance to wash.`;
     }
+    const safeTarget = (target && !/^(?:routine|things|stuff|habit)$/i.test(target)) ? target : "daily routine";
     if (idea.tone === "gentle") {
       return variant === 0
-        ? `Quietly honoring a familiar rhythm with the ${target}, returning to it with steady consistency.`
-        : `Finding comforting predictability in how the ${target} is handled day after day.`;
+        ? `Quietly honoring a familiar rhythm with ${safeTarget}, returning to it with steady consistency.`
+        : `Finding comforting predictability in how ${safeTarget} is handled day after day.`;
     }
     if (idea.tone === "playful") {
       return variant === 0
-        ? `Practicing the ${target} routine with the clockwork precision of a seasoned train conductor.`
-        : `Approaching the ${target} with ritual dedication, turning everyday repetition into high art.`;
+        ? `Practicing the ${safeTarget} with the clockwork precision of a seasoned train conductor.`
+        : `Approaching ${safeTarget} with ritual dedication, turning everyday repetition into high art.`;
     }
     return variant === 0
-      ? `Establishing a permanent ceremonial calendar where the ${target} takes center stage on endless repeat.`
-      : `Promoting the ${target} habit to an inviolable municipal ordinance observed without exception.`;
+      ? `Establishing a permanent ceremonial calendar where ${safeTarget} takes center stage on endless repeat.`
+      : `Promoting the ${safeTarget} habit to an inviolable municipal ordinance observed without exception.`;
   }
 
   // 29. Pacing Slow / Leisurely Departure / Immersion (e.g. 50 minute shower, vanity bulbs, blanket pretzel)
@@ -1596,19 +1671,20 @@ export function realizeCompositionalIdeaPlan(
         ? `Demanding a gripping two-hour cinematic masterpiece purely to utilize the introductory dialogue as a sleep aid.`
         : `Securing exclusive screening rights to the movie only to enter a deep restorative hibernation eight minutes in.`;
     }
+    const safeTarget = (target && !/^(?:routine|things|stuff|habit)$/i.test(target)) ? target : "the daily schedule";
     if (idea.tone === "gentle") {
       return variant === 0
-        ? `Granting ${target} an unhurried, measured pace that respects natural timing.`
+        ? `Granting ${safeTarget} an unhurried, measured pace that respects natural timing.`
         : `Allowing everyday moments to unfold with patient, unpressured calm.`;
     }
     if (idea.tone === "playful") {
       return variant === 0
-        ? `Treating the ${target} timeline like a scenic country detour that steadfastly refuses to check the clock.`
+        ? `Treating ${safeTarget} like a scenic country detour that steadfastly refuses to check the clock.`
         : `Operating on a relaxed domestic timezone that views deadlines as purely conversational suggestions.`;
     }
     return variant === 0
-      ? `Declaring absolute time independence for the ${target}, letting seconds stretch into historic epochs.`
-      : `Submitting a formal petition to slow down the rotation of the earth to accommodate the ${target} schedule.`;
+      ? `Declaring absolute time independence for ${safeTarget}, letting seconds stretch into historic epochs.`
+      : `Submitting a formal petition to slow down the rotation of the earth to accommodate ${safeTarget}.`;
   }
 
   // 30. Quantity Insufficient (e.g. splash of milk called an artisan latte)
@@ -1852,6 +1928,46 @@ export function generateCompositionalPlanIdeas(
       gentle: { mech: "mech_harmless_personification", meta: "meta_zen_temple", planType: "observation" },
       playful: { mech: "mech_observational_parody", meta: "meta_public_broadcasting", planType: "analogy_comparison" },
       exaggerated: { mech: "mech_comic_escalation", meta: "meta_broadway_musical", planType: "scale_distortion" },
+    },
+    environmental_state_transition: {
+      gentle: { mech: "mech_harmless_personification", meta: "meta_zen_temple", planType: "observation" },
+      playful: { mech: "mech_observational_parody", meta: "meta_public_broadcasting", planType: "analogy_comparison" },
+      exaggerated: { mech: "mech_comic_escalation", meta: "meta_broadway_musical", planType: "scale_distortion" },
+    },
+    post_event_omission: {
+      gentle: { mech: "mech_understatement_minimalism", meta: "meta_zen_temple", planType: "observation" },
+      playful: { mech: "mech_observational_parody", meta: "meta_fictional_administration", planType: "analogy_comparison" },
+      exaggerated: { mech: "mech_fictional_jurisdiction_incredulity", meta: "meta_high_court", planType: "mock_declaration" },
+    },
+    persistent_physical_positioning: {
+      gentle: { mech: "mech_harmless_personification", meta: "meta_thermal_spa", planType: "observation" },
+      playful: { mech: "mech_observational_parody", meta: "meta_furniture_architecture", planType: "analogy_comparison" },
+      exaggerated: { mech: "mech_comic_escalation", meta: "meta_ancient_rome", planType: "scale_distortion" },
+    },
+    event_preparation_delay: {
+      gentle: { mech: "mech_zen_minimalism", meta: "meta_fashion_runway", planType: "observation" },
+      playful: { mech: "mech_observational_parody", meta: "meta_broadway_musical", planType: "analogy_comparison" },
+      exaggerated: { mech: "mech_scale_acoustic_distortion", meta: "meta_airline_flight", planType: "scale_distortion" },
+    },
+    incomplete_state_restoration: {
+      gentle: { mech: "mech_harmless_personification", meta: "meta_zen_temple", planType: "gentle_personification" },
+      playful: { mech: "mech_timing_anticlimax", meta: "meta_fictional_administration", planType: "analogy_comparison" },
+      exaggerated: { mech: "mech_fictional_jurisdiction_incredulity", meta: "meta_high_court", planType: "mock_declaration" },
+    },
+    hygiene_omission_avoidance: {
+      gentle: { mech: "mech_understatement_minimalism", meta: "meta_zen_temple", planType: "observation" },
+      playful: { mech: "mech_observational_parody", meta: "meta_fictional_administration", planType: "analogy_comparison" },
+      exaggerated: { mech: "mech_fictional_jurisdiction_incredulity", meta: "meta_high_court", planType: "mock_declaration" },
+    },
+    furniture_posture_relaxation: {
+      gentle: { mech: "mech_harmless_personification", meta: "meta_thermal_spa", planType: "observation" },
+      playful: { mech: "mech_observational_parody", meta: "meta_furniture_architecture", planType: "analogy_comparison" },
+      exaggerated: { mech: "mech_comic_escalation", meta: "meta_ancient_rome", planType: "scale_distortion" },
+    },
+    preparation_dressing_delay: {
+      gentle: { mech: "mech_zen_minimalism", meta: "meta_fashion_runway", planType: "observation" },
+      playful: { mech: "mech_observational_parody", meta: "meta_broadway_musical", planType: "analogy_comparison" },
+      exaggerated: { mech: "mech_scale_acoustic_distortion", meta: "meta_airline_flight", planType: "scale_distortion" },
     },
     damp_laundry_standby: {
       gentle: { mech: "mech_harmless_personification", meta: "meta_monastery_retreat", planType: "observation" },
@@ -2153,7 +2269,7 @@ export function composeFromPgHkb(
   bound: BoundSituation,
   seedModifier: number = 0
 ): PgHkbCompositionResult | null {
-  if (bound.outcomeType === "clarification_needed") {
+  if (bound.outcomeType !== "playful_angles") {
     return null;
   }
 
@@ -2196,7 +2312,7 @@ export function composeFromPgHkb(
 
       // Enforce strict Action-Polarity Compatibility
       const pols: string[] = c.pols || ["active", "repeated"];
-      if (!pols.includes(bound.actionPolarity) && opp === c.opp) {
+      if (!pols.includes(bound.actionPolarity)) {
         return false;
       }
       // Also block compositional fallbacks if active scrubbing clashes with soaking words
@@ -2309,13 +2425,14 @@ export function composeFromPgHkb(
   // Section 5: Bounded Candidate Exploration & Structured Humour Idea Generation
   const extractedBehavior = extractRichBehavioralRelationship(bound);
   // High-order behavioral dynamics take precedence over static object templates across ANY category or frame!
-  const hasHighOrderDynamic = extractedBehavior.relationship !== "grounded_habit";
-  const isCompositionalOpportunity = opp === "compositional_habit" || bound.frameId.startsWith("frame_parent_") || hasHighOrderDynamic;
+  const hasHighOrderDynamic = extractedBehavior.relationship !== "grounded_habit" &&
+    extractedBehavior.relationship !== "repetition_frequency";
 
   const exploreHumourIdeas = (targetTone: "gentle" | "playful" | "exaggerated"): HumourIdea[] => {
     // If the situation has a high-order dynamic or is routed to compositional_habit/parent frames,
     // generate dynamic HumourIdea objects directly from behavioral relationships, mechanisms, and metaphors!
-    if (isCompositionalOpportunity && extractedBehavior.relationship !== "grounded_habit") {
+    if (hasHighOrderDynamic && (extractedBehavior.relationship !== "action_omission" ||
+        extractedBehavior.details.omittedAction)) {
       const dynamicIdeas = generateCompositionalPlanIdeas(bound, targetTone, extractedBehavior);
       if (dynamicIdeas.length > 0) {
         return dynamicIdeas;
@@ -2325,18 +2442,28 @@ export function composeFromPgHkb(
     const oppMatches = compatible.filter((c) => c.t === targetTone && c.opp === opp);
     let pool = oppMatches;
     if (pool.length === 0 || (pool.length === 1 && seed > 0 && bound.sensitivity === "ordinary_quirk")) {
-      const altHabit = compatible.filter((c) => c.t === targetTone && c.opp === "compositional_habit" && (!c.pols || c.pols.includes(bound.actionPolarity)));
+      // Disallow generic noun-only templates (pgc3_204..206) from compositional_habit pool in free-text generation
+      const altHabit = compatible.filter((c) =>
+        c.t === targetTone &&
+        c.opp === "compositional_habit" &&
+        !c.id.startsWith("pgc3_204") &&
+        !c.id.startsWith("pgc3_205") &&
+        !c.id.startsWith("pgc3_206") &&
+        (!c.pols || c.pols.includes(bound.actionPolarity))
+      );
       if (altHabit.length > 0) {
         pool = [...pool, ...altHabit];
       }
     }
     if (pool.length === 0) {
-      pool = compatible.filter((c) => c.t === targetTone && (!c.pols || c.pols.includes(bound.actionPolarity)));
+      pool = compatible.filter((c) =>
+        c.t === targetTone &&
+        !c.id.startsWith("pgc3_204") &&
+        !c.id.startsWith("pgc3_205") &&
+        !c.id.startsWith("pgc3_206") &&
+        (!c.pols || c.pols.includes(bound.actionPolarity))
+      );
     }
-    if (pool.length === 0) {
-      pool = compatible.filter((c) => c.t === targetTone);
-    }
-
     return pool.map((c) => {
       const relScore = scoreRelationalAlignment(c);
       const behavioralRel = isSlowSituation

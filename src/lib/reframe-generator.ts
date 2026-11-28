@@ -3,8 +3,12 @@ import type { ReframeMetadata } from "./semantic-classifier.ts";
 import { interpretSituation, type InterpretedSituation } from "./situation-interpreter.ts";
 import { composeAngles } from "./tone-composer.ts";
 import { validateReframeQuality } from "./reframe-quality-guard.ts";
-import { bindSituation, evaluateSafety, type BoundSituation } from "./knowledge-resolver.ts";
-import { composeFromPgHkb, type CandidateProvenance } from "./pg-hkb-composer.ts";
+import { bindSituation, type BoundSituation } from "./knowledge-resolver.ts";
+import { validateCandidateIntegrity, type CandidateProvenance } from "./pg-hkb-composer.ts";
+import { extractSystemicGtvhSituation, projectGroundedFactualProposition } from "./gtvh/systemic_semantic_parser.ts";
+import { generateSymbolicGtvh } from "./gtvh/symbolic_gtvh_generator.ts";
+import { generateKnowledgeAngles, generateRelationshipExperiment, generateScalarAngles } from "./gtvh/relationship-experiment.ts";
+import { parseToCanonicalSemantics } from "./semantic-parser.ts";
 
 export type EngineMode = "authoritative" | "legacy_rollback";
 export const AUTHORITATIVE_ENGINE_MODE: EngineMode = "authoritative";
@@ -66,13 +70,13 @@ export interface GenerateLighterAnglesResult {
  * Determines the Stage 2 outcome honoring universal safety & clarification rules.
  */
 export function determineReframeOutcome(
-  situationOrBound: InterpretedSituation | BoundSituation,
+  situationOrBound: InterpretedSituation | BoundSituation | undefined,
   angles: ReframeAngles,
   boundOverride?: BoundSituation,
   provenance?: CandidateProvenance
 ): ReframeOutcome {
-  const bound = boundOverride || ("resolutionLevel" in situationOrBound ? situationOrBound : undefined);
-  const sit = "resolutionLevel" in situationOrBound ? undefined : situationOrBound;
+  const bound = boundOverride || (situationOrBound && "resolutionLevel" in situationOrBound ? situationOrBound : undefined);
+  const sit = situationOrBound && !("resolutionLevel" in situationOrBound) ? situationOrBound : undefined;
 
   if (
     sit?.sensitivity === "serious" ||
@@ -92,7 +96,8 @@ export function determineReframeOutcome(
   }
 
   // Understood situation but humor coverage is not available
-  if (bound && bound.resolutionLevel <= 3 && !provenance && bound.outcomeType === "clarification_needed" && bound.diagnostic?.generalFailureCategory === "unsupported_construction") {
+  if (bound?.outcomeType === "understood_unavailable_humor" ||
+      (bound?.outcomeType === "clarification_needed" && bound.diagnostic.generalFailureCategory === "unsupported_construction")) {
     return {
       type: "understood_unavailable_humor",
       unavailableReason: "humor_not_covered",
@@ -119,6 +124,9 @@ export function determineReframeOutcome(
       provenance,
     };
   }
+  if (!bound && !sit) {
+    return { type: "clarification_needed", unavailableReason: "meaning_unclear", angles };
+  }
   return {
     type: "playful_angles",
     angles,
@@ -128,13 +136,86 @@ export function determineReframeOutcome(
   };
 }
 
-/**
- * Single authoritative generation pass using PG-RKB + PG-HKB (with ZERO legacy interception).
- */
+function labelAngles(angles: Record<ReframeToneKey, string>): ReframeAngles {
+  return {
+    gentle: { toneLabel: "Gentle and cute", icon: "🌱", text: angles.gentle },
+    playful: { toneLabel: "More playful", icon: "🎭", text: angles.playful },
+    exaggerated: { toneLabel: "Slightly exaggerated", icon: "📢", text: angles.exaggerated },
+  };
+}
+
+function nonPlayfulAngles(bound?: BoundSituation): ReframeAngles {
+  if (bound?.outcomeType === "respectful_reflection") {
+    return labelAngles({
+      gentle: "Your safety and comfort matter. You can keep this as a private reflection.",
+      playful: "You can give yourself time and space to reflect.",
+      exaggerated: "You can take this seriously and decide what feels right for you.",
+    });
+  }
+  if (bound?.outcomeType === "understood_unavailable_humor" ||
+      bound?.diagnostic.generalFailureCategory === "unsupported_construction") {
+    return labelAngles({
+      gentle: "We don't have a lighter angle that fits this moment.",
+      playful: "You can keep the original wording.",
+      exaggerated: "It's okay to leave this moment as it is.",
+    });
+  }
+  return labelAngles({
+    gentle: bound?.clarificationMessage || "A little more context could help us understand what happened.",
+    playful: "Adding one or two extra words will help avoid guessing the wrong angle.",
+    exaggerated: "You can add a detail or keep the original wording.",
+  });
+}
+
+/** Exposes the production semantic path without invoking a humor composer. */
+export function interpretReframeSemantics(text: string) {
+  const trimmed = text.trim();
+  if (!trimmed) return undefined;
+  const resolved = bindSituation(trimmed);
+  if (resolved.outcomeType === "respectful_reflection" ||
+      resolved.sensitivity === "boundary_concern" || resolved.sensitivity === "serious_unsafe") {
+    return { bound: resolved };
+  }
+
+  // A domain or humor classification is not a prerequisite for parsing
+  // source facts. Explicit denials retain the resolver's non-event handling.
+  if (resolved.diagnostic.explicitNonOccurrence) {
+    return { bound: resolved };
+  }
+  const actionHints = new Set(resolved.allConcepts.flatMap((concept) =>
+    concept.conceptType === "action" || concept.conceptType === "behavior" ? [concept.surfaceText] : [],
+  ));
+  const canonical = parseToCanonicalSemantics(trimmed, actionHints, resolved);
+  const event = canonical.groundedEvent;
+  const grounded = event && !event.negation && Boolean(event.actorSurface);
+  const unresolvedDomain = ["known_entity_unknown_behavior", "unclear_relationship", "uninterpretable_input"]
+    .includes(resolved.diagnostic.generalFailureCategory);
+  const understood = resolved.outcomeType === "clarification_needed" && unresolvedDomain && grounded;
+  const bound: BoundSituation = event ? {
+    ...resolved,
+    groundedEvent: event,
+    outcomeType: understood ? "understood_unavailable_humor" : resolved.outcomeType,
+    clarificationMessage: understood ? undefined : resolved.clarificationMessage,
+    diagnostic: understood ? { ...resolved.diagnostic, clarificationRequested: false } : resolved.diagnostic,
+  } : resolved;
+  const explicitLink = canonical.events[0]?.sourceForm ? canonical.relations[0] : undefined;
+  const proposition = explicitLink && event
+    ? {
+      ...projectGroundedFactualProposition(event),
+      relatedEvent: canonical.events.find(({ id }) => id === explicitLink.targetEventId),
+      eventRelationship: explicitLink,
+    }
+    : resolved.outcomeType === "playful_angles" && !explicitLink
+      ? extractSystemicGtvhSituation(trimmed, resolved, event)
+      : event ? projectGroundedFactualProposition(event) : undefined;
+  return { bound, canonical, explicitLink, proposition: proposition ? { ...proposition, context: canonical.context, events: canonical.events, relations: canonical.relations } : undefined };
+}
+
 export function generateAuthoritativeDetails(
   text: string,
   seedModifier: number = 0,
-  engineMode: EngineMode = AUTHORITATIVE_ENGINE_MODE
+  engineMode: EngineMode = AUTHORITATIVE_ENGINE_MODE,
+  trace?: (stage: string) => void,
 ): {
   angles: ReframeAngles;
   bound?: BoundSituation;
@@ -143,129 +224,144 @@ export function generateAuthoritativeDetails(
   enginePath: "knowledge_enriched" | "legacy_rollback";
 } {
   const trimmed = text.trim();
+  const enginePath = engineMode === "legacy_rollback" ? "legacy_rollback" : "knowledge_enriched";
+  if (!trimmed) return { angles: nonPlayfulAngles(), enginePath };
 
-  if (!trimmed) {
-    return {
-      angles: {
-        gentle: {
-          toneLabel: "Gentle and cute",
-          icon: "🌱",
-          text: "A quiet moment of peaceful rest together.",
-        },
-        playful: {
-          toneLabel: "More playful",
-          icon: "🎭",
-          text: "Taking a scenic detour through our afternoon routine.",
-        },
-        exaggerated: {
-          toneLabel: "Slightly exaggerated",
-          icon: "📢",
-          text: "A gentle pause while today slows down to a cozy stroll.",
-        },
-      },
-      enginePath: engineMode === "legacy_rollback" ? "legacy_rollback" : "knowledge_enriched",
-    };
+  const semantics = engineMode === "authoritative" ? interpretReframeSemantics(trimmed) : undefined;
+  const bound = semantics?.bound || bindSituation(trimmed);
+  if (bound.outcomeType !== "playful_angles") {
+    trace?.(bound.outcomeType);
+    return { angles: nonPlayfulAngles(bound), bound, enginePath };
   }
 
-  // Explicit legacy comparison / rollback mode only (never executed by default authoritative path)
-  if (engineMode === "legacy_rollback") {
-    const legacySit = interpretSituation(trimmed);
-    const safety = evaluateSafety(trimmed, legacySit.normalizedText);
-    if (safety.outcomeType === "respectful_reflection") {
-      legacySit.sensitivity = safety.sensitivity === "serious_unsafe" ? "serious" : "boundary";
+  const valid = (angles: Record<ReframeToneKey, string>) => {
+    if (!validateCandidateIntegrity(angles, bound)) {
+      trace?.("integrity_rejection");
+      return false;
     }
-    const rawAngles = composeAngles(legacySit, seedModifier);
-    const validation = validateReframeQuality(rawAngles, legacySit);
-    return {
-      angles: {
-        gentle: { toneLabel: "Gentle and cute", icon: "🌱", text: validation.validatedAngles.gentle },
-        playful: { toneLabel: "More playful", icon: "🎭", text: validation.validatedAngles.playful },
-        exaggerated: { toneLabel: "Slightly exaggerated", icon: "📢", text: validation.validatedAngles.exaggerated },
-      },
-      legacySituation: legacySit,
-      enginePath: "legacy_rollback",
-    };
-  }
-
-  // AUTHORITATIVE SINGLE-PASS ENGINE (PG-RKB + PG-HKB) — Zero duplicate legacy passes!
-  const bound = bindSituation(trimmed);
-  let rawAngles = {
-    gentle: "A quiet pause while everyday life sorts itself out.",
-    playful: "Adding a tiny bit more detail could help match this moment accurately.",
-    exaggerated: "Two extra words will make sure we picture the exact situation cleanly.",
+    if (!validateReframeQuality(angles, bound).isValid) {
+      trace?.("quality_rejection");
+      return false;
+    }
+    return true;
   };
-  let provenance: CandidateProvenance | undefined = undefined;
 
-  if (bound.outcomeType === "respectful_reflection") {
-    const hkbResult = composeFromPgHkb(bound, seedModifier);
-    if (hkbResult) {
-      rawAngles = {
-        gentle: hkbResult.gentle,
-        playful: hkbResult.playful,
-        exaggerated: hkbResult.exaggerated,
-      };
-      provenance = hkbResult.provenance;
-    } else {
-      rawAngles = {
-        gentle: "A calm space where your personal boundaries and comfort deserve full respect.",
-        playful: "Honoring personal pace without pressure—your comfort and choice always come first.",
-        exaggerated: "Respecting clear boundaries matters most; taking space to reflect privately is completely valid.",
-      };
-    }
-  } else if (bound.outcomeType !== "clarification_needed") {
-    const hkbResult = composeFromPgHkb(bound, seedModifier);
-    if (hkbResult) {
-      rawAngles = {
-        gentle: hkbResult.gentle,
-        playful: hkbResult.playful,
-        exaggerated: hkbResult.exaggerated,
-      };
-      provenance = hkbResult.provenance;
-    } else {
-      // Composition failed or no compatible construction exists:
-      // DO NOT claim successful playful angles! Demote outcomeType to clarification_needed
-      bound.outcomeType = "clarification_needed";
-      bound.clarificationMessage =
-        bound.clarificationMessage ||
-        `A little more context? A few extra words could help us understand what actually happened.`;
-      rawAngles = {
-        gentle: bound.clarificationMessage,
-        playful: "Adding one or two extra words will help avoid guessing the wrong angle.",
-        exaggerated: "Just a quick detail is needed before turning this moment into a lighter perspective.",
-      };
+  if (engineMode === "legacy_rollback") {
+    const legacySituation = interpretSituation(trimmed);
+    if (!legacySituation.ambiguity && legacySituation.sensitivity !== "serious" &&
+        legacySituation.sensitivity !== "boundary") {
+      const angles = composeAngles(legacySituation, seedModifier);
+      if (valid(angles)) return { angles: labelAngles(angles), bound, legacySituation, enginePath };
     }
   } else {
-    rawAngles = {
-      gentle: bound.clarificationMessage || "A little more context will help us match what actually happened.",
-      playful: "Adding one or two extra words will help avoid guessing the wrong angle.",
-      exaggerated: "Just a quick detail is needed before turning this moment into a lighter perspective.",
-    };
+    const { canonical, explicitLink, proposition: factual } = semantics || {};
+    // The omitted adjunct remains in the authoritative graph. Legacy
+    // realization can still inspect the complete source for quiet activities.
+    const adjunct = explicitLink?.marker.toLowerCase() === "without";
+    const proposition = adjunct ? extractSystemicGtvhSituation(trimmed, bound) : factual;
+    let backgroundOnly = false;
+    if (canonical) {
+      const relationship = generateRelationshipExperiment(canonical, bound, Boolean(explicitLink));
+      if (explicitLink && relationship.outcome === "unavailable") trace?.("no_relationship_plan");
+      if (relationship?.outcome === "playful") {
+        const { gentle, playful, exaggerated } = relationship.angles;
+        const angles = { gentle: gentle.text, playful: playful.text, exaggerated: exaggerated.text };
+        if (valid(angles)) {
+          return {
+            angles: labelAngles(angles),
+            bound,
+            provenance: {
+              frameId: bound.frameId,
+              frameName: bound.frameName,
+              resolutionLevel: bound.resolutionLevel,
+              actionPolarity: bound.actionPolarity,
+              humorOpportunity: relationship.incongruity,
+              humorFamilies: [gentle.metaphorFamily, playful.metaphorFamily, exaggerated.metaphorFamily],
+              boundRoles: {},
+              modifiers: [],
+              contexts: [explicitLink?.type || relationship.incongruity],
+              mechanismIds: [gentle.mechanism, playful.mechanism, exaggerated.mechanism],
+              constructionIds: ["gtvh_relationship_composition"],
+              sensitivity: bound.sensitivity,
+              knowledgeSourcesUsed: [...bound.knowledgeSourcesUsed, "gtvh_hkb"],
+            },
+            enginePath,
+          };
+        }
+      }
+      backgroundOnly = relationship.outcome === "unavailable" && relationship.reason === "Unsupported event relationship";
+
+    }
+
+    if ((!explicitLink || adjunct) && proposition?.targetEntity && proposition.targetEntity !== "item" && proposition.behavioralDynamic !== "general_quirk") {
+      // Keep the existing measured-activity realizer's phrase input while
+      // exposing separate action and object fields in the semantic handoff.
+      const activity = proposition.groundedEvent;
+      const realizationInput = proposition.behavioralDynamic === "measured_activity_duration" &&
+        activity?.directObject && activity.duration
+        ? { ...proposition, primaryAction: [activity.predicate, activity.directObject, proposition.actualLocation].filter(Boolean).join(" ") }
+        : proposition;
+      const angles = generateSymbolicGtvh(realizationInput);
+      if (valid(angles)) {
+        return {
+          angles: labelAngles(angles),
+          bound,
+          provenance: {
+            frameId: bound.frameId,
+            frameName: bound.frameName,
+            resolutionLevel: bound.resolutionLevel,
+            actionPolarity: bound.actionPolarity,
+            humorOpportunity: angles.provenance.dynamic,
+            humorFamilies: [angles.provenance.scriptOpposition],
+            boundRoles: { target: proposition.targetEntity, actor: proposition.actor },
+            modifiers: [proposition.actualLocation, proposition.duration].filter((fact): fact is string => Boolean(fact)),
+            contexts: [angles.provenance.dynamic],
+            mechanismIds: [angles.provenance.logicalMechanism],
+            constructionIds: ["gtvh_symbolic_composition"],
+            sensitivity: bound.sensitivity,
+            knowledgeSourcesUsed: ["gtvh_rkb", "gtvh_hkb"],
+          },
+          enginePath,
+        };
+      }
+    }
+
+    const grounded = canonical?.groundedEvent;
+    if (!grounded) trace?.("no_grounded_root");
+    const related = explicitLink && canonical?.events.find(({ id }) => id === explicitLink.targetEventId);
+    const scalar = grounded && (!explicitLink || backgroundOnly)
+      ? generateScalarAngles(grounded, bound, related, explicitLink) : undefined;
+    const validatedScalar = scalar && valid(scalar.angles) ? scalar : undefined;
+    const creative = !validatedScalar && grounded
+      ? generateKnowledgeAngles(grounded, bound, explicitLink, related, trace) : undefined;
+    const plan = validatedScalar || (creative && valid(creative.angles) ? creative : undefined);
+    if (plan) {
+      return {
+        angles: labelAngles(plan.angles),
+        bound,
+        provenance: {
+          frameId: bound.frameId,
+          frameName: bound.frameName,
+          resolutionLevel: bound.resolutionLevel,
+          actionPolarity: bound.actionPolarity,
+          humorOpportunity: plan.scale,
+          humorFamilies: plan.families,
+          boundRoles: {},
+          modifiers: [],
+          contexts: [plan.scale],
+          mechanismIds: plan.mechanismIds,
+          constructionIds: creative?.constructionIds ?? ["gtvh_scalar_composition"],
+          sensitivity: bound.sensitivity,
+          knowledgeSourcesUsed: [...bound.knowledgeSourcesUsed, "gtvh_hkb"],
+        },
+        enginePath,
+      };
+    }
+
   }
 
-  // Quality Guard validation against semantic constraints
-  const guardContext: any = {
-    sensitivity:
-      bound.sensitivity === "serious_unsafe"
-        ? "serious"
-        : bound.sensitivity === "boundary_concern"
-          ? "boundary"
-          : "light",
-    situationType: bound.outcomeType === "clarification_needed" ? "ambiguous" : "behavior",
-    linguistic: { proposition: bound.proposition },
-  };
-  const validation = validateReframeQuality(rawAngles, guardContext);
-  const validated = validation.validatedAngles;
-
-  return {
-    angles: {
-      gentle: { toneLabel: "Gentle and cute", icon: "🌱", text: validated.gentle },
-      playful: { toneLabel: "More playful", icon: "🎭", text: validated.playful },
-      exaggerated: { toneLabel: "Slightly exaggerated", icon: "📢", text: validated.exaggerated },
-    },
-    bound,
-    provenance,
-    enginePath: "knowledge_enriched",
-  };
+  const unavailable: BoundSituation = { ...bound, outcomeType: "understood_unavailable_humor" };
+  return { angles: nonPlayfulAngles(unavailable), bound: unavailable, enginePath };
 }
 
 export function generateLocalSemanticAngles(
@@ -296,77 +392,18 @@ export function validateStructuredAnglesResponse(data: any): data is {
   return true;
 }
 
-/**
- * Authoritative Hybrid Entry Point (runs local authoritative PG-RKB + PG-HKB by default).
- */
+/** Production generation stays on-device regardless of the caller's mode. */
 export async function generateLighterAnglesHybrid(
-  supabase: SupabaseClient | null,
+  _supabase: SupabaseClient | null,
   input: GenerateLighterAnglesInput
 ): Promise<GenerateLighterAnglesResult> {
   const trimmed = input.text.trim();
   const seed = input.seedModifier || 0;
-  const isExplicitLocalOnly = input.mode === "local_only";
-
-  if (!trimmed) {
-    const emptyAngles = generateLocalSemanticAngles("A small quiet pause", seed);
-    return {
-      angles: emptyAngles,
-      source: "universal_fallback",
-      outcome: {
-        type: "playful_angles",
-        angles: emptyAngles,
-      },
-    };
-  }
-
-  // Dormant server-side Edge Function (skipped in local_only mode)
-  if (!isExplicitLocalOnly && supabase && typeof supabase.functions?.invoke === "function") {
-    try {
-      const timeoutPromise = new Promise<{ error: Error }>((resolve) =>
-        setTimeout(() => resolve({ error: new Error("Server generation timeout") }), 3500)
-      );
-
-      const invokePromise = supabase.functions.invoke("generate-lighter-angles", {
-        body: { text: trimmed, seed },
-      });
-
-      const response = await Promise.race([invokePromise, timeoutPromise]);
-
-      if (!("error" in response) || !response.error) {
-        const body = (response as any).data;
-        if (body && body.source === "provider" && validateStructuredAnglesResponse(body)) {
-          const providerAngles: ReframeAngles = {
-            gentle: { toneLabel: "Gentle and cute", icon: "🌷", text: body.gentle.trim() },
-            playful: { toneLabel: "More playful", icon: "🎭", text: body.playful.trim() },
-            exaggerated: { toneLabel: "Slightly exaggerated", icon: "📢", text: body.exaggerated.trim() },
-          };
-          return {
-            angles: providerAngles,
-            source: "provider",
-            metadata: {
-              semantic_family: "provider_generated",
-              semantic_topic: "provider_generated",
-              confidence: 1.0,
-              generation_source: "provider",
-              unknown_topic: false,
-              matched_count: 1,
-            },
-            outcome: {
-              type: "playful_angles",
-              angles: providerAngles,
-            },
-          };
-        }
-      }
-    } catch {
-      // Fall back cleanly to authoritative local engine
-    }
-  }
 
   const details = generateAuthoritativeDetails(trimmed, seed, input.engineMode || AUTHORITATIVE_ENGINE_MODE);
   const bound = details.bound;
   const outcome = determineReframeOutcome(
-    bound || details.legacySituation!,
+    bound || details.legacySituation,
     details.angles,
     bound,
     details.provenance

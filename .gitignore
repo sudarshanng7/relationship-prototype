@@ -61,3 +61,6 @@ test-results/
 playwright-report/
 blob-report/
 playwright/.auth/
+
+# Local intelligence freeze evidence archives
+/.local-evidence/

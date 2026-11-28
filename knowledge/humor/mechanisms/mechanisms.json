@@ -91,7 +91,7 @@
     ],
     "metaphorFamilyIds": [
       "meta_public_broadcasting",
-      "meta_telephony_satellites"
+      "meta_rock_concert"
     ],
     "constructionIds": [
       "const_whole_neighborhood_update",
@@ -121,7 +121,7 @@
     ],
     "compatibleConceptTypes": [
       "activity",
-      "opinion",
+      "interpersonal_interaction",
       "abstract_concept"
     ],
     "incompatibleConceptTypes": [],
@@ -140,7 +140,7 @@
     ],
     "metaphorFamilyIds": [
       "meta_fictional_administration",
-      "meta_olympic_committee"
+      "meta_olympic_gymnastics"
     ],
     "constructionIds": [
       "const_olympic_ruling",
@@ -189,7 +189,7 @@
     ],
     "metaphorFamilyIds": [
       "meta_historical_monument",
-      "meta_tactical_diplomacy"
+      "meta_diplomatic_treaty"
     ],
     "constructionIds": [
       "const_cast_iron_sanctuary",

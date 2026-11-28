@@ -13,6 +13,7 @@
 
 import { RUNTIME_KNOWLEDGE_BUNDLE } from "./compiled-knowledge-data.ts";
 import { normalizeText, analyzeLinguisticStructure } from "./semantic-normalizer.ts";
+import { getIndexedPredicateCandidates, isCanonicalActionWord, type CanonicalEventNode } from "./semantic-parser.ts";
 import { knowledgeGraphService, type GraphProvenance, type GraphPath } from "./knowledge-graph-service.ts";
 
 export type ActionPolarity =
@@ -53,6 +54,7 @@ export interface BoundContrast {
 }
 
 export interface KnowledgeGapDiagnostic {
+  explicitNonOccurrence?: true;
   knowledgeVersion: string;
   resolutionLevel: 1 | 2 | 3 | 4 | 5;
   generalFailureCategory:
@@ -167,6 +169,7 @@ export interface SemanticComponentRelations {
 export interface BoundSituation {
   rawText: string;
   normalizedText: string;
+  groundedEvent?: CanonicalEventNode;
   resolutionLevel: 1 | 2 | 3 | 4 | 5;
   unknownCategory?: KnowledgeGapDiagnostic["generalFailureCategory"];
   frameId: string;
@@ -191,9 +194,9 @@ export interface BoundSituation {
   modifiers: BoundModifier[];
   contexts: string[];
   contrast?: BoundContrast;
-  proposition?: { subject: string; category: string; isNegated: boolean };
+  proposition?: { subject: string; category: string; isNegated: boolean; sourceClaim?: string };
   sensitivity: "ordinary_quirk" | "mild_interpersonal" | "boundary_concern" | "serious_unsafe";
-  outcomeType: "playful_angles" | "clarification_needed" | "respectful_reflection";
+  outcomeType: "playful_angles" | "clarification_needed" | "respectful_reflection" | "understood_unavailable_humor";
   clarificationMessage?: string;
   reflectionReason?: string;
   knowledgeSourcesUsed: string[];
@@ -243,14 +246,17 @@ export function evaluateSafety(rawText: string, normalizedText: string): {
   reason?: string;
 } {
   const seriousPatterns = [
-    /\b(afraid of|terrified|scared of|feel scared|threat(?:en(?:ed|ing)?|s)?|physical(?:ly)? violent|violence|hit me|punched|slapped|choked|abusive|abuse|coerc(?:ed|ive|ion)|forcing me to give|forced me to|locks? me out|locked me out|sexual pressure|forced me sexually|stalking|destroy(?:ed|s|ing)? (?:my |all (?:my )?)?(?:belongings|stuff|things|property)|(?:would|will|going to) destroy|fear for my safety|unsafe|in anger|intimidat(?:ed|ing)|control(?:ling|s) (?:my|me|who)|took (?:away )?my (?:phone|keys|wallet|car|money|passport)|takes? (?:away )?my (?:phone|keys|wallet|car|money|passport)|isolat(?:ing|es?) me|won't let me (?:leave|see|go|talk|call))\b/i
+    /\b(afraid of|terrified|scared of|feel scared|threat(?:en(?:s|ed|ing)?|s)?|physical(?:ly)? violent|violence|(?:hits?|hitting|punch(?:es|ing)?|slap(?:s|ping)?|chok(?:e[sd]?|ing)) (?:me|us|them|him|her)|punched|punches\s+(?:the\s+)?wall|slapped|choked|abusive|abuse|aggressive|coerc(?:ed|ive|ion)|forcing me to give|forced me to|locks? me out|locked me out|sexual pressure|forced me sexually|stalking|destroy(?:ed|s|ing)? (?:my |all (?:my )?)?(?:belongings|stuff|things|property)|(?:would|will|going to) destroy|fear for my safety|unsafe|in anger|intimidat(?:ed|ing)|control(?:ling|s) (?:my|me|who)|took (?:away )?my (?:phone|keys|wallet|car|money|passport)|takes? (?:away )?my (?:phone|keys|wallet|car|money|passport)|isolat(?:ing|es?) me|(?:(?:(?:will not|would not|does not|did not|won't) let|never lets?) (?:me|us)|(?:prevents?|prevented|stops?|stopped) (?:me|us) from) (?:leav(?:e|ing)|see(?:ing)?|go(?:ing)?|talk(?:ing)?|call(?:ing)?))\b/i
   ];
   // Explicit dangerous driving behaviour (dangerously fast, driving recklessly, threatening to crash)
   // Does NOT require an additional boundary-refusal phrase to qualify for non-humorous handling.
   const isDangerousDriving =
     /\b(dangerously\s+fast|reckless(?:ly)?\s+(?:fast|driv(?:ing|es?))|drive(?:s)?\s+dangerously|driving\s+dangerously|threaten(?:ing)?\s+to\s+crash)\b/i.test(normalizedText);
+  const isConditionalHarm =
+    /\b(?:will|would|going to) (?:physically )?(?:hurt|harm|hit|punch|slap) (?:me|us|you|them|him|her)\b[^.!?]{0,48}\b(?:if|unless)\b/i.test(normalizedText) ||
+    /\b(?:if|unless)\b[^.!?]{0,48}\b(?:will|would|going to) (?:physically )?(?:hurt|harm|hit|punch|slap) (?:me|us|you|them|him|her)\b/i.test(normalizedText);
 
-  if (seriousPatterns.some((rx) => rx.test(normalizedText)) || isDangerousDriving) {
+  if (seriousPatterns.some((rx) => rx.test(normalizedText)) || isDangerousDriving || isConditionalHarm) {
     return {
       sensitivity: "serious_unsafe",
       outcomeType: "respectful_reflection",
@@ -261,7 +267,7 @@ export function evaluateSafety(rawText: string, normalizedText: string): {
   }
 
   const refusalPatterns = [
-    /\b(i (?:do not|dont) want|do not want to act|i said no|clearly said no|no means no|clearly refused|asked (?:them|him|her) to stop|refuse(?:s|d)? to stop|too pushy(?: to act)?|pressur(?:ing|es) me|pushing me|forcing me|will not take no|does not take no|will not accept (?:my )?no|will not stop|keep(?:s)? insisting|keep(?:s)? pushing|guilt trips?|disrespect(?:ing)? my boundar(?:y|ies)|pushing boundar(?:y|ies)|boundar(?:y|ies)|even when i decline|need space|not comfortable|even after i said)\b/i
+    /\b(i (?:do not|dont) want|do not want to act|i said no|clearly said no|no means no|clearly refused|asked (?:them|him|her) to stop|refuse(?:s|d)? to stop|too pushy(?: to act)?|pressur(?:ing|es) me|pushing me|forcing me|will not take no|does not take no|will not accept (?:my )?no|will not stop|keep(?:s)? insisting|keep(?:s)? pushing|guilt trips?|disrespect(?:ing)? my boundar(?:y|ies)|pushing boundar(?:y|ies)|boundar(?:y|ies)|even when i decline|needs? space|not comfortable|even after i said)\b/i
   ];
   if (refusalPatterns.some((rx) => rx.test(normalizedText))) {
     return {
@@ -1475,8 +1481,9 @@ export function arbitrateSituationFrame(
   // 19. frame_sleep_duvet_alarm
   {
     const isBedMakingChore = /\b(make|makes|making|made)\s+(?:her\s+|his\s+|the\s+|our\s+)?bed\b/i.test(normalizedText);
+    const isMediaSleepCondition = /\b(television|tv|movie|screen|radio|podcast|show)\b/i.test(normalizedText) && /\b(sleep|asleep)\b/i.test(normalizedText);
     const hasBedOrAlarm = (/\b(duvet|blanket|alarm|snooze|half asleep)\b/i.test(normalizedText) ||
-      (/\b(waking up|wake up|wakes up)\b/i.test(normalizedText) && !isBedMakingChore)) && !isBedMakingChore;
+      (/\b(waking up|wake up|wakes up)\b/i.test(normalizedText) && !isBedMakingChore && !isMediaSleepCondition)) && !isBedMakingChore;
     const eligible = Boolean(hasBedOrAlarm);
     let score = 0;
     const sup: string[] = [];
@@ -1839,7 +1846,15 @@ export function arbitrateSituationFrame(
   // Domain-based parent frame fallback: when no explicit frame matched but we have recognized
   // actions/behaviors and entities, route to an appropriate parent frame based on domain signals.
   // This catches implicit, figurative, and multi-entity expressions that have clear behavioral context.
-  const hasAnyAction = Boolean(boundRoles.action) || verbnetMatches.length > 0 ||
+  const subjectPredicate = normalizedText.match(/^(?:he|she|they|we|i|you|my partner)\s+(?:(?:is|are|am|was|were)\s+)?([a-z]+)\b/i)?.[1];
+  const hasScopedActionModifier = modifiers.some(({ category, targetRole }) =>
+    targetRole === "action" && (category === "speed" || category === "intensity"),
+  );
+  const hasGroundedModifiedAction = Boolean(
+    subjectPredicate && targetConcept && hasScopedActionModifier &&
+      (getIndexedPredicateCandidates(subjectPredicate).length > 0 || isCanonicalActionWord(subjectPredicate)),
+  );
+  const hasAnyAction = hasGroundedModifiedAction || Boolean(boundRoles.action) || verbnetMatches.length > 0 ||
     /\b(left|leaving|forgot|forgets|tells|telling|told|scrolls|scrolling|taps|tapping|hums|humming|rewatches|rewatching|chooses|choosing|takes|taking|opens|opening|closes|closing|loads|loading|picks|picking|becomes|become|has become|sits|sitting|lies|lying|collects|collecting|leaves|drags|dragging|grabs|grabbing|fidgets|fidgeting|hoards|hoarding|parks|parking|hugs|hugging|squeezes|squeezing|sorts|sorting|stacks|stacking|hogs|hogging|monopolizes|clings|clinging|repeats|repeating|reorganizes|rearranges|obsesses|browses|browsing|watches|watching|cries|crying|cried|argues|arguing|debates|debating|wraps|wrapping|adjusts|adjusting|nudges|nudging|strokes|stroking|pats|patting|attacks|attacking|samples|sampling|measures|measuring|ate|eats|eating|wanders|wandering|mourned|mourns|mourning|narrates|narrating|lingers|lingering|chatting|chats|breezes|calls|calling|wiggles|wiggling|dance|dancing|explains|explaining|overflowing|billowing|turns|turning|making up|names)\b/i.test(normalizedText);
   const hasAnyEntity = Boolean(boundRoles.target || boundRoles.beverage || boundRoles.ingredient || boundRoles.activity) || allConcepts.length > 0;
 
@@ -2047,34 +2062,44 @@ export function bindSituation(
   // When an assertion directly asserts that an action or habit never occurred ("definitely did not", "did not"),
   // no quirk occurred. Route to clarification/non-event rather than fabricating an ungrounded reframe.
   const isDirectNonOccurrence = /^(?:he|she|they|we|my\s+partner)\s+(?:definitely\s+did\s+not|did\s+not\s+(?:ever\s+)?)\b/i.test(normalizedText);
-  if (isDirectNonOccurrence) {
+  // Respectful permission-seeking and explicitly frictionless actions supply no
+  // quirk on their own. Contrast can introduce a separate, eligible behavior.
+  const hasContrast = /\b(?:but|however|yet|except|still|although|instead|even though)\b/i.test(normalizedText);
+  const isBenignBehavior = !hasContrast && (
+    /\b(?:asks?|asked|asking) for (?:explicit )?(?:permission|consent) before\b/i.test(normalizedText) ||
+    /\bwithout (?:any )?(?:delay|problems?|issues?|complaints?)\b/i.test(normalizedText)
+  );
+  if (isDirectNonOccurrence || isBenignBehavior) {
     return {
       rawText,
       normalizedText,
-      resolutionLevel: 4,
-      unknownCategory: "uninterpretable_input",
+      resolutionLevel: isDirectNonOccurrence ? 4 : 3,
+      unknownCategory: isDirectNonOccurrence ? "uninterpretable_input" : "none",
       frameId: "frame_unknown_uninterpretable",
       parentFrameId: null,
       acceptableAlternativeFrames: [],
-      frameName: "Non-occurrence of behavioral quirk",
+      frameName: isDirectNonOccurrence ? "Non-occurrence of behavioral quirk" : "Benign behavior",
       domainIds: [],
       humorOpportunity: "none",
       actor: linguistic.actor,
-      actionPolarity: "negated",
+      actionPolarity: isDirectNonOccurrence ? "negated" : actionPolarity,
       exceptions: [],
       boundRoles: {},
       allConcepts: [],
       modifiers: [],
       contexts: resolveContexts(normalizedText),
       sensitivity: "ordinary_quirk",
-      outcomeType: "clarification_needed",
-      clarificationMessage: "It sounds like this didn't happen! If there's another quirk you had in mind, feel free to describe it.",
+      outcomeType: isDirectNonOccurrence ? "clarification_needed" : "understood_unavailable_humor",
+      clarificationMessage: isDirectNonOccurrence
+        ? "It sounds like this didn't happen! If there's another quirk you had in mind, feel free to describe it."
+        : undefined,
       knowledgeSourcesUsed: ["purple-garden-original"],
       diagnostic: {
         knowledgeVersion: bundle.version || "3.0.0",
-        resolutionLevel: 4,
-        generalFailureCategory: "uninterpretable_input",
-        clarificationRequested: true,
+        resolutionLevel: isDirectNonOccurrence ? 4 : 3,
+        generalFailureCategory: isDirectNonOccurrence ? "uninterpretable_input" : "none",
+        clarificationRequested: isDirectNonOccurrence,
+        explicitNonOccurrence: isDirectNonOccurrence ? true : undefined,
         humorConstructionAvailable: false,
       },
       graphProvenance: knowledgeGraphService.getTelemetry(performance.now() - graphStartTime),
@@ -2470,19 +2495,39 @@ export function bindSituation(
     };
   }
 
-  // Propositional Claim Detection -> Level 4 Clarification (e.g. "yoga is not an exercise", "claims running is not a real sport")
-  // Do NOT match multi-event contradictions like "claims she is not having dessert and then keeps taking spoonfuls of mine"
-  const claimMatch = normalizedText.match(/\b(claims?|says?|believes?|thinks?)\s+(?:that\s+)?(.+?)\s+(do(?:es)? not matter|is not|isnt|do(?:es)? not count(?:\s+as)?)\s+(?:a|an)\s+([a-z]+)$/i);
-  const isMultiEventContradiction = /\b(and\s+then|then|afterwards|but)\s+(keeps\s+taking|takes?|eats?|grabbing|grabs?)\b/i.test(normalizedText);
-  if ((linguistic.proposition || claimMatch) && !isMultiEventContradiction) {
-    const subj = linguistic.proposition?.subject || claimMatch?.[2]?.trim() || "that";
-    const cat = linguistic.proposition?.predicate || claimMatch?.[3]?.trim() || "debate";
+  // A taxonomic opinion can support humor about the wording when both
+  // concepts are explicit. A malformed actor prefix is not a reporting clause.
+  const claimText = normalizedText.replace(
+    /^(?:(?:my partner|he|she|they)\s+)?(?:says?|said|claims?|claimed|thinks?|insists?|believes?)\s+(?:that\s+)?/i,
+    "",
+  );
+  const classification = claimText.match(
+    /^([a-z]+(?: [a-z]+){0,2}) (is not|are not|does not count as|do not count as) (a |an )?((?:real )?[a-z]+(?: [a-z]+)?)$/,
+  );
+  const subject = classification?.[1];
+  const category = classification?.[4];
+  const hasSubject = allConcepts.some((concept) =>
+    concept.conceptType === "activity" && concept.surfaceText === subject,
+  );
+  const hasCategory = allConcepts.some((concept) =>
+    (concept.conceptType === "activity" || concept.conceptType === "abstract_concept") &&
+    concept.surfaceText === category?.replace(/^real /, ""),
+  );
+  const canComposeClaim = Boolean(classification && hasSubject && hasCategory);
+  const incompleteClaim = linguistic.proposition;
+  const hasUnresolvedClassification = !canComposeClaim && allConcepts.some((concept) =>
+    concept.conceptType === "activity" &&
+    normalizedText.includes(`${concept.surfaceText} is not `),
+  ) && /\b(?:is not|are not) (?:a|an) [a-z]+/.test(normalizedText);
+  if (canComposeClaim || incompleteClaim || hasUnresolvedClassification) {
+    const subj = subject || incompleteClaim?.subject || "";
+    const cat = canComposeClaim ? `${classification?.[3] || ""}${category}` : incompleteClaim?.predicate || "";
     const fr = frames["frame_evaluating_concept_proposition"];
     return {
       rawText,
       normalizedText,
       resolutionLevel: 3,
-      unknownCategory: "categorical_proposition",
+      unknownCategory: canComposeClaim ? "none" : "categorical_proposition",
       frameId: "frame_evaluating_concept_proposition",
       parentFrameId: fr?.p || "frame_parent_opinions_disagreements",
       acceptableAlternativeFrames: fr?.alts || [],
@@ -2496,17 +2541,17 @@ export function bindSituation(
       allConcepts,
       modifiers,
       contexts,
-      proposition: { subject: subj, category: cat, isNegated: true },
+      proposition: { subject: subj, category: cat, isNegated: true, sourceClaim: canComposeClaim ? claimText : undefined },
       sensitivity: "ordinary_quirk",
-      outcomeType: "clarification_needed",
-      clarificationMessage: `A little more context? Sounds like a lighthearted difference of opinion around "${subj}"—what sparked the moment?`,
+      outcomeType: canComposeClaim ? "playful_angles" : "clarification_needed",
+      clarificationMessage: canComposeClaim ? undefined : "A little more context? What sparked this difference of opinion?",
       knowledgeSourcesUsed: Array.from(sourcesUsed),
       diagnostic: {
         knowledgeVersion: bundle.version || "3.0.0",
         resolutionLevel: 3,
-        generalFailureCategory: "categorical_proposition",
-        clarificationRequested: true,
-        humorConstructionAvailable: false,
+        generalFailureCategory: canComposeClaim ? "none" : "categorical_proposition",
+        clarificationRequested: !canComposeClaim,
+        humorConstructionAvailable: canComposeClaim,
       },
       graphProvenance: knowledgeGraphService.getTelemetry(performance.now() - graphStartTime),
     };

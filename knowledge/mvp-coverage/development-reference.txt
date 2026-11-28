@@ -1,0 +1,65 @@
+01|Used items remain unwashed despite being near cleanup.|He leaves two sticky mugs beside the tap after tea.
+02|Small items are cleaned while larger cookware is skipped.|She washes the egg cups and leaves the grill pan greasy.
+03|Soaking delays completion of cleaning.|He says soup bowls have soaked since breakfast.
+04|Cleaning effort produces a disproportionate physical effect.|He scrubs a chopping board until bowls rattle.
+05|The wash completes but wet items stay in the washer.|She leaves damp uniforms in the drum until morning.
+06|Scheduled collection comes without the relevant waste being taken out.|He forgets the recycling sack on collection day.
+07|A storage closure remains partly open.|The cutlery drawer stays a hand's width open after he takes a spoon.
+08|Clothing occupies seating instead of its usual storage.|His work shirt is on the dining chair instead of hanging up.
+09|Footwear occupies a passage or entrance.|He kicks trainers off across the doorway.
+10|Empty packaging remains after using the contents.|She leaves packing foam beside the couch after opening a parcel.
+11|The seating accessories remain in their disturbed arrangement after use.|He bunches the throw into a knot as the episode ends.
+12|Searching for keys consumes time or effort relative to departure.|She searches jacket pockets for car keys before each drive.
+13|The person who moved an object cannot recall its new location.|She moved the passport and cannot remember the drawer.
+14|The object being searched for is already present or held.|He searches for earbuds with one still in his ear.
+15|Illumination continues after the relevant use or presence.|She leaves the hall light on after going to bed.
+16|Playback continues without an audience or after leaving.|He leaves a game show playing while outside.
+17|A climate setting conflicts with comfort or another preference.|He turns the thermostat up while I open a window to cool down.
+18|A container is returned to storage while empty.|She puts an empty juice jug back in the fridge.
+19|Setup completes but the appliance is not started.|He fills the washer and forgets to press start.
+20|Tube handling departs from expected use or closure.|She squeezes toothpaste from the middle and leaves its lid off.
+21|Wet bathroom textiles land in a location unsuitable for drying.|He drops a dripping towel by the shower instead of hanging it.
+22|An explicitly long shower or stated short intention contrasts with duration.|She showers for half an hour despite being in a rush.
+23|An explicitly small milk amount contrasts with an ordinary serving.|He adds a drop although I requested milky tea.
+24|Resources or effort are disproportionate to a small preparation task.|He uses three bowls and two pans for one fried egg.
+25|Repeated tasting occurs during one preparation activity.|She tastes the gravy eight times before serving it.
+26|A stated preference or refusal conflicts with taking the other person's food.|She says she does not want supper and eats my chips.
+27|The final shared serving is taken without checking.|He finishes the last biscuit without checking if I want it.
+28|An exact or small remnant is returned to storage.|She returns a juice carton containing a mouthful.
+29|An audible bodily habit interrupts or changes the bedtime setting.|She snores loudly enough for me to hear from the landing.
+30|One sleeper gathers the whole covering or the other's share.|She rolls over and pulls the whole blanket.
+31|Selecting or starting media is followed by falling asleep early.|She chooses a comedy and sleeps before the credits finish.
+32|An alarm continues after the person wakes or leaves.|He leaves the alarm beeping while getting dressed.
+33|Alarm count or spacing exceeds a simple wake-up routine.|He sets five alarms one minute apart every weekday.
+34|Slow or muted morning behavior precedes the usual first cue.|He shuffles silently until his first coffee.
+35|Phone speech is loud relative to context or distance.|She talks loudly on the phone while I read beside her.
+36|Speech becomes louder as a particular subject or moment develops.|He gets louder at the good part of a story.
+37|The same anecdote repeats across occasions or audiences.|He tells the same camping story four times this month.
+38|A deliberately silly sound coincides with a more serious activity.|He makes a duck noise while we compare bills.
+39|A pun or joke dominates the moment or interrupts its own delivery.|She laughs before finishing her pun.
+40|A film moment prompts tears, with no invented motive or plot detail.|She cries at the final scene of a comedy.
+41|The emotional response is directed at an explicitly fictional character.|She is upset when a puppet loses its hat.
+42|A prolonged or repeated viewing choice involves mundane subject matter.|She watches filing-system videos for an hour.
+43|A classification claim is someone's opinion, not an established fact.|She claims dancing at home does not count as exercise.
+44|Decision effort or time exceeds the ordinary meal choice.|He takes an hour to settle on a takeaway.
+45|Open-choice permission is followed by rejection of the offered choices.|He says any restaurant is fine and rejects four.
+46|Invented names are assigned to the explicitly mentioned targets.|She gives the dog a long rhyming name and me a short one.
+47|A recurring small gesture is coupled to an ordinary trigger.|He bows every time dinner arrives.
+48|A repeated quiet movement or sound accompanies a distinct activity.|She taps her fingers throughout a meeting.
+49|The person sings or narrates a mundane action.|She sings about rinsing the mugs while doing it.
+50|Screen attention continues in a shared meal or bedtime setting.|He scrolls beside me in bed in the dark.
+51|Already-open browser tabs accumulate, often despite reluctance to close them.|He has seventy laptop tabs open and refuses to close them.
+52|The same media is revisited across occasions or instead of a new option.|She replays one sitcom every free evening.
+53|Explanation or attention to a hobby is prolonged relative to the setting.|He spends thirty minutes explaining pencil springs.
+54|One person is ready while another is still preparing.|I stand by the door while he chooses shoes for fifteen minutes.
+55|Packing happens close to, or during, the departure cue.|He packs his carry-on ten minutes before leaving.
+56|Another vessel is acquired despite crowding or acknowledged excess.|He buys another cup despite an overflowing shelf.
+57|An errand with a narrow goal expands into disproportionate browsing.|He enters for bread and browses cereal for half an hour.
+58|The person challenges navigation and may take a wrong or longer route.|He ignores satnav and takes a longer route through side streets.
+59|Packed inventory is disproportionate to the length of the visit.|She packs six shirts for one night at her sister's.
+60|Speech competes with an explicitly stated focus task.|He asks about the weekend while I am on a work call.
+61|Used empty drinkware accumulates near a workstation.|He leaves three empty mugs along the back of the desk.
+62|Farewell begins but departure is delayed by continuing interaction.|He says goodbye and talks for twenty more minutes.
+63|Repeated photos delay another group activity.|He has us pose fifteen times before anyone eats.
+64|Care is missed, with plant outcome preserved only if stated.|She forgets to water herbs and their leaves wilt.
+65|A changed voice is used when greeting or addressing a pet.|She uses a squeaky voice to greet the dog on coming home.

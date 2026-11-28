@@ -73,4 +73,8 @@ This document details the external knowledge resources, corpora, ontologies, and
   - 40 Semantic Frames (`knowledge/semantic-frames/frames.json`)
   - 221 Humour Constructions (`knowledge/humor/constructions/constructions.json`)
   - 36 Humour Mechanisms & 34 Metaphor Families
-  - 11,284 Concepts & 4,768 Semantic Relations (`knowledge/compiled/runtime_knowledge_bundle.json`)
+  - 11,708 Concepts & 4,768 Semantic Relations (`knowledge/compiled/runtime_knowledge_bundle.json`)
+
+Phase 1.1C added original everyday definitions and forms under the existing `purple-garden-original` source ID. Existing source attribution also applies to reused concepts.
+
+The MVP action inventory adds original verb senses, regional variants and inflections under the same source ID.

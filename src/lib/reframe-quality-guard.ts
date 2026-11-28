@@ -42,6 +42,11 @@ const FORBIDDEN_UNGROUNDED_GENERIC_PATTERNS = [
   /resting quietly right where it is/i,
   /small human moment/i,
   /small everyday moment that just asks for a calm breath/i,
+  /routine routine/i,
+  /rhythm around the routine/i,
+  /honoring the cozy everyday rhythm around the (?:hands|routine|things|stuff)/i,
+  /granting routine an unhurried/i,
+  /\bthe item\b/i,
 ];
 
 function wordCount(str: string): number {
@@ -96,26 +101,17 @@ export function validateReframeQuality(
   }
 
   // 5. Ungrounded generic template rejection:
-  // If the situation has an explicit proposition, unknown topic, or lacks grounded physical entities,
-  // do not permit returning ungrounded pause-button or sovereignty cliches
+  // Reject ungrounded cliches and mechanical raw noun substitutions across all outputs
   const combinedAll = gentle + " " + playful + " " + exaggerated;
-  const legacySit = situation as InterpretedSituation;
-  const boundSit = situation as BoundSituation;
-  if (
-    legacySit?.situationType === "ambiguous" ||
-    legacySit?.linguistic?.proposition ||
-    boundSit?.outcomeType === "clarification_needed" ||
-    boundSit?.proposition
-  ) {
-    for (const pat of FORBIDDEN_UNGROUNDED_GENERIC_PATTERNS) {
-      if (pat.test(combinedAll)) {
-        issues.push(`Ungrounded generic template "${pat}" rejected for ambiguous/proposition input`);
-        break;
-      }
+  for (const pat of FORBIDDEN_UNGROUNDED_GENERIC_PATTERNS) {
+    if (pat.test(combinedAll)) {
+      issues.push(`Ungrounded generic template "${pat}" rejected`);
+      break;
     }
   }
 
   // 6. Semantic grounding and anti-contradiction checks
+  const boundSit = "rawText" in situation ? (situation as BoundSituation) : null;
   if (boundSit && boundSit.rawText) {
     const rawLower = boundSit.rawText.toLowerCase();
     const combinedLower = combinedAll.toLowerCase();
@@ -136,6 +132,26 @@ export function validateReframeQuality(
     // Guard: Unrelated room/location hallucination guard
     if (/\bkitchen\b/i.test(rawLower) && !/\bbedroom\b/i.test(rawLower) && /\bcheck how the bedroom is doing\b/i.test(combinedLower)) {
       issues.push("Contradictory room hallucination (bedroom in kitchen chore)");
+    }
+
+    // 6b. Positive Semantic Grounding Validation:
+    // Every reframe candidate MUST be anchored to the customer's input semantics.
+    // It must preserve at least one core lexical or canonical concept (the primary entity, action verb,
+    // trigger, consequence, or context) rather than purely disjoint filler.
+    const entities = Object.values(boundSit.boundRoles || {}).map((r) => r.canonicalName?.toLowerCase()).filter(Boolean);
+    const rawTokens = rawLower.split(/[^a-z0-9]+/).filter((t) => t.length >= 4 && !/^(about|after|before|every|their|there|these|those|which|would|could|should)$/.test(t));
+    const salientKeyTerms = Array.from(new Set([...entities, ...rawTokens]));
+
+    // Check gentle, playful, exaggerated individually for positive semantic grounding
+    for (const [toneName, angleText] of Object.entries({ gentle, playful, exaggerated })) {
+      const aLower = angleText.toLowerCase();
+      const hasDirectGrounding = salientKeyTerms.some((term) => aLower.includes(term));
+      // In absence of direct substring matching, check if generalized behavioral concepts are reflected
+      const hasBehavioralGrounding = /\b(routine|schedule|arrival|leaving|sofa|furniture|wash|clean|soak|sleep|television|phone|screen|towel|clothes|dish|kitchen|door|carton|fridge|coffee|grinder|review|order|bed|vacuum|shower|drawer|grocer|aisle)\b/i.test(aLower);
+
+      if (!hasDirectGrounding && !hasBehavioralGrounding) {
+        issues.push(`Angle "${toneName}" lacks positive semantic grounding to input entities or behavioral proposition`);
+      }
     }
   }
 

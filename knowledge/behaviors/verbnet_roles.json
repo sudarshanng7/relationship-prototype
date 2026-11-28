@@ -34,7 +34,7 @@
       "NP V PP.recipient S-Quote",
       "NP V PP.recipient PP.topic"
     ],
-    "mappedFrameId": "frame_16_opinions_disagreements_mismatch",
+    "mappedFrameId": "frame_parent_opinions_disagreements",
     "actionCategory": "expressing_complaint",
     "defaultSensitivity": "mild_interpersonal",
     "sourceId": "verbnet-cu"
@@ -195,7 +195,7 @@
       "NP V NP S_ING",
       "NP V NP that S"
     ],
-    "mappedFrameId": "frame_36_boundaries_safety_awareness",
+    "mappedFrameId": "frame_boundary_safety_protection",
     "actionCategory": "urging_pressuring",
     "defaultSensitivity": "boundary_concern",
     "sourceId": "verbnet-cu"
@@ -232,7 +232,7 @@
       "NP V NP.eventuality PP.subeventuality",
       "NP V NP.eventuality"
     ],
-    "mappedFrameId": "frame_01_household_chores_delay",
+    "mappedFrameId": "frame_parent_domestic_chores",
     "actionCategory": "stopping_delaying",
     "defaultSensitivity": "ordinary_quirk",
     "sourceId": "verbnet-cu"

@@ -353,7 +353,7 @@
       "behavior"
     ],
     "compatibleModifiers": [],
-    "grammarTemplate": "Everything smaller than a saucer got spotless right away while the giant {target} slid to the back of the sink line.",
+    "grammarTemplate": "Every smaller item got spotless right away while the challenging {target} slid to the back of the sink line.",
     "tone": "playful",
     "sensitivityRestrictions": [
       "ordinary_quirk"
@@ -5822,7 +5822,7 @@
     "name": "High Speed Momentum (exaggerated)",
     "patternName": "comp_habit_comp",
     "humorOpportunity": "fast_progress",
-    "mechanismId": "mech_situational_exaggeration",
+    "mechanismId": "mech_comic_escalation",
     "humorFamily": "situational_exaggeration",
     "compatiblePolarities": [
       "active",
@@ -6373,6 +6373,7 @@
     "structuralPatternId": "v3_boundary_respect_pause_gentle",
     "name": "Autonomy & Boundary Respect (gentle)",
     "patternName": "boundary_respect_pause",
+    "reflectionOnly": true,
     "humorOpportunity": "boundary_dignity",
     "mechanismId": "mech_peace_summit",
     "humorFamily": "observational_warmth",
@@ -6406,6 +6407,7 @@
     "structuralPatternId": "v3_boundary_respect_pause_playful",
     "name": "Autonomy & Boundary Respect (playful)",
     "patternName": "boundary_respect_pause",
+    "reflectionOnly": true,
     "humorOpportunity": "boundary_dignity",
     "mechanismId": "mech_peace_summit",
     "humorFamily": "observational_warmth",
@@ -6439,6 +6441,7 @@
     "structuralPatternId": "v3_boundary_respect_pause_exaggerated",
     "name": "Autonomy & Boundary Respect (exaggerated)",
     "patternName": "boundary_respect_pause",
+    "reflectionOnly": true,
     "humorOpportunity": "boundary_dignity",
     "mechanismId": "mech_peace_summit",
     "humorFamily": "situational_exaggeration",
@@ -6654,7 +6657,7 @@
     "name": "Past Self Secret Agent (playful)",
     "patternName": "placement_memory_playful",
     "humorOpportunity": "previous_placement_amnesia",
-    "mechanismId": "mech_role_reversal",
+    "mechanismId": "mech_observational_parody",
     "humorFamily": "playful_comparison",
     "compatiblePolarities": [
       "omitted_forgotten",
@@ -6691,7 +6694,7 @@
     "name": "High-Security Stash (exaggerated)",
     "patternName": "placement_memory_exaggerated",
     "humorOpportunity": "previous_placement_amnesia",
-    "mechanismId": "mech_situational_exaggeration",
+    "mechanismId": "mech_comic_escalation",
     "humorFamily": "situational_exaggeration",
     "compatiblePolarities": [
       "omitted_forgotten",
@@ -6765,7 +6768,7 @@
     "name": "Broadway Bathroom Stage (playful)",
     "patternName": "active_lights_playful",
     "humorOpportunity": "active_illumination_persistence",
-    "mechanismId": "mech_playful_comparison",
+    "mechanismId": "mech_observational_parody",
     "humorFamily": "playful_comparison",
     "compatiblePolarities": [
       "active",
@@ -6802,7 +6805,7 @@
     "name": "Runway Illumination (exaggerated)",
     "patternName": "active_lights_exaggerated",
     "humorOpportunity": "active_illumination_persistence",
-    "mechanismId": "mech_situational_exaggeration",
+    "mechanismId": "mech_comic_escalation",
     "humorFamily": "situational_exaggeration",
     "compatiblePolarities": [
       "active",
@@ -6874,7 +6877,7 @@
     "name": "Alarm Still Performing (playful)",
     "patternName": "alarm_off_playful",
     "humorOpportunity": "alarm_switch_off_omission",
-    "mechanismId": "mech_playful_comparison",
+    "mechanismId": "mech_observational_parody",
     "humorFamily": "playful_comparison",
     "compatiblePolarities": [
       "omitted_forgotten",
@@ -6909,7 +6912,7 @@
     "name": "Solo Alarm Concert (exaggerated)",
     "patternName": "alarm_off_exaggerated",
     "humorOpportunity": "alarm_switch_off_omission",
-    "mechanismId": "mech_situational_exaggeration",
+    "mechanismId": "mech_comic_escalation",
     "humorFamily": "situational_exaggeration",
     "compatiblePolarities": [
       "omitted_forgotten",
@@ -6944,7 +6947,7 @@
     "name": "House Beacon (playful variant)",
     "patternName": "active_lights_playful_2",
     "humorOpportunity": "active_illumination_persistence",
-    "mechanismId": "mech_playful_comparison",
+    "mechanismId": "mech_observational_parody",
     "humorFamily": "playful_comparison",
     "compatiblePolarities": [
       "active",
@@ -6981,7 +6984,7 @@
     "name": "Spotlight Ambience (playful variant 2)",
     "patternName": "active_lights_playful_3",
     "humorOpportunity": "active_illumination_persistence",
-    "mechanismId": "mech_playful_comparison",
+    "mechanismId": "mech_observational_parody",
     "humorFamily": "playful_comparison",
     "compatiblePolarities": [
       "active",
