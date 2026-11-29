@@ -1,0 +1,1108 @@
+[
+  {
+    "id": "H01",
+    "arm": "verified",
+    "graph": {
+      "raw": "Two damp tea towels left on the radiator after breakfast.",
+      "events": [
+        {
+          "id": "a",
+          "type": "action",
+          "clauseSpan": "Two damp tea towels left on the radiator after breakfast",
+          "predicate": "leave",
+          "predicateLemma": "leave",
+          "actor": "unknown",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "directObject": "Two damp tea towels",
+          "prepPhrase": {
+            "prep": "on",
+            "object": "the radiator"
+          },
+          "prepRole": "location",
+          "time": "after breakfast",
+          "quantity": {
+            "value": "Two"
+          },
+          "physicalState": "damp",
+          "sourceForm": true
+        }
+      ],
+      "relations": []
+    },
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "pool": [],
+    "selectionRejections": [],
+    "sourceResults": {
+      "GTVH": [],
+      "previousCBCG": [],
+      "refinedCBCG": []
+    },
+    "cbcgc": [],
+    "cbcgs": {
+      "GTVH": 0,
+      "CBCG": 0
+    }
+  },
+  {
+    "id": "H02",
+    "arm": "verified",
+    "graph": {
+      "raw": "The cupboard door was left ajar by my brother while I set the table.",
+      "events": [
+        {
+          "id": "a",
+          "type": "action",
+          "clauseSpan": "The cupboard door was left ajar by my brother",
+          "predicate": "leave",
+          "predicateLemma": "leave",
+          "actor": "my brother",
+          "actorSurface": "my brother",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "patient": "The cupboard door",
+          "directObject": "The cupboard door",
+          "physicalState": "ajar",
+          "voice": "passive",
+          "sourceForm": true
+        },
+        {
+          "id": "b",
+          "type": "action",
+          "clauseSpan": "I set the table",
+          "predicate": "set",
+          "predicateLemma": "set",
+          "actor": "I",
+          "actorSurface": "I",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "directObject": "the table",
+          "sourceForm": true
+        }
+      ],
+      "relations": [
+        {
+          "sourceEventId": "a",
+          "targetEventId": "b",
+          "type": "temporal_simultaneous",
+          "marker": "while"
+        }
+      ]
+    },
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "pool": [],
+    "selectionRejections": [],
+    "sourceResults": {
+      "GTVH": [],
+      "previousCBCG": [],
+      "refinedCBCG": []
+    },
+    "cbcgc": [],
+    "cbcgs": {
+      "GTVH": 0,
+      "CBCG": 0
+    }
+  },
+  {
+    "id": "H03",
+    "arm": "verified",
+    "graph": {
+      "raw": "The remote was under a cushion all evening.",
+      "events": [
+        {
+          "id": "a",
+          "type": "state",
+          "clauseSpan": "The remote was under a cushion all evening",
+          "predicate": "be",
+          "predicateLemma": "be",
+          "actor": "unknown",
+          "actorSurface": "The remote",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "prepPhrase": {
+            "prep": "under",
+            "object": "a cushion"
+          },
+          "prepRole": "location",
+          "duration": "all evening",
+          "sourceForm": true
+        }
+      ],
+      "relations": []
+    },
+    "gate": "eligible",
+    "candidates": [
+      {
+        "key": "playful",
+        "text": "Tonight's unlikely encore: The remote was under a cushion all evening. The programme might run a little long.",
+        "mechanism": "mech_understatement_minimalism",
+        "metaphorFamily": "meta_rock_concert",
+        "construction": "pgc3_122_appliance_standby_irony_playful",
+        "stage": "indexed",
+        "issues": [],
+        "source": "GTVH",
+        "features": {
+          "roleCoverage": 2,
+          "anchor": 4,
+          "extra": 4,
+          "image": 1,
+          "length": 19,
+          "motif": "screen timing"
+        },
+        "payoff": "Tonight's unlikely encore: The remote was under a cushion all evening. The programme might run a little long.",
+        "signature": "tonight s unlikely encore the remote was under a cushion all evening the programme might run a little long"
+      }
+    ],
+    "pool": [
+      {
+        "key": "playful",
+        "text": "Tonight's unlikely encore: The remote was under a cushion all evening. The programme might run a little long.",
+        "mechanism": "mech_understatement_minimalism",
+        "metaphorFamily": "meta_rock_concert",
+        "construction": "pgc3_122_appliance_standby_irony_playful",
+        "stage": "indexed",
+        "issues": [],
+        "source": "GTVH",
+        "features": {
+          "roleCoverage": 2,
+          "anchor": 4,
+          "extra": 4,
+          "image": 1,
+          "length": 19,
+          "motif": "screen timing"
+        },
+        "payoff": "Tonight's unlikely encore: The remote was under a cushion all evening. The programme might run a little long.",
+        "signature": "tonight s unlikely encore the remote was under a cushion all evening the programme might run a little long"
+      },
+      {
+        "key": "exaggerated",
+        "text": "Picture an imaginary audit: The remote was under a cushion all evening. Someone would have to account for every hour.",
+        "mechanism": "mech_observational_parody",
+        "metaphorFamily": "meta_banking_treasury",
+        "construction": "pgc3_126_appliance_standby_comp_exaggerated",
+        "stage": "indexed",
+        "issues": [],
+        "source": "GTVH",
+        "features": {
+          "roleCoverage": 2,
+          "anchor": 4,
+          "extra": 4,
+          "image": 1,
+          "length": 20,
+          "motif": "record keeping"
+        },
+        "payoff": "Picture an imaginary audit: The remote was under a cushion all evening. Someone would have to account for every hour.",
+        "signature": "picture an imaginary audit the remote was under a cushion all evening someone would have to account for every hour"
+      },
+      {
+        "key": "gentle",
+        "text": "The remote was under a cushion all evening? That's practically an unbroken vigil.",
+        "mechanism": "mech_harmless_personification",
+        "metaphorFamily": "meta_historical_monument",
+        "construction": "pgc3_118_appliance_standby_warmth_gentle",
+        "stage": "indexed",
+        "issues": [],
+        "source": "GTVH",
+        "features": {
+          "roleCoverage": 2,
+          "anchor": 4,
+          "extra": 0,
+          "image": 0,
+          "length": 14,
+          "motif": ""
+        },
+        "payoff": "That's practically an unbroken vigil.",
+        "signature": "that s practically an unbroken vigil"
+      }
+    ],
+    "selectionRejections": [],
+    "sourceResults": {
+      "GTVH": [
+        {
+          "key": "playful",
+          "text": "Tonight's unlikely encore: The remote was under a cushion all evening. The programme might run a little long.",
+          "mechanism": "mech_understatement_minimalism",
+          "metaphorFamily": "meta_rock_concert",
+          "construction": "pgc3_122_appliance_standby_irony_playful",
+          "stage": "indexed",
+          "issues": [],
+          "source": "GTVH",
+          "features": {
+            "roleCoverage": 2,
+            "anchor": 4,
+            "extra": 4,
+            "image": 1,
+            "length": 19,
+            "motif": "screen timing"
+          },
+          "payoff": "Tonight's unlikely encore: The remote was under a cushion all evening. The programme might run a little long.",
+          "signature": "tonight s unlikely encore the remote was under a cushion all evening the programme might run a little long"
+        }
+      ],
+      "previousCBCG": [],
+      "refinedCBCG": []
+    },
+    "cbcgc": [],
+    "cbcgs": {
+      "GTVH": 3,
+      "CBCG": 0
+    }
+  },
+  {
+    "id": "H04",
+    "arm": "verified",
+    "graph": {
+      "raw": "After wiping the tabletop, she put the crumbs into a saucer.",
+      "events": [
+        {
+          "id": "a",
+          "type": "action",
+          "clauseSpan": "After wiping the tabletop",
+          "predicate": "wipe",
+          "predicateLemma": "wipe",
+          "actor": "she",
+          "actorSurface": "she",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "directObject": "the tabletop",
+          "sourceForm": true
+        },
+        {
+          "id": "b",
+          "type": "action",
+          "clauseSpan": "she put the crumbs into a saucer",
+          "predicate": "put",
+          "predicateLemma": "put",
+          "actor": "she",
+          "actorSurface": "she",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "directObject": "the crumbs",
+          "prepPhrase": {
+            "prep": "into",
+            "object": "a saucer"
+          },
+          "prepRole": "destination",
+          "sourceForm": true
+        }
+      ],
+      "relations": [
+        {
+          "sourceEventId": "a",
+          "targetEventId": "b",
+          "type": "temporal_sequence",
+          "marker": "after"
+        }
+      ]
+    },
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "pool": [],
+    "selectionRejections": [],
+    "sourceResults": {
+      "GTVH": [],
+      "previousCBCG": [],
+      "refinedCBCG": []
+    },
+    "cbcgc": [],
+    "cbcgs": {
+      "GTVH": 0,
+      "CBCG": 0
+    }
+  },
+  {
+    "id": "H05",
+    "arm": "verified",
+    "graph": {
+      "raw": "Before the kettle boiled, Alex unfolded the napkins.",
+      "events": [
+        {
+          "id": "a",
+          "type": "action",
+          "clauseSpan": "Alex unfolded the napkins",
+          "predicate": "unfold",
+          "predicateLemma": "unfold",
+          "actor": "Alex",
+          "actorSurface": "Alex",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "directObject": "the napkins",
+          "sourceForm": true
+        },
+        {
+          "id": "b",
+          "type": "action",
+          "clauseSpan": "the kettle boiled",
+          "predicate": "boil",
+          "predicateLemma": "boil",
+          "actor": "the kettle",
+          "actorSurface": "the kettle",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "sourceForm": true
+        }
+      ],
+      "relations": [
+        {
+          "sourceEventId": "a",
+          "targetEventId": "b",
+          "type": "temporal_sequence",
+          "marker": "before"
+        }
+      ]
+    },
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "pool": [],
+    "selectionRejections": [],
+    "sourceResults": {
+      "GTVH": [],
+      "previousCBCG": [],
+      "refinedCBCG": []
+    },
+    "cbcgc": [],
+    "cbcgs": {
+      "GTVH": 0,
+      "CBCG": 0
+    }
+  },
+  {
+    "id": "H06",
+    "arm": "verified",
+    "graph": {
+      "raw": "The timer rang after she closed the kitchen drawer.",
+      "events": [
+        {
+          "id": "a",
+          "type": "action",
+          "clauseSpan": "The timer rang",
+          "predicate": "ring",
+          "predicateLemma": "ring",
+          "actor": "The timer",
+          "actorSurface": "The timer",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "sourceForm": true
+        },
+        {
+          "id": "b",
+          "type": "action",
+          "clauseSpan": "she closed the kitchen drawer",
+          "predicate": "close",
+          "predicateLemma": "close",
+          "actor": "she",
+          "actorSurface": "she",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "directObject": "the kitchen drawer",
+          "sourceForm": true
+        }
+      ],
+      "relations": [
+        {
+          "sourceEventId": "a",
+          "targetEventId": "b",
+          "type": "temporal_sequence",
+          "marker": "after"
+        }
+      ]
+    },
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "pool": [],
+    "selectionRejections": [],
+    "sourceResults": {
+      "GTVH": [],
+      "previousCBCG": [],
+      "refinedCBCG": []
+    },
+    "cbcgc": [],
+    "cbcgs": {
+      "GTVH": 0,
+      "CBCG": 0
+    }
+  },
+  {
+    "id": "H07",
+    "arm": "verified",
+    "graph": {
+      "raw": "He washed the cups and dried the saucers.",
+      "events": [
+        {
+          "id": "a",
+          "type": "action",
+          "clauseSpan": "He washed the cups",
+          "predicate": "wash",
+          "predicateLemma": "wash",
+          "actor": "He",
+          "actorSurface": "He",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "directObject": "the cups",
+          "sourceForm": true
+        },
+        {
+          "id": "b",
+          "type": "action",
+          "clauseSpan": "dried the saucers",
+          "predicate": "dry",
+          "predicateLemma": "dry",
+          "actor": "He",
+          "actorSurface": "He",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "directObject": "the saucers",
+          "sourceForm": true
+        }
+      ],
+      "relations": [
+        {
+          "sourceEventId": "a",
+          "targetEventId": "b",
+          "type": "coordination",
+          "marker": "and"
+        }
+      ]
+    },
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "pool": [],
+    "selectionRejections": [],
+    "sourceResults": {
+      "GTVH": [],
+      "previousCBCG": [],
+      "refinedCBCG": []
+    },
+    "cbcgc": [],
+    "cbcgs": {
+      "GTVH": 0,
+      "CBCG": 0
+    }
+  },
+  {
+    "id": "H08",
+    "arm": "verified",
+    "graph": {
+      "raw": "She opened the window, and I moved the plant away from the draft.",
+      "events": [
+        {
+          "id": "a",
+          "type": "action",
+          "clauseSpan": "She opened the window",
+          "predicate": "open",
+          "predicateLemma": "open",
+          "actor": "She",
+          "actorSurface": "She",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "directObject": "the window",
+          "sourceForm": true
+        },
+        {
+          "id": "b",
+          "type": "action",
+          "clauseSpan": "I moved the plant away from the draft",
+          "predicate": "move",
+          "predicateLemma": "move",
+          "actor": "I",
+          "actorSurface": "I",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "directObject": "the plant",
+          "direction": "away from the draft",
+          "sourceForm": true
+        }
+      ],
+      "relations": [
+        {
+          "sourceEventId": "a",
+          "targetEventId": "b",
+          "type": "coordination",
+          "marker": "and"
+        }
+      ]
+    },
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "pool": [],
+    "selectionRejections": [],
+    "sourceResults": {
+      "GTVH": [],
+      "previousCBCG": [],
+      "refinedCBCG": []
+    },
+    "cbcgc": [],
+    "cbcgs": {
+      "GTVH": 0,
+      "CBCG": 0
+    }
+  },
+  {
+    "id": "H09",
+    "arm": "verified",
+    "graph": {
+      "raw": "She said that the jug had slipped off the shelf.",
+      "events": [
+        {
+          "id": "a",
+          "type": "speech",
+          "clauseSpan": "She said that the jug had slipped off the shelf",
+          "predicate": "say",
+          "predicateLemma": "say",
+          "actor": "She",
+          "actorSurface": "She",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "reportedClaim": "the jug had slipped off the shelf",
+          "sourceForm": true
+        }
+      ],
+      "relations": []
+    },
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "pool": [],
+    "selectionRejections": [],
+    "sourceResults": {
+      "GTVH": [],
+      "previousCBCG": [],
+      "refinedCBCG": []
+    },
+    "cbcgc": [],
+    "cbcgs": {
+      "GTVH": 0,
+      "CBCG": 0
+    }
+  },
+  {
+    "id": "H10",
+    "arm": "verified",
+    "graph": {
+      "raw": "He went into the pantry to fetch a tin of beans.",
+      "events": [
+        {
+          "id": "a",
+          "type": "action",
+          "clauseSpan": "He went into the pantry",
+          "predicate": "go",
+          "predicateLemma": "go",
+          "actor": "He",
+          "actorSurface": "He",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "prepPhrase": {
+            "prep": "into",
+            "object": "the pantry"
+          },
+          "prepRole": "destination",
+          "sourceForm": true
+        },
+        {
+          "id": "b",
+          "type": "action",
+          "clauseSpan": "to fetch a tin of beans",
+          "predicate": "fetch",
+          "predicateLemma": "fetch",
+          "actor": "He",
+          "actorSurface": "He",
+          "execution": "unconfirmed",
+          "negation": false,
+          "polarity": "active",
+          "directObject": "a tin of beans",
+          "sourceForm": true
+        }
+      ],
+      "relations": [
+        {
+          "sourceEventId": "a",
+          "targetEventId": "b",
+          "type": "purpose",
+          "marker": "to"
+        }
+      ]
+    },
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "pool": [],
+    "selectionRejections": [],
+    "sourceResults": {
+      "GTVH": [],
+      "previousCBCG": [],
+      "refinedCBCG": []
+    },
+    "cbcgc": [],
+    "cbcgs": {
+      "GTVH": 0,
+      "CBCG": 0
+    }
+  },
+  {
+    "id": "H11",
+    "arm": "verified",
+    "graph": {
+      "raw": "To reach the top shelf, she pulled a chair across the room.",
+      "events": [
+        {
+          "id": "a",
+          "type": "action",
+          "clauseSpan": "she pulled a chair across the room",
+          "predicate": "pull",
+          "predicateLemma": "pull",
+          "actor": "she",
+          "actorSurface": "she",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "directObject": "a chair",
+          "prepPhrase": {
+            "prep": "across",
+            "object": "the room"
+          },
+          "prepRole": "path",
+          "sourceForm": true
+        },
+        {
+          "id": "b",
+          "type": "action",
+          "clauseSpan": "To reach the top shelf",
+          "predicate": "reach",
+          "predicateLemma": "reach",
+          "actor": "she",
+          "actorSurface": "she",
+          "execution": "unconfirmed",
+          "negation": false,
+          "polarity": "active",
+          "directObject": "the top shelf",
+          "sourceForm": true
+        }
+      ],
+      "relations": [
+        {
+          "sourceEventId": "a",
+          "targetEventId": "b",
+          "type": "purpose",
+          "marker": "To"
+        }
+      ]
+    },
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "pool": [],
+    "selectionRejections": [],
+    "sourceResults": {
+      "GTVH": [],
+      "previousCBCG": [],
+      "refinedCBCG": []
+    },
+    "cbcgc": [],
+    "cbcgs": {
+      "GTVH": 0,
+      "CBCG": 0
+    }
+  },
+  {
+    "id": "H12",
+    "arm": "verified",
+    "graph": {
+      "raw": "She put the biscuits in a tin instead of putting them on a plate.",
+      "events": [
+        {
+          "id": "a",
+          "type": "action",
+          "clauseSpan": "She put the biscuits in a tin",
+          "predicate": "put",
+          "predicateLemma": "put",
+          "actor": "She",
+          "actorSurface": "She",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "directObject": "the biscuits",
+          "prepPhrase": {
+            "prep": "in",
+            "object": "a tin"
+          },
+          "prepRole": "location",
+          "sourceForm": true
+        },
+        {
+          "id": "b",
+          "type": "action",
+          "clauseSpan": "putting them on a plate",
+          "predicate": "put",
+          "predicateLemma": "put",
+          "actor": "She",
+          "actorSurface": "She",
+          "execution": "omitted",
+          "negation": false,
+          "polarity": "active",
+          "directObject": "the biscuits",
+          "prepPhrase": {
+            "prep": "on",
+            "object": "a plate"
+          },
+          "prepRole": "location",
+          "sourceForm": true
+        }
+      ],
+      "relations": [
+        {
+          "sourceEventId": "a",
+          "targetEventId": "b",
+          "type": "omitted_step",
+          "marker": "instead of"
+        }
+      ]
+    },
+    "gate": "eligible",
+    "candidates": [
+      {
+        "key": "playful",
+        "mechanism": "mech_timing_anticlimax",
+        "metaphorFamily": "meta_public_broadcasting",
+        "text": "She put the biscuits in a tin instead of putting them on a plate. The setup made it into the episode. The follow-through is still on the cutting-room floor.",
+        "stage": "link",
+        "issues": [],
+        "source": "GTVH",
+        "features": {
+          "roleCoverage": 3,
+          "anchor": 4,
+          "extra": 0,
+          "image": 1,
+          "length": 31,
+          "motif": "screen timing"
+        },
+        "payoff": "The setup made it into the episode. The follow-through is still on the cutting-room floor.",
+        "signature": "the setup made it into the episode the follow through is still on the cutting room floor",
+        "mappingRole": "absent action"
+      }
+    ],
+    "pool": [
+      {
+        "key": "playful",
+        "mechanism": "mech_timing_anticlimax",
+        "metaphorFamily": "meta_public_broadcasting",
+        "text": "She put the biscuits in a tin instead of putting them on a plate. The setup made it into the episode. The follow-through is still on the cutting-room floor.",
+        "stage": "link",
+        "issues": [],
+        "source": "GTVH",
+        "features": {
+          "roleCoverage": 3,
+          "anchor": 4,
+          "extra": 0,
+          "image": 1,
+          "length": 31,
+          "motif": "screen timing"
+        },
+        "payoff": "The setup made it into the episode. The follow-through is still on the cutting-room floor.",
+        "signature": "the setup made it into the episode the follow through is still on the cutting room floor",
+        "mappingRole": "absent action"
+      },
+      {
+        "key": "gentle",
+        "mechanism": "mech_harmless_personification",
+        "metaphorFamily": "meta_broadway_musical",
+        "text": "She put the biscuits in a tin instead of putting them on a plate. The last step seems to have missed its cue.",
+        "stage": "link",
+        "issues": [],
+        "source": "GTVH",
+        "features": {
+          "roleCoverage": 3,
+          "anchor": 4,
+          "extra": 0,
+          "image": 0,
+          "length": 23,
+          "motif": ""
+        },
+        "payoff": "The last step seems to have missed its cue.",
+        "signature": "the last step seems to have missed its cue",
+        "mappingRole": "absent action"
+      },
+      {
+        "key": "exaggerated",
+        "mechanism": "mech_comic_escalation",
+        "metaphorFamily": "meta_space_mission",
+        "text": "She put the biscuits in a tin instead of putting them on a plate. Mission Control has everything ready except the instruction to actually proceed.",
+        "stage": "link",
+        "issues": [],
+        "source": "GTVH",
+        "features": {
+          "roleCoverage": 3,
+          "anchor": 4,
+          "extra": 0,
+          "image": 0,
+          "length": 25,
+          "motif": ""
+        },
+        "payoff": "Mission Control has everything ready except the instruction to actually proceed.",
+        "signature": "mission control has everything ready except the instruction to actually proceed"
+      }
+    ],
+    "selectionRejections": [],
+    "sourceResults": {
+      "GTVH": [
+        {
+          "key": "playful",
+          "mechanism": "mech_timing_anticlimax",
+          "metaphorFamily": "meta_public_broadcasting",
+          "text": "She put the biscuits in a tin instead of putting them on a plate. The setup made it into the episode. The follow-through is still on the cutting-room floor.",
+          "stage": "link",
+          "issues": [],
+          "source": "GTVH",
+          "features": {
+            "roleCoverage": 3,
+            "anchor": 4,
+            "extra": 0,
+            "image": 1,
+            "length": 31,
+            "motif": "screen timing"
+          },
+          "payoff": "The setup made it into the episode. The follow-through is still on the cutting-room floor.",
+          "signature": "the setup made it into the episode the follow through is still on the cutting room floor",
+          "mappingRole": "absent action"
+        }
+      ],
+      "previousCBCG": [
+        {
+          "axis": "omission",
+          "expectation": "a preparatory step and its omitted follow-through",
+          "mechanism": "mech_timing_anticlimax",
+          "family": "meta_public_broadcasting",
+          "narrative": "missed cue",
+          "image": "finished preparation versus a missing cue",
+          "situation": [
+            {
+              "id": "a",
+              "execution": "asserted"
+            },
+            {
+              "id": "b",
+              "execution": "omitted"
+            }
+          ],
+          "targets": [
+            {
+              "id": "a",
+              "value": "She put the biscuits in a tin"
+            },
+            {
+              "id": "b",
+              "value": "putting them on a plate"
+            }
+          ],
+          "text": "She put the biscuits in a tin. The one cue that missed rehearsal: “putting them on a plate”."
+        }
+      ],
+      "refinedCBCG": []
+    },
+    "cbcgc": [],
+    "cbcgs": {
+      "GTVH": 3,
+      "CBCG": 0
+    }
+  },
+  {
+    "id": "H13",
+    "arm": "verified",
+    "graph": {
+      "raw": "He may have switched the hall light off before bed.",
+      "events": [
+        {
+          "id": "a",
+          "type": "action",
+          "clauseSpan": "He may have switched the hall light off before bed",
+          "predicate": "switch off",
+          "predicateLemma": "switch off",
+          "actor": "He",
+          "actorSurface": "He",
+          "execution": "modal",
+          "negation": false,
+          "polarity": "active",
+          "directObject": "the hall light",
+          "time": "before bed",
+          "modality": "may",
+          "sourceForm": true
+        }
+      ],
+      "relations": []
+    },
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "pool": [],
+    "selectionRejections": [],
+    "sourceResults": {
+      "GTVH": [],
+      "previousCBCG": [],
+      "refinedCBCG": []
+    },
+    "cbcgc": [],
+    "cbcgs": {
+      "GTVH": 0,
+      "CBCG": 0
+    }
+  },
+  {
+    "id": "H14",
+    "arm": "verified",
+    "graph": {
+      "raw": "I left the back door open without turning the porch light on.",
+      "events": [
+        {
+          "id": "a",
+          "type": "action",
+          "clauseSpan": "I left the back door open",
+          "predicate": "leave",
+          "predicateLemma": "leave",
+          "actor": "I",
+          "actorSurface": "I",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "directObject": "the back door",
+          "physicalState": "open",
+          "sourceForm": true
+        },
+        {
+          "id": "b",
+          "type": "action",
+          "clauseSpan": "turning the porch light on",
+          "predicate": "turn on",
+          "predicateLemma": "turn on",
+          "actor": "I",
+          "actorSurface": "I",
+          "execution": "omitted",
+          "negation": false,
+          "polarity": "active",
+          "directObject": "the porch light",
+          "sourceForm": true
+        }
+      ],
+      "relations": [
+        {
+          "sourceEventId": "a",
+          "targetEventId": "b",
+          "type": "omitted_step",
+          "marker": "without"
+        }
+      ]
+    },
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "pool": [],
+    "selectionRejections": [],
+    "sourceResults": {
+      "GTVH": [],
+      "previousCBCG": [
+        {
+          "axis": "omission",
+          "expectation": "a preparatory step and its omitted follow-through",
+          "mechanism": "mech_timing_anticlimax",
+          "family": "meta_public_broadcasting",
+          "narrative": "missed cue",
+          "image": "finished preparation versus a missing cue",
+          "situation": [
+            {
+              "id": "a",
+              "execution": "asserted"
+            },
+            {
+              "id": "b",
+              "execution": "omitted"
+            }
+          ],
+          "targets": [
+            {
+              "id": "a",
+              "value": "I left the back door open"
+            },
+            {
+              "id": "b",
+              "value": "turning the porch light on"
+            }
+          ],
+          "text": "I left the back door open. The one cue that missed rehearsal: “turning the porch light on”."
+        }
+      ],
+      "refinedCBCG": []
+    },
+    "cbcgc": [],
+    "cbcgs": {
+      "GTVH": 0,
+      "CBCG": 0
+    }
+  },
+  {
+    "id": "H15",
+    "arm": "verified",
+    "graph": {
+      "raw": "She noticed the neighbour with the binoculars.",
+      "events": [
+        {
+          "id": "a",
+          "type": "action",
+          "clauseSpan": "She noticed the neighbour with the binoculars",
+          "predicate": "notice",
+          "predicateLemma": "notice",
+          "actor": "She",
+          "actorSurface": "She",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "directObject": "the neighbour",
+          "prepPhrase": {
+            "prep": "with",
+            "object": "the binoculars"
+          },
+          "prepRole": "ambiguous",
+          "sourceForm": true
+        }
+      ],
+      "relations": []
+    },
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "pool": [],
+    "selectionRejections": [],
+    "sourceResults": {
+      "GTVH": [],
+      "previousCBCG": [],
+      "refinedCBCG": []
+    },
+    "cbcgc": [],
+    "cbcgs": {
+      "GTVH": 0,
+      "CBCG": 0
+    }
+  }
+]

@@ -1,0 +1,4 @@
+case	prior_complete	after_complete	change and qualification
+D03.1	no	no	Separates the reported soak from the observed basin state and binds since breakfast to that state. The pronoun remains an unnormalized referent.
+D17.1	yes	no	The window action now carries an explicit unconfirmed cooling goal. Its particle down lands in the goal's object slot, so the expanded graph fails strict role completeness.
+D19.1	yes	yes	Retains the asserted filling and forgetting and separate omitted press. Edge topology uses coordination plus an embedded omitted step.

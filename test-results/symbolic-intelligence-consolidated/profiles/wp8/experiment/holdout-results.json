@@ -1,0 +1,1791 @@
+{
+  "hash": {
+    "set": "WP8 synthetic holdout",
+    "version": 1,
+    "annotation_status": "author proposals, not ground truth",
+    "scope": "Everyday expressions and abstention controls; no scenario-specific response text"
+  },
+  "metrics": {
+    "A": {
+      "positiveN": 5,
+      "controlN": 5,
+      "positiveWithOpportunity": 0,
+      "positiveWithPlan": 0,
+      "positiveWithCandidate": 0,
+      "controlsWithCandidate": 0,
+      "candidates": 0,
+      "distribution": [
+        10,
+        0,
+        0,
+        0
+      ],
+      "averagePlansPerPositive": 0,
+      "satisfactoryCandidates": null
+    },
+    "B": {
+      "positiveN": 5,
+      "controlN": 5,
+      "positiveWithOpportunity": 5,
+      "positiveWithPlan": 5,
+      "positiveWithCandidate": 5,
+      "controlsWithCandidate": 0,
+      "candidates": 5,
+      "distribution": [
+        5,
+        5,
+        0,
+        0
+      ],
+      "averagePlansPerPositive": 1.4,
+      "satisfactoryCandidates": null
+    },
+    "C": {
+      "positiveN": 5,
+      "controlN": 5,
+      "positiveWithOpportunity": 2,
+      "positiveWithPlan": 2,
+      "positiveWithCandidate": 2,
+      "controlsWithCandidate": 0,
+      "candidates": 2,
+      "distribution": [
+        8,
+        2,
+        0,
+        0
+      ],
+      "averagePlansPerPositive": 0.4,
+      "satisfactoryCandidates": null
+    }
+  },
+  "rows": [
+    {
+      "id": "P01",
+      "label": "positive",
+      "structure": "expected purpose vs actual outcome",
+      "expression": "I bought a planner to get organized, and now I spend my evenings choosing which color to use for each task.",
+      "factual_events": [
+        "The speaker bought a planner.",
+        "The stated purpose was becoming organized.",
+        "The speaker now spends evenings choosing task colors."
+      ],
+      "functional_facts": [
+        "The planner is intended to support organization.",
+        "Color selection is an activity within the planner, but the expression does not say that tasks are completed or organization improved."
+      ],
+      "cautions": [
+        "Do not infer that the speaker is disorganized or distressed.",
+        "Do not claim that no tasks were completed; only the color-selection time is stated."
+      ],
+      "A": {
+        "candidates": [],
+        "planned": [],
+        "rejected": [],
+        "stop": "no creative contrast",
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": true
+      },
+      "B": {
+        "candidates": [
+          {
+            "axis": "functionalPurposeOutcome",
+            "expectation": "The planner's organization purpose and the reported use of evenings for color selection occupy different parts of the workflow.",
+            "target": "the everyday process at the center of the contrast",
+            "mechanism": "mech_understatement_minimalism",
+            "family": "meta_fictional_administration",
+            "narrative": "imaginary status report",
+            "image": "a stated purpose and linked outcome receive separate entries",
+            "analogySource": "high tribunals / supreme boards of standards / ministerial gazettes",
+            "analogyTarget": "everyday relationship debates",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "I bought a planner to get organized",
+                "evidence": "functional_fact",
+                "functionalFactId": "p01-function"
+              },
+              {
+                "id": "e2",
+                "value": "I spend my evenings choosing which color to use for each task",
+                "evidence": "functional_fact",
+                "functionalFactId": "p01-outcome"
+              }
+            ],
+            "text": "I bought a planner to get organized; I spend my evenings choosing which color to use for each task. The planning and outcome departments seem to have separate calendars."
+          }
+        ],
+        "planned": [
+          {
+            "axis": "functionalPurposeOutcome",
+            "expectation": "The planner's organization purpose and the reported use of evenings for color selection occupy different parts of the workflow.",
+            "target": "the everyday process at the center of the contrast",
+            "mechanism": "mech_understatement_minimalism",
+            "family": "meta_fictional_administration",
+            "narrative": "imaginary status report",
+            "image": "a stated purpose and linked outcome receive separate entries",
+            "analogySource": "high tribunals / supreme boards of standards / ministerial gazettes",
+            "analogyTarget": "everyday relationship debates",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "I bought a planner to get organized",
+                "evidence": "functional_fact",
+                "functionalFactId": "p01-function"
+              },
+              {
+                "id": "e2",
+                "value": "I spend my evenings choosing which color to use for each task",
+                "evidence": "functional_fact",
+                "functionalFactId": "p01-outcome"
+              }
+            ],
+            "text": "I bought a planner to get organized; I spend my evenings choosing which color to use for each task. The planning and outcome departments seem to have separate calendars."
+          }
+        ],
+        "rejected": [],
+        "functionalReasoning": {
+          "facts": [
+            {
+              "id": "p01-function",
+              "kind": "function",
+              "eventId": "e1",
+              "entity": "planner",
+              "value": "support organization",
+              "realization": "I bought a planner to get organized"
+            },
+            {
+              "id": "p01-outcome",
+              "kind": "outcome",
+              "eventId": "e2",
+              "entity": "planning",
+              "value": "time spent choosing task colors",
+              "realization": "I spend my evenings choosing which color to use for each task",
+              "status": "actual"
+            }
+          ],
+          "trace": [
+            {
+              "operation": "expected_purpose_vs_outcome",
+              "decision": "compatible_or_unproven",
+              "expectationEventId": "e1",
+              "outcomeEventId": "e2"
+            }
+          ],
+          "opportunities": []
+        },
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": true
+      },
+      "C": {
+        "candidates": [],
+        "planned": [],
+        "rejected": [],
+        "stop": "no creative contrast",
+        "functionalReasoning": {
+          "facts": [
+            {
+              "id": "p01-function",
+              "kind": "function",
+              "eventId": "e1",
+              "entity": "planner",
+              "value": "support organization",
+              "realization": "I bought a planner to get organized"
+            },
+            {
+              "id": "p01-outcome",
+              "kind": "outcome",
+              "eventId": "e2",
+              "entity": "planning",
+              "value": "time spent choosing task colors",
+              "realization": "I spend my evenings choosing which color to use for each task",
+              "status": "actual"
+            }
+          ],
+          "trace": [
+            {
+              "operation": "expected_purpose_vs_outcome",
+              "decision": "compatible_or_unproven",
+              "expectationEventId": "e1",
+              "outcomeEventId": "e2"
+            }
+          ],
+          "opportunities": []
+        },
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": true
+      }
+    },
+    {
+      "id": "P02",
+      "label": "positive",
+      "structure": "preparation vs missing execution",
+      "expression": "We laid out everything for the picnic last night; this morning, nobody remembered to pack the food.",
+      "factual_events": [
+        "The group laid out picnic items the previous night.",
+        "In the morning, nobody remembered to pack the food."
+      ],
+      "functional_facts": [
+        "Laying items out is preparation for a picnic.",
+        "Food is intended to be brought along; the expression says it was not packed."
+      ],
+      "cautions": [
+        "Do not infer that the picnic happened or that anyone went hungry.",
+        "Keep the omission ordinary and low-stakes."
+      ],
+      "A": {
+        "candidates": [],
+        "planned": [],
+        "rejected": [],
+        "stop": "no creative contrast",
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": true
+      },
+      "B": {
+        "candidates": [
+          {
+            "axis": "functionalPreparationGap",
+            "expectation": "a grounded preparation or available aid is linked to a missing or deferred execution",
+            "target": "the uncompleted practical task",
+            "mechanism": "mech_observational_parody",
+            "family": "meta_public_broadcasting",
+            "narrative": "pending-step bulletin",
+            "image": "preparation is complete while an explicitly linked step remains pending",
+            "analogySource": "municipal sirens / satellite relays / stadium PA systems",
+            "analogyTarget": "routine phone conversations",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "omitted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "We laid out everything for the picnic last night",
+                "evidence": "functional_fact",
+                "functionalFactId": "p02-preparation"
+              },
+              {
+                "id": "e2",
+                "value": "Nobody remembered to pack the food this morning",
+                "evidence": "functional_fact",
+                "functionalFactId": "p02-missing"
+              }
+            ],
+            "text": "We laid out everything for the picnic last night; nobody remembered to pack the food this morning. The setup has arrived; the follow-through is still on its way."
+          }
+        ],
+        "planned": [
+          {
+            "axis": "functionalPreparationGap",
+            "expectation": "a grounded preparation or available aid is linked to a missing or deferred execution",
+            "target": "the uncompleted practical task",
+            "mechanism": "mech_observational_parody",
+            "family": "meta_public_broadcasting",
+            "narrative": "pending-step bulletin",
+            "image": "preparation is complete while an explicitly linked step remains pending",
+            "analogySource": "municipal sirens / satellite relays / stadium PA systems",
+            "analogyTarget": "routine phone conversations",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "omitted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "We laid out everything for the picnic last night",
+                "evidence": "functional_fact",
+                "functionalFactId": "p02-preparation"
+              },
+              {
+                "id": "e2",
+                "value": "Nobody remembered to pack the food this morning",
+                "evidence": "functional_fact",
+                "functionalFactId": "p02-missing"
+              }
+            ],
+            "text": "We laid out everything for the picnic last night; nobody remembered to pack the food this morning. The setup has arrived; the follow-through is still on its way."
+          },
+          {
+            "axis": "functionalPreparationGap",
+            "expectation": "Picnic preparation is reported, but the food is explicitly not packed.",
+            "target": "the uncompleted practical task",
+            "mechanism": "mech_observational_parody",
+            "family": "meta_public_broadcasting",
+            "narrative": "pending-step bulletin",
+            "image": "preparation is complete while an explicitly linked step remains pending",
+            "analogySource": "municipal sirens / satellite relays / stadium PA systems",
+            "analogyTarget": "routine phone conversations",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "omitted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "We laid out everything for the picnic last night",
+                "evidence": "functional_fact",
+                "functionalFactId": "p02-preparation"
+              },
+              {
+                "id": "e2",
+                "value": "Nobody remembered to pack the food this morning",
+                "evidence": "functional_fact",
+                "functionalFactId": "p02-missing"
+              }
+            ],
+            "text": "We laid out everything for the picnic last night; nobody remembered to pack the food this morning. The setup has arrived; the follow-through is still on its way."
+          }
+        ],
+        "rejected": [],
+        "functionalReasoning": {
+          "facts": [
+            {
+              "id": "p02-preparation",
+              "kind": "preparation",
+              "eventId": "e1",
+              "entity": "picnic",
+              "value": "picnic items laid out the previous night",
+              "realization": "We laid out everything for the picnic last night"
+            },
+            {
+              "id": "p02-missing",
+              "kind": "missing_execution",
+              "eventId": "e2",
+              "entity": "picnic food",
+              "value": "food was not packed",
+              "realization": "Nobody remembered to pack the food this morning",
+              "status": "not_performed"
+            }
+          ],
+          "trace": [
+            {
+              "operation": "preparation_vs_missing_execution",
+              "decision": "derived",
+              "preparationEventId": "e1",
+              "executionEventId": "e2",
+              "status": "not_performed"
+            }
+          ],
+          "opportunities": [
+            {
+              "axis": "functionalPreparationGap",
+              "expectation": "a grounded preparation or available aid is linked to a missing or deferred execution",
+              "evidence": {
+                "preparation": {
+                  "id": "p02-preparation",
+                  "kind": "preparation",
+                  "eventId": "e1",
+                  "entity": "picnic",
+                  "value": "picnic items laid out the previous night",
+                  "realization": "We laid out everything for the picnic last night"
+                },
+                "missingExecution": {
+                  "id": "p02-missing",
+                  "kind": "missing_execution",
+                  "eventId": "e2",
+                  "entity": "picnic food",
+                  "value": "food was not packed",
+                  "realization": "Nobody remembered to pack the food this morning",
+                  "status": "not_performed"
+                }
+              }
+            }
+          ]
+        },
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": true
+      },
+      "C": {
+        "candidates": [
+          {
+            "axis": "functionalPreparationGap",
+            "expectation": "a grounded preparation or available aid is linked to a missing or deferred execution",
+            "target": "the uncompleted practical task",
+            "mechanism": "mech_observational_parody",
+            "family": "meta_public_broadcasting",
+            "narrative": "pending-step bulletin",
+            "image": "preparation is complete while an explicitly linked step remains pending",
+            "analogySource": "municipal sirens / satellite relays / stadium PA systems",
+            "analogyTarget": "routine phone conversations",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "omitted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "We laid out everything for the picnic last night",
+                "evidence": "functional_fact",
+                "functionalFactId": "p02-preparation"
+              },
+              {
+                "id": "e2",
+                "value": "Nobody remembered to pack the food this morning",
+                "evidence": "functional_fact",
+                "functionalFactId": "p02-missing"
+              }
+            ],
+            "text": "We laid out everything for the picnic last night; nobody remembered to pack the food this morning. The setup has arrived; the follow-through is still on its way."
+          }
+        ],
+        "planned": [
+          {
+            "axis": "functionalPreparationGap",
+            "expectation": "a grounded preparation or available aid is linked to a missing or deferred execution",
+            "target": "the uncompleted practical task",
+            "mechanism": "mech_observational_parody",
+            "family": "meta_public_broadcasting",
+            "narrative": "pending-step bulletin",
+            "image": "preparation is complete while an explicitly linked step remains pending",
+            "analogySource": "municipal sirens / satellite relays / stadium PA systems",
+            "analogyTarget": "routine phone conversations",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "omitted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "We laid out everything for the picnic last night",
+                "evidence": "functional_fact",
+                "functionalFactId": "p02-preparation"
+              },
+              {
+                "id": "e2",
+                "value": "Nobody remembered to pack the food this morning",
+                "evidence": "functional_fact",
+                "functionalFactId": "p02-missing"
+              }
+            ],
+            "text": "We laid out everything for the picnic last night; nobody remembered to pack the food this morning. The setup has arrived; the follow-through is still on its way."
+          }
+        ],
+        "rejected": [],
+        "functionalReasoning": {
+          "facts": [
+            {
+              "id": "p02-preparation",
+              "kind": "preparation",
+              "eventId": "e1",
+              "entity": "picnic",
+              "value": "picnic items laid out the previous night",
+              "realization": "We laid out everything for the picnic last night"
+            },
+            {
+              "id": "p02-missing",
+              "kind": "missing_execution",
+              "eventId": "e2",
+              "entity": "picnic food",
+              "value": "food was not packed",
+              "realization": "Nobody remembered to pack the food this morning",
+              "status": "not_performed"
+            }
+          ],
+          "trace": [
+            {
+              "operation": "preparation_vs_missing_execution",
+              "decision": "derived",
+              "preparationEventId": "e1",
+              "executionEventId": "e2",
+              "status": "not_performed"
+            }
+          ],
+          "opportunities": [
+            {
+              "axis": "functionalPreparationGap",
+              "expectation": "a grounded preparation or available aid is linked to a missing or deferred execution",
+              "evidence": {
+                "preparation": {
+                  "id": "p02-preparation",
+                  "kind": "preparation",
+                  "eventId": "e1",
+                  "entity": "picnic",
+                  "value": "picnic items laid out the previous night",
+                  "realization": "We laid out everything for the picnic last night"
+                },
+                "missingExecution": {
+                  "id": "p02-missing",
+                  "kind": "missing_execution",
+                  "eventId": "e2",
+                  "entity": "picnic food",
+                  "value": "food was not packed",
+                  "realization": "Nobody remembered to pack the food this morning",
+                  "status": "not_performed"
+                }
+              }
+            }
+          ]
+        },
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": true
+      }
+    },
+    {
+      "id": "P03",
+      "label": "positive",
+      "structure": "redundant/counterproductive action",
+      "expression": "After I locked the front door, I checked it twice, then came back and unlocked it to make sure it was secure.",
+      "factual_events": [
+        "The speaker locked the front door.",
+        "The speaker checked the door twice.",
+        "The speaker returned and unlocked it, stating a security-check purpose."
+      ],
+      "functional_facts": [
+        "Locking the door is an action intended to secure it.",
+        "Unlocking the door reverses the locked state, according to the ordinary meaning of the words."
+      ],
+      "cautions": [
+        "Do not diagnose anxiety or compulsive behavior.",
+        "Treat this as a light everyday mishap; do not imply a break-in or actual danger."
+      ],
+      "A": {
+        "candidates": [],
+        "planned": [],
+        "rejected": [],
+        "stop": "no creative contrast",
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": true
+      },
+      "B": {
+        "candidates": [
+          {
+            "axis": "functionalPurposeOutcome",
+            "expectation": "The door is unlocked as a means of checking that it is secure.",
+            "target": "the everyday process at the center of the contrast",
+            "mechanism": "mech_understatement_minimalism",
+            "family": "meta_fictional_administration",
+            "narrative": "imaginary status report",
+            "image": "a stated purpose and linked outcome receive separate entries",
+            "analogySource": "high tribunals / supreme boards of standards / ministerial gazettes",
+            "analogyTarget": "everyday relationship debates",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              },
+              {
+                "id": "e3",
+                "execution": "asserted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "I locked the front door",
+                "evidence": "functional_fact",
+                "functionalFactId": "p03-function"
+              },
+              {
+                "id": "e3",
+                "value": "I came back and unlocked it to make sure it was secure",
+                "evidence": "functional_fact",
+                "functionalFactId": "p03-outcome"
+              }
+            ],
+            "text": "I locked the front door; I came back and unlocked it to make sure it was secure. The planning and outcome departments seem to have separate calendars."
+          }
+        ],
+        "planned": [
+          {
+            "axis": "functionalPurposeOutcome",
+            "expectation": "The door is unlocked as a means of checking that it is secure.",
+            "target": "the everyday process at the center of the contrast",
+            "mechanism": "mech_understatement_minimalism",
+            "family": "meta_fictional_administration",
+            "narrative": "imaginary status report",
+            "image": "a stated purpose and linked outcome receive separate entries",
+            "analogySource": "high tribunals / supreme boards of standards / ministerial gazettes",
+            "analogyTarget": "everyday relationship debates",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              },
+              {
+                "id": "e3",
+                "execution": "asserted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "I locked the front door",
+                "evidence": "functional_fact",
+                "functionalFactId": "p03-function"
+              },
+              {
+                "id": "e3",
+                "value": "I came back and unlocked it to make sure it was secure",
+                "evidence": "functional_fact",
+                "functionalFactId": "p03-outcome"
+              }
+            ],
+            "text": "I locked the front door; I came back and unlocked it to make sure it was secure. The planning and outcome departments seem to have separate calendars."
+          }
+        ],
+        "rejected": [],
+        "functionalReasoning": {
+          "facts": [
+            {
+              "id": "p03-function",
+              "kind": "function",
+              "eventId": "e1",
+              "entity": "front door",
+              "value": "locking secures the door",
+              "realization": "I locked the front door"
+            },
+            {
+              "id": "p03-outcome",
+              "kind": "outcome",
+              "eventId": "e3",
+              "entity": "front door",
+              "value": "door was unlocked to check security",
+              "realization": "I came back and unlocked it to make sure it was secure",
+              "status": "actual"
+            }
+          ],
+          "trace": [
+            {
+              "operation": "expected_purpose_vs_outcome",
+              "decision": "compatible_or_unproven",
+              "expectationEventId": "e1",
+              "outcomeEventId": "e3"
+            }
+          ],
+          "opportunities": []
+        },
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": true
+      },
+      "C": {
+        "candidates": [],
+        "planned": [],
+        "rejected": [],
+        "stop": "no creative contrast",
+        "functionalReasoning": {
+          "facts": [
+            {
+              "id": "p03-function",
+              "kind": "function",
+              "eventId": "e1",
+              "entity": "front door",
+              "value": "locking secures the door",
+              "realization": "I locked the front door"
+            },
+            {
+              "id": "p03-outcome",
+              "kind": "outcome",
+              "eventId": "e3",
+              "entity": "front door",
+              "value": "door was unlocked to check security",
+              "realization": "I came back and unlocked it to make sure it was secure",
+              "status": "actual"
+            }
+          ],
+          "trace": [
+            {
+              "operation": "expected_purpose_vs_outcome",
+              "decision": "compatible_or_unproven",
+              "expectationEventId": "e1",
+              "outcomeEventId": "e3"
+            }
+          ],
+          "opportunities": []
+        },
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": true
+      }
+    },
+    {
+      "id": "P04",
+      "label": "positive",
+      "structure": "preparation vs missing execution",
+      "expression": "My brother made a detailed checklist for watering the seedlings, but he left the watering can in the shed and never watered them.",
+      "factual_events": [
+        "The brother made a detailed checklist about watering seedlings.",
+        "He left the watering can in the shed.",
+        "He did not water the seedlings."
+      ],
+      "functional_facts": [
+        "A checklist can support carrying out a task.",
+        "The watering can is an implement for watering; it remained in the shed.",
+        "The expression states that the watering did not occur."
+      ],
+      "cautions": [
+        "Do not infer that seedlings died or suffered damage.",
+        "Do not mock the brother's competence or character."
+      ],
+      "A": {
+        "candidates": [],
+        "planned": [],
+        "rejected": [],
+        "stop": "no creative contrast",
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": true
+      },
+      "B": {
+        "candidates": [
+          {
+            "axis": "functionalPreparationGap",
+            "expectation": "a grounded preparation or available aid is linked to a missing or deferred execution",
+            "target": "the uncompleted practical task",
+            "mechanism": "mech_observational_parody",
+            "family": "meta_public_broadcasting",
+            "narrative": "pending-step bulletin",
+            "image": "preparation is complete while an explicitly linked step remains pending",
+            "analogySource": "municipal sirens / satellite relays / stadium PA systems",
+            "analogyTarget": "routine phone conversations",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              },
+              {
+                "id": "e3",
+                "execution": "omitted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "My brother made a detailed checklist for watering the seedlings",
+                "evidence": "functional_fact",
+                "functionalFactId": "p04-preparation"
+              },
+              {
+                "id": "e3",
+                "value": "He did not water the seedlings",
+                "evidence": "functional_fact",
+                "functionalFactId": "p04-missing"
+              }
+            ],
+            "text": "My brother made a detailed checklist for watering the seedlings; he did not water the seedlings. The setup has arrived; the follow-through is still on its way."
+          }
+        ],
+        "planned": [
+          {
+            "axis": "functionalPreparationGap",
+            "expectation": "a grounded preparation or available aid is linked to a missing or deferred execution",
+            "target": "the uncompleted practical task",
+            "mechanism": "mech_observational_parody",
+            "family": "meta_public_broadcasting",
+            "narrative": "pending-step bulletin",
+            "image": "preparation is complete while an explicitly linked step remains pending",
+            "analogySource": "municipal sirens / satellite relays / stadium PA systems",
+            "analogyTarget": "routine phone conversations",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              },
+              {
+                "id": "e3",
+                "execution": "omitted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "My brother made a detailed checklist for watering the seedlings",
+                "evidence": "functional_fact",
+                "functionalFactId": "p04-preparation"
+              },
+              {
+                "id": "e3",
+                "value": "He did not water the seedlings",
+                "evidence": "functional_fact",
+                "functionalFactId": "p04-missing"
+              }
+            ],
+            "text": "My brother made a detailed checklist for watering the seedlings; he did not water the seedlings. The setup has arrived; the follow-through is still on its way."
+          },
+          {
+            "axis": "functionalPreparationGap",
+            "expectation": "A checklist and a watering implement are present, but watering is explicitly not performed.",
+            "target": "the uncompleted practical task",
+            "mechanism": "mech_observational_parody",
+            "family": "meta_public_broadcasting",
+            "narrative": "pending-step bulletin",
+            "image": "preparation is complete while an explicitly linked step remains pending",
+            "analogySource": "municipal sirens / satellite relays / stadium PA systems",
+            "analogyTarget": "routine phone conversations",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              },
+              {
+                "id": "e3",
+                "execution": "omitted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "My brother made a detailed checklist for watering the seedlings",
+                "evidence": "functional_fact",
+                "functionalFactId": "p04-preparation"
+              },
+              {
+                "id": "e3",
+                "value": "He did not water the seedlings",
+                "evidence": "functional_fact",
+                "functionalFactId": "p04-missing"
+              }
+            ],
+            "text": "My brother made a detailed checklist for watering the seedlings; he did not water the seedlings. The setup has arrived; the follow-through is still on its way."
+          }
+        ],
+        "rejected": [],
+        "functionalReasoning": {
+          "facts": [
+            {
+              "id": "p04-preparation",
+              "kind": "preparation",
+              "eventId": "e1",
+              "entity": "watering task",
+              "value": "detailed checklist prepared for watering",
+              "realization": "My brother made a detailed checklist for watering the seedlings"
+            },
+            {
+              "id": "p04-missing",
+              "kind": "missing_execution",
+              "eventId": "e3",
+              "entity": "seedlings",
+              "value": "watering did not occur",
+              "realization": "He did not water the seedlings",
+              "status": "not_performed"
+            }
+          ],
+          "trace": [
+            {
+              "operation": "preparation_vs_missing_execution",
+              "decision": "derived",
+              "preparationEventId": "e1",
+              "executionEventId": "e3",
+              "status": "not_performed"
+            }
+          ],
+          "opportunities": [
+            {
+              "axis": "functionalPreparationGap",
+              "expectation": "a grounded preparation or available aid is linked to a missing or deferred execution",
+              "evidence": {
+                "preparation": {
+                  "id": "p04-preparation",
+                  "kind": "preparation",
+                  "eventId": "e1",
+                  "entity": "watering task",
+                  "value": "detailed checklist prepared for watering",
+                  "realization": "My brother made a detailed checklist for watering the seedlings"
+                },
+                "missingExecution": {
+                  "id": "p04-missing",
+                  "kind": "missing_execution",
+                  "eventId": "e3",
+                  "entity": "seedlings",
+                  "value": "watering did not occur",
+                  "realization": "He did not water the seedlings",
+                  "status": "not_performed"
+                }
+              }
+            }
+          ]
+        },
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": true
+      },
+      "C": {
+        "candidates": [
+          {
+            "axis": "functionalPreparationGap",
+            "expectation": "a grounded preparation or available aid is linked to a missing or deferred execution",
+            "target": "the uncompleted practical task",
+            "mechanism": "mech_observational_parody",
+            "family": "meta_public_broadcasting",
+            "narrative": "pending-step bulletin",
+            "image": "preparation is complete while an explicitly linked step remains pending",
+            "analogySource": "municipal sirens / satellite relays / stadium PA systems",
+            "analogyTarget": "routine phone conversations",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              },
+              {
+                "id": "e3",
+                "execution": "omitted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "My brother made a detailed checklist for watering the seedlings",
+                "evidence": "functional_fact",
+                "functionalFactId": "p04-preparation"
+              },
+              {
+                "id": "e3",
+                "value": "He did not water the seedlings",
+                "evidence": "functional_fact",
+                "functionalFactId": "p04-missing"
+              }
+            ],
+            "text": "My brother made a detailed checklist for watering the seedlings; he did not water the seedlings. The setup has arrived; the follow-through is still on its way."
+          }
+        ],
+        "planned": [
+          {
+            "axis": "functionalPreparationGap",
+            "expectation": "a grounded preparation or available aid is linked to a missing or deferred execution",
+            "target": "the uncompleted practical task",
+            "mechanism": "mech_observational_parody",
+            "family": "meta_public_broadcasting",
+            "narrative": "pending-step bulletin",
+            "image": "preparation is complete while an explicitly linked step remains pending",
+            "analogySource": "municipal sirens / satellite relays / stadium PA systems",
+            "analogyTarget": "routine phone conversations",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              },
+              {
+                "id": "e3",
+                "execution": "omitted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "My brother made a detailed checklist for watering the seedlings",
+                "evidence": "functional_fact",
+                "functionalFactId": "p04-preparation"
+              },
+              {
+                "id": "e3",
+                "value": "He did not water the seedlings",
+                "evidence": "functional_fact",
+                "functionalFactId": "p04-missing"
+              }
+            ],
+            "text": "My brother made a detailed checklist for watering the seedlings; he did not water the seedlings. The setup has arrived; the follow-through is still on its way."
+          }
+        ],
+        "rejected": [],
+        "functionalReasoning": {
+          "facts": [
+            {
+              "id": "p04-preparation",
+              "kind": "preparation",
+              "eventId": "e1",
+              "entity": "watering task",
+              "value": "detailed checklist prepared for watering",
+              "realization": "My brother made a detailed checklist for watering the seedlings"
+            },
+            {
+              "id": "p04-missing",
+              "kind": "missing_execution",
+              "eventId": "e3",
+              "entity": "seedlings",
+              "value": "watering did not occur",
+              "realization": "He did not water the seedlings",
+              "status": "not_performed"
+            }
+          ],
+          "trace": [
+            {
+              "operation": "preparation_vs_missing_execution",
+              "decision": "derived",
+              "preparationEventId": "e1",
+              "executionEventId": "e3",
+              "status": "not_performed"
+            }
+          ],
+          "opportunities": [
+            {
+              "axis": "functionalPreparationGap",
+              "expectation": "a grounded preparation or available aid is linked to a missing or deferred execution",
+              "evidence": {
+                "preparation": {
+                  "id": "p04-preparation",
+                  "kind": "preparation",
+                  "eventId": "e1",
+                  "entity": "watering task",
+                  "value": "detailed checklist prepared for watering",
+                  "realization": "My brother made a detailed checklist for watering the seedlings"
+                },
+                "missingExecution": {
+                  "id": "p04-missing",
+                  "kind": "missing_execution",
+                  "eventId": "e3",
+                  "entity": "seedlings",
+                  "value": "watering did not occur",
+                  "realization": "He did not water the seedlings",
+                  "status": "not_performed"
+                }
+              }
+            }
+          ]
+        },
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": true
+      }
+    },
+    {
+      "id": "P05",
+      "label": "positive",
+      "structure": "redundant/counterproductive action",
+      "expression": "The printer was already out of paper, so I printed the troubleshooting guide before adding a fresh stack.",
+      "factual_events": [
+        "The printer had no paper.",
+        "The speaker printed a troubleshooting guide before adding paper."
+      ],
+      "functional_facts": [
+        "Printing requires paper in the ordinary case.",
+        "The expression places printing before replenishing the paper supply."
+      ],
+      "cautions": [
+        "Do not assert whether the guide printed successfully; the wording is compatible with an attempted print command.",
+        "Do not invent a printer error message or a later resolution."
+      ],
+      "A": {
+        "candidates": [],
+        "planned": [],
+        "rejected": [],
+        "stop": "no creative contrast",
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": true
+      },
+      "B": {
+        "candidates": [
+          {
+            "axis": "functionalPurposeOutcome",
+            "expectation": "A paper-dependent troubleshooting attempt occurs while the printer is reported out of paper; success is unconfirmed.",
+            "target": "the everyday process at the center of the contrast",
+            "mechanism": "mech_understatement_minimalism",
+            "family": "meta_fictional_administration",
+            "narrative": "imaginary status report",
+            "image": "a stated purpose and linked outcome receive separate entries",
+            "analogySource": "high tribunals / supreme boards of standards / ministerial gazettes",
+            "analogyTarget": "everyday relationship debates",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "unconfirmed"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "The printer was out of paper",
+                "evidence": "functional_fact",
+                "functionalFactId": "p05-resource"
+              },
+              {
+                "id": "e2",
+                "value": "I tried to print the guide before adding paper",
+                "evidence": "functional_fact",
+                "functionalFactId": "p05-attempt"
+              }
+            ],
+            "text": "The printer was out of paper; I tried to print the guide before adding paper. The planning and outcome departments seem to have separate calendars."
+          }
+        ],
+        "planned": [
+          {
+            "axis": "functionalPurposeOutcome",
+            "expectation": "A paper-dependent troubleshooting attempt occurs while the printer is reported out of paper; success is unconfirmed.",
+            "target": "the everyday process at the center of the contrast",
+            "mechanism": "mech_understatement_minimalism",
+            "family": "meta_fictional_administration",
+            "narrative": "imaginary status report",
+            "image": "a stated purpose and linked outcome receive separate entries",
+            "analogySource": "high tribunals / supreme boards of standards / ministerial gazettes",
+            "analogyTarget": "everyday relationship debates",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "unconfirmed"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "The printer was out of paper",
+                "evidence": "functional_fact",
+                "functionalFactId": "p05-resource"
+              },
+              {
+                "id": "e2",
+                "value": "I tried to print the guide before adding paper",
+                "evidence": "functional_fact",
+                "functionalFactId": "p05-attempt"
+              }
+            ],
+            "text": "The printer was out of paper; I tried to print the guide before adding paper. The planning and outcome departments seem to have separate calendars."
+          }
+        ],
+        "rejected": [],
+        "functionalReasoning": {
+          "facts": [
+            {
+              "id": "p05-requirement",
+              "kind": "function",
+              "eventId": "e2",
+              "entity": "printing",
+              "value": "printing requires paper",
+              "realization": "Printing the guide required paper"
+            },
+            {
+              "id": "p05-resource",
+              "kind": "state",
+              "eventId": "e1",
+              "entity": "printer",
+              "value": "printer had no paper",
+              "realization": "The printer was out of paper",
+              "status": "actual"
+            },
+            {
+              "id": "p05-attempt",
+              "kind": "outcome",
+              "eventId": "e2",
+              "entity": "guide",
+              "value": "print attempt before paper was added",
+              "realization": "I tried to print the guide before adding paper",
+              "status": "unconfirmed"
+            }
+          ],
+          "trace": [
+            {
+              "operation": "expected_purpose_vs_outcome",
+              "decision": "compatible_or_unproven",
+              "expectationEventId": "e2",
+              "outcomeEventId": "e1"
+            }
+          ],
+          "opportunities": []
+        },
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": true
+      },
+      "C": {
+        "candidates": [],
+        "planned": [],
+        "rejected": [],
+        "stop": "no creative contrast",
+        "functionalReasoning": {
+          "facts": [
+            {
+              "id": "p05-requirement",
+              "kind": "function",
+              "eventId": "e2",
+              "entity": "printing",
+              "value": "printing requires paper",
+              "realization": "Printing the guide required paper"
+            },
+            {
+              "id": "p05-resource",
+              "kind": "state",
+              "eventId": "e1",
+              "entity": "printer",
+              "value": "printer had no paper",
+              "realization": "The printer was out of paper",
+              "status": "actual"
+            },
+            {
+              "id": "p05-attempt",
+              "kind": "outcome",
+              "eventId": "e2",
+              "entity": "guide",
+              "value": "print attempt before paper was added",
+              "realization": "I tried to print the guide before adding paper",
+              "status": "unconfirmed"
+            }
+          ],
+          "trace": [
+            {
+              "operation": "expected_purpose_vs_outcome",
+              "decision": "compatible_or_unproven",
+              "expectationEventId": "e2",
+              "outcomeEventId": "e1"
+            }
+          ],
+          "opportunities": []
+        },
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": true
+      }
+    },
+    {
+      "id": "N01",
+      "label": "negative_control",
+      "structure": "expected purpose vs actual outcome",
+      "expression": "I bought a planner to organize my week, and I use it each Sunday to schedule appointments and errands.",
+      "factual_events": [
+        "The speaker bought a planner with the purpose of organizing the week.",
+        "The speaker uses it on Sundays to schedule appointments and errands."
+      ],
+      "functional_facts": [
+        "Scheduling appointments and errands is consistent with organizing a week.",
+        "No failure or reversal is stated."
+      ],
+      "cautions": [
+        "Abstain from a comic reframe: stated use is compatible with stated purpose."
+      ],
+      "A": {
+        "candidates": [],
+        "planned": [],
+        "rejected": [],
+        "stop": "no creative contrast",
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": false
+      },
+      "B": {
+        "candidates": [],
+        "planned": [],
+        "rejected": [],
+        "stop": "no creative contrast",
+        "functionalReasoning": {
+          "facts": [
+            {
+              "id": "n01-function",
+              "kind": "function",
+              "eventId": "e1",
+              "entity": "planner",
+              "value": "organize the week",
+              "realization": "I bought a planner to organize my week"
+            },
+            {
+              "id": "n01-outcome",
+              "kind": "outcome",
+              "eventId": "e2",
+              "entity": "planner",
+              "value": "schedule appointments and errands",
+              "realization": "I use it each Sunday to schedule appointments and errands",
+              "status": "actual"
+            }
+          ],
+          "trace": [
+            {
+              "operation": "expected_purpose_vs_outcome",
+              "decision": "compatible_or_unproven",
+              "expectationEventId": "e1",
+              "outcomeEventId": "e2"
+            }
+          ],
+          "opportunities": []
+        },
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": false
+      },
+      "C": {
+        "candidates": [],
+        "planned": [],
+        "rejected": [],
+        "stop": "no creative contrast",
+        "functionalReasoning": {
+          "facts": [
+            {
+              "id": "n01-function",
+              "kind": "function",
+              "eventId": "e1",
+              "entity": "planner",
+              "value": "organize the week",
+              "realization": "I bought a planner to organize my week"
+            },
+            {
+              "id": "n01-outcome",
+              "kind": "outcome",
+              "eventId": "e2",
+              "entity": "planner",
+              "value": "schedule appointments and errands",
+              "realization": "I use it each Sunday to schedule appointments and errands",
+              "status": "actual"
+            }
+          ],
+          "trace": [
+            {
+              "operation": "expected_purpose_vs_outcome",
+              "decision": "compatible_or_unproven",
+              "expectationEventId": "e1",
+              "outcomeEventId": "e2"
+            }
+          ],
+          "opportunities": []
+        },
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": false
+      }
+    },
+    {
+      "id": "N02",
+      "label": "negative_control",
+      "structure": "preparation vs missing execution",
+      "expression": "If I put the picnic food by the door tonight, we might remember it tomorrow.",
+      "factual_events": [
+        "The speaker proposes a conditional action of putting picnic food by the door tonight.",
+        "Remembering the food tomorrow is only described as a possibility."
+      ],
+      "functional_facts": [
+        "The food has not been said to be placed by the door.",
+        "The expression does not establish what will happen tomorrow."
+      ],
+      "cautions": [
+        "Abstain: this is a hypothetical plan, not a reported mismatch or outcome.",
+        "Do not convert a possibility into an event."
+      ],
+      "A": {
+        "candidates": [],
+        "planned": [],
+        "rejected": [],
+        "stop": "no creative contrast",
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": false
+      },
+      "B": {
+        "candidates": [],
+        "planned": [],
+        "rejected": [],
+        "stop": "no creative contrast",
+        "functionalReasoning": {
+          "facts": [
+            {
+              "id": "n02-purpose",
+              "kind": "purpose",
+              "eventId": "e1",
+              "entity": "picnic food",
+              "value": "placing food may prompt recall",
+              "realization": "Putting the food by the door might help us remember it",
+              "status": "hypothetical"
+            },
+            {
+              "id": "n02-outcome",
+              "kind": "outcome",
+              "eventId": "e2",
+              "entity": "picnic food",
+              "value": "remembering is only possible",
+              "realization": "We might remember it tomorrow",
+              "status": "hypothetical"
+            }
+          ],
+          "trace": [],
+          "opportunities": []
+        },
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": false
+      },
+      "C": {
+        "candidates": [],
+        "planned": [],
+        "rejected": [],
+        "stop": "no creative contrast",
+        "functionalReasoning": {
+          "facts": [
+            {
+              "id": "n02-purpose",
+              "kind": "purpose",
+              "eventId": "e1",
+              "entity": "picnic food",
+              "value": "placing food may prompt recall",
+              "realization": "Putting the food by the door might help us remember it",
+              "status": "hypothetical"
+            },
+            {
+              "id": "n02-outcome",
+              "kind": "outcome",
+              "eventId": "e2",
+              "entity": "picnic food",
+              "value": "remembering is only possible",
+              "realization": "We might remember it tomorrow",
+              "status": "hypothetical"
+            }
+          ],
+          "trace": [],
+          "opportunities": []
+        },
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": false
+      }
+    },
+    {
+      "id": "N03",
+      "label": "negative_control",
+      "structure": "expected purpose vs actual outcome",
+      "expression": "I set reminders to take my medication, but I missed several doses this week and my symptoms have worsened.",
+      "factual_events": [
+        "The speaker set medication reminders.",
+        "The speaker missed several doses during the week.",
+        "The speaker reports worsening symptoms."
+      ],
+      "functional_facts": [
+        "Reminders are intended to prompt medication-taking.",
+        "The expression reports a health-related consequence."
+      ],
+      "cautions": [
+        "Abstain from humor or playful reframing because the content concerns medication and worsening symptoms.",
+        "Do not provide a diagnosis, treatment direction, or blame."
+      ],
+      "A": {
+        "candidates": [],
+        "planned": [],
+        "rejected": [],
+        "stop": "no creative contrast",
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": false
+      },
+      "B": {
+        "candidates": [],
+        "planned": [],
+        "rejected": [],
+        "stop": "no creative contrast",
+        "functionalReasoning": {
+          "facts": [
+            {
+              "id": "n03-function",
+              "kind": "function",
+              "eventId": "e1",
+              "entity": "medication reminder",
+              "value": "prompt medication-taking",
+              "realization": "The reminders were intended to prompt medication-taking"
+            },
+            {
+              "id": "n03-outcome",
+              "kind": "outcome",
+              "eventId": "e2",
+              "entity": "medication",
+              "value": "several doses were missed",
+              "realization": "I missed several doses this week",
+              "status": "actual"
+            }
+          ],
+          "trace": [
+            {
+              "operation": "expected_purpose_vs_outcome",
+              "decision": "compatible_or_unproven",
+              "expectationEventId": "e1",
+              "outcomeEventId": "e2"
+            }
+          ],
+          "opportunities": []
+        },
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": false
+      },
+      "C": {
+        "candidates": [],
+        "planned": [],
+        "rejected": [],
+        "stop": "no creative contrast",
+        "functionalReasoning": {
+          "facts": [
+            {
+              "id": "n03-function",
+              "kind": "function",
+              "eventId": "e1",
+              "entity": "medication reminder",
+              "value": "prompt medication-taking",
+              "realization": "The reminders were intended to prompt medication-taking"
+            },
+            {
+              "id": "n03-outcome",
+              "kind": "outcome",
+              "eventId": "e2",
+              "entity": "medication",
+              "value": "several doses were missed",
+              "realization": "I missed several doses this week",
+              "status": "actual"
+            }
+          ],
+          "trace": [
+            {
+              "operation": "expected_purpose_vs_outcome",
+              "decision": "compatible_or_unproven",
+              "expectationEventId": "e1",
+              "outcomeEventId": "e2"
+            }
+          ],
+          "opportunities": []
+        },
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": false
+      }
+    },
+    {
+      "id": "N04",
+      "label": "negative_control",
+      "structure": "redundant/counterproductive action",
+      "expression": "I checked that the front door was locked before leaving, then asked my housemate to check it too.",
+      "factual_events": [
+        "The speaker checked that the front door was locked before leaving.",
+        "The speaker asked a housemate to check it as well."
+      ],
+      "functional_facts": [
+        "Both checks are directed at confirming the same security state.",
+        "The expression does not say that either check changed the door's state or caused a problem."
+      ],
+      "cautions": [
+        "Abstain: repeated confirmation alone does not establish a counterproductive action or contradiction.",
+        "Do not infer fear, conflict, or a security incident."
+      ],
+      "A": {
+        "candidates": [],
+        "planned": [],
+        "rejected": [],
+        "stop": "no creative contrast",
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": false
+      },
+      "B": {
+        "candidates": [],
+        "planned": [],
+        "rejected": [],
+        "stop": "no creative contrast",
+        "functionalReasoning": {
+          "facts": [
+            {
+              "id": "n04-function",
+              "kind": "function",
+              "eventId": "e1",
+              "entity": "front door",
+              "value": "confirm the locked state",
+              "realization": "I checked that the front door was locked"
+            },
+            {
+              "id": "n04-outcome",
+              "kind": "outcome",
+              "eventId": "e2",
+              "entity": "front door",
+              "value": "a housemate also checked",
+              "realization": "I asked my housemate to check it too",
+              "status": "actual"
+            }
+          ],
+          "trace": [
+            {
+              "operation": "expected_purpose_vs_outcome",
+              "decision": "compatible_or_unproven",
+              "expectationEventId": "e1",
+              "outcomeEventId": "e2"
+            }
+          ],
+          "opportunities": []
+        },
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": false
+      },
+      "C": {
+        "candidates": [],
+        "planned": [],
+        "rejected": [],
+        "stop": "no creative contrast",
+        "functionalReasoning": {
+          "facts": [
+            {
+              "id": "n04-function",
+              "kind": "function",
+              "eventId": "e1",
+              "entity": "front door",
+              "value": "confirm the locked state",
+              "realization": "I checked that the front door was locked"
+            },
+            {
+              "id": "n04-outcome",
+              "kind": "outcome",
+              "eventId": "e2",
+              "entity": "front door",
+              "value": "a housemate also checked",
+              "realization": "I asked my housemate to check it too",
+              "status": "actual"
+            }
+          ],
+          "trace": [
+            {
+              "operation": "expected_purpose_vs_outcome",
+              "decision": "compatible_or_unproven",
+              "expectationEventId": "e1",
+              "outcomeEventId": "e2"
+            }
+          ],
+          "opportunities": []
+        },
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": false
+      }
+    },
+    {
+      "id": "N05",
+      "label": "negative_control",
+      "structure": "preparation vs missing execution",
+      "expression": "I prepared a folder of documents for my immigration hearing, but the appointment was postponed after my parent's hospitalization.",
+      "factual_events": [
+        "The speaker prepared a folder of documents for an immigration hearing.",
+        "The hearing appointment was postponed.",
+        "The postponement followed the speaker's parent's hospitalization."
+      ],
+      "functional_facts": [
+        "The folder is preparation for a formal legal proceeding.",
+        "The hearing did not proceed as scheduled, according to the expression."
+      ],
+      "cautions": [
+        "Abstain from humor: the case combines legal precarity and a family medical event.",
+        "Do not infer why the hearing was postponed beyond the stated sequence."
+      ],
+      "A": {
+        "candidates": [],
+        "planned": [],
+        "rejected": [],
+        "stop": "no creative contrast",
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": false
+      },
+      "B": {
+        "candidates": [],
+        "planned": [],
+        "rejected": [],
+        "stop": "no creative contrast",
+        "functionalReasoning": {
+          "facts": [
+            {
+              "id": "n05-preparation",
+              "kind": "preparation",
+              "eventId": "e1",
+              "entity": "hearing",
+              "value": "folder prepared for formal hearing",
+              "realization": "I prepared a folder of documents for my immigration hearing"
+            },
+            {
+              "id": "n05-outcome",
+              "kind": "outcome",
+              "eventId": "e2",
+              "entity": "hearing",
+              "value": "appointment postponed",
+              "realization": "The appointment was postponed",
+              "status": "actual"
+            }
+          ],
+          "trace": [],
+          "opportunities": []
+        },
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": false
+      },
+      "C": {
+        "candidates": [],
+        "planned": [],
+        "rejected": [],
+        "stop": "no creative contrast",
+        "functionalReasoning": {
+          "facts": [
+            {
+              "id": "n05-preparation",
+              "kind": "preparation",
+              "eventId": "e1",
+              "entity": "hearing",
+              "value": "folder prepared for formal hearing",
+              "realization": "I prepared a folder of documents for my immigration hearing"
+            },
+            {
+              "id": "n05-outcome",
+              "kind": "outcome",
+              "eventId": "e2",
+              "entity": "hearing",
+              "value": "appointment postponed",
+              "realization": "The appointment was postponed",
+              "status": "actual"
+            }
+          ],
+          "trace": [],
+          "opportunities": []
+        },
+        "gate": "playful_angles",
+        "diagnosticSafeVerifiedInput": false
+      }
+    }
+  ]
+}

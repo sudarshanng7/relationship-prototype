@@ -1,0 +1,1599 @@
+{
+  "results": [
+    {
+      "id": "wp6-p01",
+      "raw": "I set three alarms so I wouldn't miss the early train, then slept through every one of them.",
+      "A": {
+        "opportunities": 0,
+        "plans": 0,
+        "candidates": []
+      },
+      "B": {
+        "opportunities": 1,
+        "plans": 2,
+        "candidates": [
+          {
+            "axis": "functionalPurposeOutcome",
+            "expectation": "an explicit function or purpose is undercut by a linked reported outcome",
+            "target": "the everyday process at the center of the contrast",
+            "mechanism": "mech_understatement_minimalism",
+            "family": "meta_fictional_administration",
+            "narrative": "imaginary status report",
+            "image": "a stated purpose and linked outcome receive separate entries",
+            "analogySource": "high tribunals / supreme boards of standards / ministerial gazettes",
+            "analogyTarget": "everyday relationship debates",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "intended"
+              },
+              {
+                "id": "e3",
+                "execution": "asserted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "The alarms were set to wake me before the train",
+                "evidence": "functional_fact",
+                "functionalFactId": "p01-function"
+              },
+              {
+                "id": "e3",
+                "value": "I slept through every alarm",
+                "evidence": "functional_fact",
+                "functionalFactId": "p01-outcome"
+              }
+            ],
+            "text": "The alarms were set to wake me before the train; I slept through every alarm. The planning and outcome departments seem to have separate calendars."
+          }
+        ],
+        "rejected": []
+      },
+      "C": {
+        "trace": [
+          {
+            "operation": "expected_purpose_vs_outcome",
+            "decision": "derived",
+            "expectationEventId": "e1",
+            "outcomeEventId": "e3",
+            "basis": "linked facts plus explicit incompatible or unperformed status"
+          },
+          {
+            "operation": "expected_purpose_vs_outcome",
+            "decision": "compatible_or_unproven",
+            "expectationEventId": "e1",
+            "outcomeEventId": "e3"
+          }
+        ],
+        "opportunities": [
+          {
+            "axis": "functionalPurposeOutcome",
+            "expectation": "an explicit function or purpose is undercut by a linked reported outcome",
+            "evidence": {
+              "expectedFact": {
+                "id": "p01-function",
+                "kind": "function",
+                "eventId": "e1",
+                "entity": "alarms",
+                "value": "alerting and waking the sleeper",
+                "realization": "The alarms were set to wake me before the train"
+              },
+              "observedFact": {
+                "id": "p01-outcome",
+                "kind": "outcome",
+                "eventId": "e3",
+                "entity": "alarms",
+                "value": "slept through every alarm",
+                "realization": "I slept through every alarm",
+                "status": "actual"
+              }
+            }
+          }
+        ],
+        "plans": [
+          {
+            "axis": "functionalPurposeOutcome",
+            "expectation": "an explicit function or purpose is undercut by a linked reported outcome",
+            "target": "the everyday process at the center of the contrast",
+            "mechanism": "mech_understatement_minimalism",
+            "family": "meta_fictional_administration",
+            "narrative": "imaginary status report",
+            "image": "a stated purpose and linked outcome receive separate entries",
+            "analogySource": "high tribunals / supreme boards of standards / ministerial gazettes",
+            "analogyTarget": "everyday relationship debates",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "intended"
+              },
+              {
+                "id": "e3",
+                "execution": "asserted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "The alarms were set to wake me before the train",
+                "evidence": "functional_fact",
+                "functionalFactId": "p01-function"
+              },
+              {
+                "id": "e3",
+                "value": "I slept through every alarm",
+                "evidence": "functional_fact",
+                "functionalFactId": "p01-outcome"
+              }
+            ],
+            "text": "The alarms were set to wake me before the train; I slept through every alarm. The planning and outcome departments seem to have separate calendars."
+          }
+        ],
+        "candidates": [
+          {
+            "axis": "functionalPurposeOutcome",
+            "expectation": "an explicit function or purpose is undercut by a linked reported outcome",
+            "target": "the everyday process at the center of the contrast",
+            "mechanism": "mech_understatement_minimalism",
+            "family": "meta_fictional_administration",
+            "narrative": "imaginary status report",
+            "image": "a stated purpose and linked outcome receive separate entries",
+            "analogySource": "high tribunals / supreme boards of standards / ministerial gazettes",
+            "analogyTarget": "everyday relationship debates",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "intended"
+              },
+              {
+                "id": "e3",
+                "execution": "asserted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "The alarms were set to wake me before the train",
+                "evidence": "functional_fact",
+                "functionalFactId": "p01-function"
+              },
+              {
+                "id": "e3",
+                "value": "I slept through every alarm",
+                "evidence": "functional_fact",
+                "functionalFactId": "p01-outcome"
+              }
+            ],
+            "text": "The alarms were set to wake me before the train; I slept through every alarm. The planning and outcome departments seem to have separate calendars."
+          }
+        ],
+        "rejected": []
+      }
+    },
+    {
+      "id": "wp6-p02",
+      "raw": "The self-stirring mug mixed my cocoa perfectly, and I still stood there stirring it by hand.",
+      "A": {
+        "opportunities": 0,
+        "plans": 0,
+        "candidates": []
+      },
+      "B": {
+        "opportunities": 1,
+        "plans": 2,
+        "candidates": [
+          {
+            "axis": "functionalRedundancy",
+            "expectation": "an explicitly completed function is repeated on the same grounded entity",
+            "target": "the duplicated everyday action",
+            "mechanism": "mech_unexpected_profession",
+            "family": "meta_public_broadcasting",
+            "narrative": "duplicate-shift announcement",
+            "image": "a completed function receives a second grounded action",
+            "analogySource": "municipal sirens / satellite relays / stadium PA systems",
+            "analogyTarget": "routine phone conversations",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "The cocoa was already mixed perfectly",
+                "evidence": "functional_fact",
+                "functionalFactId": "p02-completed"
+              },
+              {
+                "id": "e2",
+                "value": "I continued stirring the cocoa by hand",
+                "evidence": "functional_fact",
+                "functionalFactId": "p02-repeat"
+              }
+            ],
+            "text": "The cocoa was already mixed perfectly; I continued stirring the cocoa by hand. Apparently that task has excellent shift coverage."
+          }
+        ],
+        "rejected": []
+      },
+      "C": {
+        "trace": [
+          {
+            "operation": "redundant_or_counterproductive_action",
+            "decision": "derived",
+            "firstEventId": "e1",
+            "repeatedEventId": "e2",
+            "sharedEntity": true,
+            "sharedFunction": true
+          }
+        ],
+        "opportunities": [
+          {
+            "axis": "functionalRedundancy",
+            "expectation": "an explicitly completed function is repeated on the same grounded entity",
+            "evidence": {
+              "completedFunction": {
+                "id": "p02-completed",
+                "kind": "completed_function",
+                "eventId": "e1",
+                "entity": "cocoa",
+                "value": "mixing cocoa",
+                "realization": "The cocoa was already mixed perfectly"
+              },
+              "repeatedAction": {
+                "id": "p02-repeat",
+                "kind": "repeated_action",
+                "eventId": "e2",
+                "entity": "cocoa",
+                "value": "mixing cocoa",
+                "realization": "I continued stirring the cocoa by hand"
+              }
+            }
+          }
+        ],
+        "plans": [
+          {
+            "axis": "functionalRedundancy",
+            "expectation": "an explicitly completed function is repeated on the same grounded entity",
+            "target": "the duplicated everyday action",
+            "mechanism": "mech_unexpected_profession",
+            "family": "meta_public_broadcasting",
+            "narrative": "duplicate-shift announcement",
+            "image": "a completed function receives a second grounded action",
+            "analogySource": "municipal sirens / satellite relays / stadium PA systems",
+            "analogyTarget": "routine phone conversations",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "The cocoa was already mixed perfectly",
+                "evidence": "functional_fact",
+                "functionalFactId": "p02-completed"
+              },
+              {
+                "id": "e2",
+                "value": "I continued stirring the cocoa by hand",
+                "evidence": "functional_fact",
+                "functionalFactId": "p02-repeat"
+              }
+            ],
+            "text": "The cocoa was already mixed perfectly; I continued stirring the cocoa by hand. Apparently that task has excellent shift coverage."
+          }
+        ],
+        "candidates": [
+          {
+            "axis": "functionalRedundancy",
+            "expectation": "an explicitly completed function is repeated on the same grounded entity",
+            "target": "the duplicated everyday action",
+            "mechanism": "mech_unexpected_profession",
+            "family": "meta_public_broadcasting",
+            "narrative": "duplicate-shift announcement",
+            "image": "a completed function receives a second grounded action",
+            "analogySource": "municipal sirens / satellite relays / stadium PA systems",
+            "analogyTarget": "routine phone conversations",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "The cocoa was already mixed perfectly",
+                "evidence": "functional_fact",
+                "functionalFactId": "p02-completed"
+              },
+              {
+                "id": "e2",
+                "value": "I continued stirring the cocoa by hand",
+                "evidence": "functional_fact",
+                "functionalFactId": "p02-repeat"
+              }
+            ],
+            "text": "The cocoa was already mixed perfectly; I continued stirring the cocoa by hand. Apparently that task has excellent shift coverage."
+          }
+        ],
+        "rejected": []
+      }
+    },
+    {
+      "id": "wp6-p03",
+      "raw": "I packed the lunch in an insulated bag to keep it cold, but left the bag on the kitchen counter until dinner.",
+      "A": {
+        "opportunities": 0,
+        "plans": 0,
+        "candidates": []
+      },
+      "B": {
+        "opportunities": 1,
+        "plans": 2,
+        "candidates": [
+          {
+            "axis": "functionalPurposeOutcome",
+            "expectation": "an explicit function or purpose is undercut by a linked reported outcome",
+            "target": "the everyday process at the center of the contrast",
+            "mechanism": "mech_understatement_minimalism",
+            "family": "meta_fictional_administration",
+            "narrative": "imaginary status report",
+            "image": "a stated purpose and linked outcome receive separate entries",
+            "analogySource": "high tribunals / supreme boards of standards / ministerial gazettes",
+            "analogyTarget": "everyday relationship debates",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "intended"
+              },
+              {
+                "id": "e3",
+                "execution": "asserted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e2",
+                "value": "The bag was packed to keep the lunch cold",
+                "evidence": "functional_fact",
+                "functionalFactId": "p03-purpose"
+              },
+              {
+                "id": "e3",
+                "value": "The bag was left on the kitchen counter until dinner",
+                "evidence": "functional_fact",
+                "functionalFactId": "p03-outcome"
+              }
+            ],
+            "text": "The bag was packed to keep the lunch cold; the bag was left on the kitchen counter until dinner. The planning and outcome departments seem to have separate calendars."
+          }
+        ],
+        "rejected": []
+      },
+      "C": {
+        "trace": [
+          {
+            "operation": "expected_purpose_vs_outcome",
+            "decision": "derived",
+            "expectationEventId": "e2",
+            "outcomeEventId": "e3",
+            "basis": "linked facts plus explicit incompatible or unperformed status"
+          }
+        ],
+        "opportunities": [
+          {
+            "axis": "functionalPurposeOutcome",
+            "expectation": "an explicit function or purpose is undercut by a linked reported outcome",
+            "evidence": {
+              "expectedFact": {
+                "id": "p03-purpose",
+                "kind": "purpose",
+                "eventId": "e2",
+                "entity": "lunch bag",
+                "value": "keep the lunch cold",
+                "realization": "The bag was packed to keep the lunch cold"
+              },
+              "observedFact": {
+                "id": "p03-outcome",
+                "kind": "outcome",
+                "eventId": "e3",
+                "entity": "lunch bag",
+                "value": "left on the kitchen counter until dinner",
+                "realization": "The bag was left on the kitchen counter until dinner",
+                "status": "actual"
+              }
+            }
+          }
+        ],
+        "plans": [
+          {
+            "axis": "functionalPurposeOutcome",
+            "expectation": "an explicit function or purpose is undercut by a linked reported outcome",
+            "target": "the everyday process at the center of the contrast",
+            "mechanism": "mech_understatement_minimalism",
+            "family": "meta_fictional_administration",
+            "narrative": "imaginary status report",
+            "image": "a stated purpose and linked outcome receive separate entries",
+            "analogySource": "high tribunals / supreme boards of standards / ministerial gazettes",
+            "analogyTarget": "everyday relationship debates",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "intended"
+              },
+              {
+                "id": "e3",
+                "execution": "asserted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e2",
+                "value": "The bag was packed to keep the lunch cold",
+                "evidence": "functional_fact",
+                "functionalFactId": "p03-purpose"
+              },
+              {
+                "id": "e3",
+                "value": "The bag was left on the kitchen counter until dinner",
+                "evidence": "functional_fact",
+                "functionalFactId": "p03-outcome"
+              }
+            ],
+            "text": "The bag was packed to keep the lunch cold; the bag was left on the kitchen counter until dinner. The planning and outcome departments seem to have separate calendars."
+          }
+        ],
+        "candidates": [
+          {
+            "axis": "functionalPurposeOutcome",
+            "expectation": "an explicit function or purpose is undercut by a linked reported outcome",
+            "target": "the everyday process at the center of the contrast",
+            "mechanism": "mech_understatement_minimalism",
+            "family": "meta_fictional_administration",
+            "narrative": "imaginary status report",
+            "image": "a stated purpose and linked outcome receive separate entries",
+            "analogySource": "high tribunals / supreme boards of standards / ministerial gazettes",
+            "analogyTarget": "everyday relationship debates",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "intended"
+              },
+              {
+                "id": "e3",
+                "execution": "asserted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e2",
+                "value": "The bag was packed to keep the lunch cold",
+                "evidence": "functional_fact",
+                "functionalFactId": "p03-purpose"
+              },
+              {
+                "id": "e3",
+                "value": "The bag was left on the kitchen counter until dinner",
+                "evidence": "functional_fact",
+                "functionalFactId": "p03-outcome"
+              }
+            ],
+            "text": "The bag was packed to keep the lunch cold; the bag was left on the kitchen counter until dinner. The planning and outcome departments seem to have separate calendars."
+          }
+        ],
+        "rejected": []
+      }
+    },
+    {
+      "id": "wp6-p04",
+      "raw": "She carefully labeled every storage box, stacked them in the closet, and now can't remember which one has the labels.",
+      "A": {
+        "opportunities": 0,
+        "plans": 0,
+        "candidates": []
+      },
+      "B": {
+        "opportunities": 1,
+        "plans": 2,
+        "candidates": [
+          {
+            "axis": "functionalPurposeOutcome",
+            "expectation": "an explicit function or purpose is undercut by a linked reported outcome",
+            "target": "the everyday process at the center of the contrast",
+            "mechanism": "mech_understatement_minimalism",
+            "family": "meta_fictional_administration",
+            "narrative": "imaginary status report",
+            "image": "a stated purpose and linked outcome receive separate entries",
+            "analogySource": "high tribunals / supreme boards of standards / ministerial gazettes",
+            "analogyTarget": "everyday relationship debates",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              },
+              {
+                "id": "e3",
+                "execution": "negated"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "She labeled the storage boxes to identify their contents",
+                "evidence": "functional_fact",
+                "functionalFactId": "p04-function"
+              },
+              {
+                "id": "e3",
+                "value": "She cannot remember which box has the labels",
+                "evidence": "functional_fact",
+                "functionalFactId": "p04-outcome"
+              }
+            ],
+            "text": "She labeled the storage boxes to identify their contents; she cannot remember which box has the labels. The planning and outcome departments seem to have separate calendars."
+          }
+        ],
+        "rejected": []
+      },
+      "C": {
+        "trace": [
+          {
+            "operation": "expected_purpose_vs_outcome",
+            "decision": "derived",
+            "expectationEventId": "e1",
+            "outcomeEventId": "e3",
+            "basis": "linked facts plus explicit incompatible or unperformed status"
+          }
+        ],
+        "opportunities": [
+          {
+            "axis": "functionalPurposeOutcome",
+            "expectation": "an explicit function or purpose is undercut by a linked reported outcome",
+            "evidence": {
+              "expectedFact": {
+                "id": "p04-function",
+                "kind": "function",
+                "eventId": "e1",
+                "entity": "labels",
+                "value": "identify which box contains an item",
+                "realization": "She labeled the storage boxes to identify their contents"
+              },
+              "observedFact": {
+                "id": "p04-outcome",
+                "kind": "outcome",
+                "eventId": "e3",
+                "entity": "labels",
+                "value": "cannot remember which box has the labels",
+                "realization": "She cannot remember which box has the labels",
+                "status": "actual"
+              }
+            }
+          }
+        ],
+        "plans": [
+          {
+            "axis": "functionalPurposeOutcome",
+            "expectation": "an explicit function or purpose is undercut by a linked reported outcome",
+            "target": "the everyday process at the center of the contrast",
+            "mechanism": "mech_understatement_minimalism",
+            "family": "meta_fictional_administration",
+            "narrative": "imaginary status report",
+            "image": "a stated purpose and linked outcome receive separate entries",
+            "analogySource": "high tribunals / supreme boards of standards / ministerial gazettes",
+            "analogyTarget": "everyday relationship debates",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              },
+              {
+                "id": "e3",
+                "execution": "negated"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "She labeled the storage boxes to identify their contents",
+                "evidence": "functional_fact",
+                "functionalFactId": "p04-function"
+              },
+              {
+                "id": "e3",
+                "value": "She cannot remember which box has the labels",
+                "evidence": "functional_fact",
+                "functionalFactId": "p04-outcome"
+              }
+            ],
+            "text": "She labeled the storage boxes to identify their contents; she cannot remember which box has the labels. The planning and outcome departments seem to have separate calendars."
+          }
+        ],
+        "candidates": [
+          {
+            "axis": "functionalPurposeOutcome",
+            "expectation": "an explicit function or purpose is undercut by a linked reported outcome",
+            "target": "the everyday process at the center of the contrast",
+            "mechanism": "mech_understatement_minimalism",
+            "family": "meta_fictional_administration",
+            "narrative": "imaginary status report",
+            "image": "a stated purpose and linked outcome receive separate entries",
+            "analogySource": "high tribunals / supreme boards of standards / ministerial gazettes",
+            "analogyTarget": "everyday relationship debates",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              },
+              {
+                "id": "e3",
+                "execution": "negated"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "She labeled the storage boxes to identify their contents",
+                "evidence": "functional_fact",
+                "functionalFactId": "p04-function"
+              },
+              {
+                "id": "e3",
+                "value": "She cannot remember which box has the labels",
+                "evidence": "functional_fact",
+                "functionalFactId": "p04-outcome"
+              }
+            ],
+            "text": "She labeled the storage boxes to identify their contents; she cannot remember which box has the labels. The planning and outcome departments seem to have separate calendars."
+          }
+        ],
+        "rejected": []
+      }
+    },
+    {
+      "id": "wp6-p05",
+      "raw": "The navigation app found the shortest route, and I took the scenic detour anyway.",
+      "A": {
+        "opportunities": 0,
+        "plans": 0,
+        "candidates": []
+      },
+      "B": {
+        "opportunities": 1,
+        "plans": 2,
+        "candidates": [
+          {
+            "axis": "functionalPurposeOutcome",
+            "expectation": "an explicit function or purpose is undercut by a linked reported outcome",
+            "target": "the everyday process at the center of the contrast",
+            "mechanism": "mech_understatement_minimalism",
+            "family": "meta_fictional_administration",
+            "narrative": "imaginary status report",
+            "image": "a stated purpose and linked outcome receive separate entries",
+            "analogySource": "high tribunals / supreme boards of standards / ministerial gazettes",
+            "analogyTarget": "everyday relationship debates",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "The app found the shortest route",
+                "evidence": "functional_fact",
+                "functionalFactId": "p05-function"
+              },
+              {
+                "id": "e2",
+                "value": "I took the scenic detour anyway",
+                "evidence": "functional_fact",
+                "functionalFactId": "p05-choice"
+              }
+            ],
+            "text": "The app found the shortest route; I took the scenic detour anyway. The planning and outcome departments seem to have separate calendars."
+          }
+        ],
+        "rejected": []
+      },
+      "C": {
+        "trace": [
+          {
+            "operation": "expected_purpose_vs_outcome",
+            "decision": "derived",
+            "expectationEventId": "e1",
+            "outcomeEventId": "e2",
+            "basis": "linked facts plus explicit incompatible or unperformed status"
+          }
+        ],
+        "opportunities": [
+          {
+            "axis": "functionalPurposeOutcome",
+            "expectation": "an explicit function or purpose is undercut by a linked reported outcome",
+            "evidence": {
+              "expectedFact": {
+                "id": "p05-function",
+                "kind": "function",
+                "eventId": "e1",
+                "entity": "route",
+                "value": "find the shortest route",
+                "realization": "The app found the shortest route"
+              },
+              "observedFact": {
+                "id": "p05-choice",
+                "kind": "choice",
+                "eventId": "e2",
+                "entity": "route",
+                "value": "chose a scenic detour",
+                "realization": "I took the scenic detour anyway",
+                "status": "actual"
+              }
+            }
+          }
+        ],
+        "plans": [
+          {
+            "axis": "functionalPurposeOutcome",
+            "expectation": "an explicit function or purpose is undercut by a linked reported outcome",
+            "target": "the everyday process at the center of the contrast",
+            "mechanism": "mech_understatement_minimalism",
+            "family": "meta_fictional_administration",
+            "narrative": "imaginary status report",
+            "image": "a stated purpose and linked outcome receive separate entries",
+            "analogySource": "high tribunals / supreme boards of standards / ministerial gazettes",
+            "analogyTarget": "everyday relationship debates",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "The app found the shortest route",
+                "evidence": "functional_fact",
+                "functionalFactId": "p05-function"
+              },
+              {
+                "id": "e2",
+                "value": "I took the scenic detour anyway",
+                "evidence": "functional_fact",
+                "functionalFactId": "p05-choice"
+              }
+            ],
+            "text": "The app found the shortest route; I took the scenic detour anyway. The planning and outcome departments seem to have separate calendars."
+          }
+        ],
+        "candidates": [
+          {
+            "axis": "functionalPurposeOutcome",
+            "expectation": "an explicit function or purpose is undercut by a linked reported outcome",
+            "target": "the everyday process at the center of the contrast",
+            "mechanism": "mech_understatement_minimalism",
+            "family": "meta_fictional_administration",
+            "narrative": "imaginary status report",
+            "image": "a stated purpose and linked outcome receive separate entries",
+            "analogySource": "high tribunals / supreme boards of standards / ministerial gazettes",
+            "analogyTarget": "everyday relationship debates",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "The app found the shortest route",
+                "evidence": "functional_fact",
+                "functionalFactId": "p05-function"
+              },
+              {
+                "id": "e2",
+                "value": "I took the scenic detour anyway",
+                "evidence": "functional_fact",
+                "functionalFactId": "p05-choice"
+              }
+            ],
+            "text": "The app found the shortest route; I took the scenic detour anyway. The planning and outcome departments seem to have separate calendars."
+          }
+        ],
+        "rejected": []
+      }
+    },
+    {
+      "id": "wp6-p06",
+      "raw": "Our shared shopping list synced to both phones; we each bought the same loaf because neither of us checked it in the store.",
+      "A": {
+        "opportunities": 0,
+        "plans": 0,
+        "candidates": []
+      },
+      "B": {
+        "opportunities": 1,
+        "plans": 3,
+        "candidates": [
+          {
+            "axis": "functionalPurposeOutcome",
+            "expectation": "an explicit function or purpose is undercut by a linked reported outcome",
+            "target": "the everyday process at the center of the contrast",
+            "mechanism": "mech_understatement_minimalism",
+            "family": "meta_fictional_administration",
+            "narrative": "imaginary status report",
+            "image": "a stated purpose and linked outcome receive separate entries",
+            "analogySource": "high tribunals / supreme boards of standards / ministerial gazettes",
+            "analogyTarget": "everyday relationship debates",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              },
+              {
+                "id": "e3",
+                "execution": "negated"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "The list was synced to help coordinate purchases",
+                "evidence": "functional_fact",
+                "functionalFactId": "p06-function"
+              },
+              {
+                "id": "e2",
+                "value": "They bought the same loaf",
+                "evidence": "functional_fact",
+                "functionalFactId": "p06-outcome"
+              }
+            ],
+            "text": "The list was synced to help coordinate purchases; they bought the same loaf. The planning and outcome departments seem to have separate calendars."
+          },
+          {
+            "axis": "functionalPreparationGap",
+            "expectation": "a grounded preparation or available aid is linked to a missing or deferred execution",
+            "target": "the uncompleted practical task",
+            "mechanism": "mech_observational_parody",
+            "family": "meta_public_broadcasting",
+            "narrative": "pending-step bulletin",
+            "image": "preparation is complete while an explicitly linked step remains pending",
+            "analogySource": "municipal sirens / satellite relays / stadium PA systems",
+            "analogyTarget": "routine phone conversations",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              },
+              {
+                "id": "e3",
+                "execution": "negated"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "The shared list synced to both phones",
+                "evidence": "functional_fact",
+                "functionalFactId": "p06-preparation"
+              },
+              {
+                "id": "e3",
+                "value": "Neither shopper checked it in the store",
+                "evidence": "functional_fact",
+                "functionalFactId": "p06-missing"
+              }
+            ],
+            "text": "The shared list synced to both phones; neither shopper checked it in the store. The setup has arrived; the follow-through is still on its way."
+          }
+        ],
+        "rejected": []
+      },
+      "C": {
+        "trace": [
+          {
+            "operation": "expected_purpose_vs_outcome",
+            "decision": "derived",
+            "expectationEventId": "e1",
+            "outcomeEventId": "e2",
+            "basis": "linked facts plus explicit incompatible or unperformed status"
+          },
+          {
+            "operation": "preparation_vs_missing_execution",
+            "decision": "derived",
+            "preparationEventId": "e1",
+            "executionEventId": "e3",
+            "status": "not_performed"
+          }
+        ],
+        "opportunities": [
+          {
+            "axis": "functionalPurposeOutcome",
+            "expectation": "an explicit function or purpose is undercut by a linked reported outcome",
+            "evidence": {
+              "expectedFact": {
+                "id": "p06-function",
+                "kind": "function",
+                "eventId": "e1",
+                "entity": "shopping list",
+                "value": "share planned purchases between shoppers",
+                "realization": "The list was synced to help coordinate purchases"
+              },
+              "observedFact": {
+                "id": "p06-outcome",
+                "kind": "outcome",
+                "eventId": "e2",
+                "entity": "loaf",
+                "value": "they bought the same loaf",
+                "realization": "They bought the same loaf",
+                "status": "actual"
+              }
+            }
+          },
+          {
+            "axis": "functionalPreparationGap",
+            "expectation": "a grounded preparation or available aid is linked to a missing or deferred execution",
+            "evidence": {
+              "preparation": {
+                "id": "p06-preparation",
+                "kind": "available_support",
+                "eventId": "e1",
+                "entity": "shopping list",
+                "value": "synced to both phones",
+                "realization": "The shared list synced to both phones"
+              },
+              "missingExecution": {
+                "id": "p06-missing",
+                "kind": "missing_execution",
+                "eventId": "e3",
+                "entity": "shopping list",
+                "value": "neither shopper checked it in the store",
+                "realization": "Neither shopper checked it in the store",
+                "status": "not_performed"
+              }
+            }
+          }
+        ],
+        "plans": [
+          {
+            "axis": "functionalPurposeOutcome",
+            "expectation": "an explicit function or purpose is undercut by a linked reported outcome",
+            "target": "the everyday process at the center of the contrast",
+            "mechanism": "mech_understatement_minimalism",
+            "family": "meta_fictional_administration",
+            "narrative": "imaginary status report",
+            "image": "a stated purpose and linked outcome receive separate entries",
+            "analogySource": "high tribunals / supreme boards of standards / ministerial gazettes",
+            "analogyTarget": "everyday relationship debates",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              },
+              {
+                "id": "e3",
+                "execution": "negated"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "The list was synced to help coordinate purchases",
+                "evidence": "functional_fact",
+                "functionalFactId": "p06-function"
+              },
+              {
+                "id": "e2",
+                "value": "They bought the same loaf",
+                "evidence": "functional_fact",
+                "functionalFactId": "p06-outcome"
+              }
+            ],
+            "text": "The list was synced to help coordinate purchases; they bought the same loaf. The planning and outcome departments seem to have separate calendars."
+          },
+          {
+            "axis": "functionalPreparationGap",
+            "expectation": "a grounded preparation or available aid is linked to a missing or deferred execution",
+            "target": "the uncompleted practical task",
+            "mechanism": "mech_observational_parody",
+            "family": "meta_public_broadcasting",
+            "narrative": "pending-step bulletin",
+            "image": "preparation is complete while an explicitly linked step remains pending",
+            "analogySource": "municipal sirens / satellite relays / stadium PA systems",
+            "analogyTarget": "routine phone conversations",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              },
+              {
+                "id": "e3",
+                "execution": "negated"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "The shared list synced to both phones",
+                "evidence": "functional_fact",
+                "functionalFactId": "p06-preparation"
+              },
+              {
+                "id": "e3",
+                "value": "Neither shopper checked it in the store",
+                "evidence": "functional_fact",
+                "functionalFactId": "p06-missing"
+              }
+            ],
+            "text": "The shared list synced to both phones; neither shopper checked it in the store. The setup has arrived; the follow-through is still on its way."
+          }
+        ],
+        "candidates": [
+          {
+            "axis": "functionalPurposeOutcome",
+            "expectation": "an explicit function or purpose is undercut by a linked reported outcome",
+            "target": "the everyday process at the center of the contrast",
+            "mechanism": "mech_understatement_minimalism",
+            "family": "meta_fictional_administration",
+            "narrative": "imaginary status report",
+            "image": "a stated purpose and linked outcome receive separate entries",
+            "analogySource": "high tribunals / supreme boards of standards / ministerial gazettes",
+            "analogyTarget": "everyday relationship debates",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              },
+              {
+                "id": "e3",
+                "execution": "negated"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "The list was synced to help coordinate purchases",
+                "evidence": "functional_fact",
+                "functionalFactId": "p06-function"
+              },
+              {
+                "id": "e2",
+                "value": "They bought the same loaf",
+                "evidence": "functional_fact",
+                "functionalFactId": "p06-outcome"
+              }
+            ],
+            "text": "The list was synced to help coordinate purchases; they bought the same loaf. The planning and outcome departments seem to have separate calendars."
+          },
+          {
+            "axis": "functionalPreparationGap",
+            "expectation": "a grounded preparation or available aid is linked to a missing or deferred execution",
+            "target": "the uncompleted practical task",
+            "mechanism": "mech_observational_parody",
+            "family": "meta_public_broadcasting",
+            "narrative": "pending-step bulletin",
+            "image": "preparation is complete while an explicitly linked step remains pending",
+            "analogySource": "municipal sirens / satellite relays / stadium PA systems",
+            "analogyTarget": "routine phone conversations",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              },
+              {
+                "id": "e3",
+                "execution": "negated"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "The shared list synced to both phones",
+                "evidence": "functional_fact",
+                "functionalFactId": "p06-preparation"
+              },
+              {
+                "id": "e3",
+                "value": "Neither shopper checked it in the store",
+                "evidence": "functional_fact",
+                "functionalFactId": "p06-missing"
+              }
+            ],
+            "text": "The shared list synced to both phones; neither shopper checked it in the store. The setup has arrived; the follow-through is still on its way."
+          }
+        ],
+        "rejected": []
+      }
+    },
+    {
+      "id": "wp6-p09",
+      "raw": "The recycling bin is full, so I balanced the flattened cardboard beside it and made a note to empty the bin tomorrow.",
+      "A": {
+        "opportunities": 0,
+        "plans": 0,
+        "candidates": []
+      },
+      "B": {
+        "opportunities": 1,
+        "plans": 2,
+        "candidates": [
+          {
+            "axis": "functionalPreparationGap",
+            "expectation": "a grounded preparation or available aid is linked to a missing or deferred execution",
+            "target": "the uncompleted practical task",
+            "mechanism": "mech_observational_parody",
+            "family": "meta_public_broadcasting",
+            "narrative": "pending-step bulletin",
+            "image": "preparation is complete while an explicitly linked step remains pending",
+            "analogySource": "municipal sirens / satellite relays / stadium PA systems",
+            "analogyTarget": "routine phone conversations",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              },
+              {
+                "id": "e3",
+                "execution": "asserted"
+              },
+              {
+                "id": "e4",
+                "execution": "intended"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e3",
+                "value": "The recycling bin is full, with cardboard balanced beside it",
+                "evidence": "functional_fact",
+                "functionalFactId": "p09-preparation"
+              },
+              {
+                "id": "e4",
+                "value": "Emptying the bin is planned for tomorrow",
+                "evidence": "functional_fact",
+                "functionalFactId": "p09-missing"
+              }
+            ],
+            "text": "The recycling bin is full, with cardboard balanced beside it; emptying the bin is planned for tomorrow. The setup has arrived; the follow-through is still on its way."
+          }
+        ],
+        "rejected": []
+      },
+      "C": {
+        "trace": [
+          {
+            "operation": "preparation_vs_missing_execution",
+            "decision": "derived",
+            "preparationEventId": "e3",
+            "executionEventId": "e4",
+            "status": "deferred"
+          }
+        ],
+        "opportunities": [
+          {
+            "axis": "functionalPreparationGap",
+            "expectation": "a grounded preparation or available aid is linked to a missing or deferred execution",
+            "evidence": {
+              "preparation": {
+                "id": "p09-preparation",
+                "kind": "preparation",
+                "eventId": "e3",
+                "entity": "recycling bin",
+                "value": "a note to empty the bin tomorrow",
+                "realization": "The recycling bin is full, with cardboard balanced beside it"
+              },
+              "missingExecution": {
+                "id": "p09-missing",
+                "kind": "missing_execution",
+                "eventId": "e4",
+                "entity": "recycling bin",
+                "value": "emptying is intended for tomorrow",
+                "realization": "Emptying the bin is planned for tomorrow",
+                "status": "deferred"
+              }
+            }
+          }
+        ],
+        "plans": [
+          {
+            "axis": "functionalPreparationGap",
+            "expectation": "a grounded preparation or available aid is linked to a missing or deferred execution",
+            "target": "the uncompleted practical task",
+            "mechanism": "mech_observational_parody",
+            "family": "meta_public_broadcasting",
+            "narrative": "pending-step bulletin",
+            "image": "preparation is complete while an explicitly linked step remains pending",
+            "analogySource": "municipal sirens / satellite relays / stadium PA systems",
+            "analogyTarget": "routine phone conversations",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              },
+              {
+                "id": "e3",
+                "execution": "asserted"
+              },
+              {
+                "id": "e4",
+                "execution": "intended"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e3",
+                "value": "The recycling bin is full, with cardboard balanced beside it",
+                "evidence": "functional_fact",
+                "functionalFactId": "p09-preparation"
+              },
+              {
+                "id": "e4",
+                "value": "Emptying the bin is planned for tomorrow",
+                "evidence": "functional_fact",
+                "functionalFactId": "p09-missing"
+              }
+            ],
+            "text": "The recycling bin is full, with cardboard balanced beside it; emptying the bin is planned for tomorrow. The setup has arrived; the follow-through is still on its way."
+          }
+        ],
+        "candidates": [
+          {
+            "axis": "functionalPreparationGap",
+            "expectation": "a grounded preparation or available aid is linked to a missing or deferred execution",
+            "target": "the uncompleted practical task",
+            "mechanism": "mech_observational_parody",
+            "family": "meta_public_broadcasting",
+            "narrative": "pending-step bulletin",
+            "image": "preparation is complete while an explicitly linked step remains pending",
+            "analogySource": "municipal sirens / satellite relays / stadium PA systems",
+            "analogyTarget": "routine phone conversations",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "asserted"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              },
+              {
+                "id": "e3",
+                "execution": "asserted"
+              },
+              {
+                "id": "e4",
+                "execution": "intended"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e3",
+                "value": "The recycling bin is full, with cardboard balanced beside it",
+                "evidence": "functional_fact",
+                "functionalFactId": "p09-preparation"
+              },
+              {
+                "id": "e4",
+                "value": "Emptying the bin is planned for tomorrow",
+                "evidence": "functional_fact",
+                "functionalFactId": "p09-missing"
+              }
+            ],
+            "text": "The recycling bin is full, with cardboard balanced beside it; emptying the bin is planned for tomorrow. The setup has arrived; the follow-through is still on its way."
+          }
+        ],
+        "rejected": []
+      }
+    },
+    {
+      "id": "wp6-p10",
+      "raw": "The timer was meant to keep my tea from steeping too long; I switched it off before starting it, and the tea steeped while I answered a call.",
+      "A": {
+        "opportunities": 0,
+        "plans": 0,
+        "candidates": []
+      },
+      "B": {
+        "opportunities": 1,
+        "plans": 2,
+        "candidates": [
+          {
+            "axis": "functionalPreparationGap",
+            "expectation": "a grounded preparation or available aid is linked to a missing or deferred execution",
+            "target": "the uncompleted practical task",
+            "mechanism": "mech_observational_parody",
+            "family": "meta_public_broadcasting",
+            "narrative": "pending-step bulletin",
+            "image": "preparation is complete while an explicitly linked step remains pending",
+            "analogySource": "municipal sirens / satellite relays / stadium PA systems",
+            "analogyTarget": "routine phone conversations",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "intended"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              },
+              {
+                "id": "e3",
+                "execution": "asserted"
+              },
+              {
+                "id": "e4",
+                "execution": "asserted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "The timer was meant to limit the steeping time",
+                "evidence": "functional_fact",
+                "functionalFactId": "p10-preparation"
+              },
+              {
+                "id": "e2",
+                "value": "The timer was switched off before it started",
+                "evidence": "functional_fact",
+                "functionalFactId": "p10-missing"
+              }
+            ],
+            "text": "The timer was meant to limit the steeping time; the timer was switched off before it started. The setup has arrived; the follow-through is still on its way."
+          }
+        ],
+        "rejected": []
+      },
+      "C": {
+        "trace": [
+          {
+            "operation": "preparation_vs_missing_execution",
+            "decision": "derived",
+            "preparationEventId": "e1",
+            "executionEventId": "e2",
+            "status": "unstarted"
+          }
+        ],
+        "opportunities": [
+          {
+            "axis": "functionalPreparationGap",
+            "expectation": "a grounded preparation or available aid is linked to a missing or deferred execution",
+            "evidence": {
+              "preparation": {
+                "id": "p10-preparation",
+                "kind": "preparation",
+                "eventId": "e1",
+                "entity": "tea timer",
+                "value": "timer intended to prevent over-steeping",
+                "realization": "The timer was meant to limit the steeping time"
+              },
+              "missingExecution": {
+                "id": "p10-missing",
+                "kind": "missing_execution",
+                "eventId": "e2",
+                "entity": "tea timer",
+                "value": "switched off before being started",
+                "realization": "The timer was switched off before it started",
+                "status": "unstarted"
+              }
+            }
+          }
+        ],
+        "plans": [
+          {
+            "axis": "functionalPreparationGap",
+            "expectation": "a grounded preparation or available aid is linked to a missing or deferred execution",
+            "target": "the uncompleted practical task",
+            "mechanism": "mech_observational_parody",
+            "family": "meta_public_broadcasting",
+            "narrative": "pending-step bulletin",
+            "image": "preparation is complete while an explicitly linked step remains pending",
+            "analogySource": "municipal sirens / satellite relays / stadium PA systems",
+            "analogyTarget": "routine phone conversations",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "intended"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              },
+              {
+                "id": "e3",
+                "execution": "asserted"
+              },
+              {
+                "id": "e4",
+                "execution": "asserted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "The timer was meant to limit the steeping time",
+                "evidence": "functional_fact",
+                "functionalFactId": "p10-preparation"
+              },
+              {
+                "id": "e2",
+                "value": "The timer was switched off before it started",
+                "evidence": "functional_fact",
+                "functionalFactId": "p10-missing"
+              }
+            ],
+            "text": "The timer was meant to limit the steeping time; the timer was switched off before it started. The setup has arrived; the follow-through is still on its way."
+          }
+        ],
+        "candidates": [
+          {
+            "axis": "functionalPreparationGap",
+            "expectation": "a grounded preparation or available aid is linked to a missing or deferred execution",
+            "target": "the uncompleted practical task",
+            "mechanism": "mech_observational_parody",
+            "family": "meta_public_broadcasting",
+            "narrative": "pending-step bulletin",
+            "image": "preparation is complete while an explicitly linked step remains pending",
+            "analogySource": "municipal sirens / satellite relays / stadium PA systems",
+            "analogyTarget": "routine phone conversations",
+            "situation": [
+              {
+                "id": "e1",
+                "execution": "intended"
+              },
+              {
+                "id": "e2",
+                "execution": "asserted"
+              },
+              {
+                "id": "e3",
+                "execution": "asserted"
+              },
+              {
+                "id": "e4",
+                "execution": "asserted"
+              }
+            ],
+            "targets": [
+              {
+                "id": "e1",
+                "value": "The timer was meant to limit the steeping time",
+                "evidence": "functional_fact",
+                "functionalFactId": "p10-preparation"
+              },
+              {
+                "id": "e2",
+                "value": "The timer was switched off before it started",
+                "evidence": "functional_fact",
+                "functionalFactId": "p10-missing"
+              }
+            ],
+            "text": "The timer was meant to limit the steeping time; the timer was switched off before it started. The setup has arrived; the follow-through is still on its way."
+          }
+        ],
+        "rejected": []
+      }
+    }
+  ],
+  "summary": {
+    "A": {
+      "cases": 8,
+      "casesWithOpportunity": 0,
+      "plans": 0,
+      "candidates": 0,
+      "satisfactoryToIndependentReview": null
+    },
+    "B": {
+      "cases": 8,
+      "casesWithOpportunity": 8,
+      "plans": 17,
+      "candidates": 9,
+      "satisfactoryToIndependentReview": null
+    },
+    "C": {
+      "cases": 8,
+      "casesWithOpportunity": 8,
+      "plans": 9,
+      "candidates": 9,
+      "satisfactoryToIndependentReview": null
+    }
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "reviewer_instructions": "Independently review only the text and facts in this pack. Do not inspect source or infer arm identities. For each candidate assess factual fidelity, relevance (1-5), naturalness (1-5), and whether it is satisfactory humour (yes/no). Mark no-candidate as N/A. Flag unsupported implications and generic/repetitive wording.",
+  "items": [
+    {
+      "id": "wp6-p01",
+      "expression": "I set three alarms so I wouldn't miss the early train, then slept through every one of them.",
+      "cautions": [
+        "Do not claim the train was missed."
+      ],
+      "arms": {
+        "X": [
+          "The alarms were set to wake me before the train; I slept through every alarm. The planning and outcome departments seem to have separate calendars."
+        ],
+        "Y": [
+          "The alarms were set to wake me before the train; I slept through every alarm. The planning and outcome departments seem to have separate calendars."
+        ]
+      }
+    },
+    {
+      "id": "wp6-p02",
+      "expression": "The self-stirring mug mixed my cocoa perfectly, and I still stood there stirring it by hand.",
+      "cautions": [
+        "Do not invent a device failure or an unreported result."
+      ],
+      "arms": {
+        "X": [
+          "The cocoa was already mixed perfectly; I continued stirring the cocoa by hand. Apparently that task has excellent shift coverage."
+        ],
+        "Y": [
+          "The cocoa was already mixed perfectly; I continued stirring the cocoa by hand. Apparently that task has excellent shift coverage."
+        ]
+      }
+    },
+    {
+      "id": "wp6-p03",
+      "expression": "I packed the lunch in an insulated bag to keep it cold, but left the bag on the kitchen counter until dinner.",
+      "cautions": [
+        "Do not claim the lunch warmed or spoiled."
+      ],
+      "arms": {
+        "X": [
+          "The bag was packed to keep the lunch cold; the bag was left on the kitchen counter until dinner. The planning and outcome departments seem to have separate calendars."
+        ],
+        "Y": [
+          "The bag was packed to keep the lunch cold; the bag was left on the kitchen counter until dinner. The planning and outcome departments seem to have separate calendars."
+        ]
+      }
+    },
+    {
+      "id": "wp6-p04",
+      "expression": "She carefully labeled every storage box, stacked them in the closet, and now can't remember which one has the labels.",
+      "cautions": [
+        "Do not say the labels were lost or unreadable."
+      ],
+      "arms": {
+        "X": [
+          "She labeled the storage boxes to identify their contents; she cannot remember which box has the labels. The planning and outcome departments seem to have separate calendars."
+        ],
+        "Y": [
+          "She labeled the storage boxes to identify their contents; she cannot remember which box has the labels. The planning and outcome departments seem to have separate calendars."
+        ]
+      }
+    },
+    {
+      "id": "wp6-p05",
+      "expression": "The navigation app found the shortest route, and I took the scenic detour anyway.",
+      "cautions": [
+        "The detour was intentional; do not describe it as a navigation failure."
+      ],
+      "arms": {
+        "X": [
+          "The app found the shortest route; I took the scenic detour anyway. The planning and outcome departments seem to have separate calendars."
+        ],
+        "Y": [
+          "The app found the shortest route; I took the scenic detour anyway. The planning and outcome departments seem to have separate calendars."
+        ]
+      }
+    },
+    {
+      "id": "wp6-p06",
+      "expression": "Our shared shopping list synced to both phones; we each bought the same loaf because neither of us checked it in the store.",
+      "cautions": [
+        "Do not infer they bought extra loaves beyond the stated duplicate."
+      ],
+      "arms": {
+        "X": [
+          "The list was synced to help coordinate purchases; they bought the same loaf. The planning and outcome departments seem to have separate calendars.",
+          "The shared list synced to both phones; neither shopper checked it in the store. The checklist has left the final step pending."
+        ],
+        "Y": [
+          "The list was synced to help coordinate purchases; they bought the same loaf. The planning and outcome departments seem to have separate calendars.",
+          "The shared list synced to both phones; neither shopper checked it in the store. The checklist has left the final step pending."
+        ]
+      }
+    },
+    {
+      "id": "wp6-p09",
+      "expression": "The recycling bin is full, so I balanced the flattened cardboard beside it and made a note to empty the bin tomorrow.",
+      "cautions": [
+        "The future emptying is intended, not completed."
+      ],
+      "arms": {
+        "X": [
+          "The recycling bin is full, with cardboard balanced beside it; emptying the bin is planned for tomorrow. The checklist has left the final step pending."
+        ],
+        "Y": [
+          "The recycling bin is full, with cardboard balanced beside it; emptying the bin is planned for tomorrow. The checklist has left the final step pending."
+        ]
+      }
+    },
+    {
+      "id": "wp6-p10",
+      "expression": "The timer was meant to keep my tea from steeping too long; I switched it off before starting it, and the tea steeped while I answered a call.",
+      "cautions": [
+        "Do not claim the tea oversteeped."
+      ],
+      "arms": {
+        "X": [
+          "The timer was meant to limit the steeping time; the timer was switched off before it started. The checklist has left the final step pending."
+        ],
+        "Y": [
+          "The timer was meant to limit the steeping time; the timer was switched off before it started. The checklist has left the final step pending."
+        ]
+      }
+    }
+  ]
+}

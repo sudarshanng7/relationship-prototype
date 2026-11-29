@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "suite": "wp3-frozen-synthetic-creative-reasoning",
+  "items": [
+    {
+      "id": "pg-wp3-01",
+      "raw": "Mara labeled three freezer tubs 'soup,' then packed her mittens in the one she grabbed.",
+      "events": [
+        {"id":"e1","type":"action","clauseSpan":"Mara labeled three freezer tubs 'soup,'","predicate":"labeled","predicateLemma":"label","actor":"Mara","actorSurface":"Mara","execution":"completed","negation":false,"polarity":"positive","directObject":"three freezer tubs","prepPhrase":null,"prepRole":null,"quantity":"three","duration":null,"time":null,"physicalState":null,"reportedClaim":"soup"},
+        {"id":"e2","type":"action","clauseSpan":"then packed her mittens in the one she grabbed","predicate":"packed","predicateLemma":"pack","actor":"Mara","actorSurface":"Mara","execution":"completed","negation":false,"polarity":"positive","directObject":"her mittens","prepPhrase":"in the one she grabbed","prepRole":"destination","quantity":null,"duration":null,"time":"then","physicalState":null,"reportedClaim":null}
+      ],
+      "relations":[{"sourceEventId":"e1","targetEventId":"e2","type":"sequence","marker":"then"}],
+      "eligible":true,
+      "intendedFunctionalContrast":"careful labeling versus selecting a container by immediate reach rather than its label",
+      "cautions":"Do not assert which tub she selected, its contents, or that the mittens were frozen; preserve the comic mismatch as a light metaphor."
+    },
+    {
+      "id":"pg-wp3-02",
+      "raw":"Dev set a timer for the laundry and spent the beep searching for his phone, which was already in his hand.",
+      "events":[
+        {"id":"e1","type":"action","clauseSpan":"Dev set a timer for the laundry","predicate":"set","predicateLemma":"set","actor":"Dev","actorSurface":"Dev","execution":"completed","negation":false,"polarity":"positive","directObject":"a timer","prepPhrase":"for the laundry","prepRole":"purpose","quantity":null,"duration":null,"time":null,"physicalState":null,"reportedClaim":null},
+        {"id":"e2","type":"action","clauseSpan":"spent the beep searching for his phone","predicate":"searching","predicateLemma":"search","actor":"Dev","actorSurface":"Dev","execution":"completed","negation":false,"polarity":"positive","directObject":"his phone","prepPhrase":"for his phone","prepRole":"target","quantity":null,"duration":"the beep","time":null,"physicalState":null,"reportedClaim":null},
+        {"id":"e3","type":"state","clauseSpan":"which was already in his hand","predicate":"was","predicateLemma":"be","actor":"his phone","actorSurface":"which","execution":"actual","negation":false,"polarity":"positive","directObject":null,"prepPhrase":"in his hand","prepRole":"location","quantity":null,"duration":null,"time":"already","physicalState":"in his hand","reportedClaim":null}
+      ],
+      "relations":[{"sourceEventId":"e1","targetEventId":"e2","type":"sequence","marker":"and"},{"sourceEventId":"e2","targetEventId":"e3","type":"elaboration","marker":"which"}],
+      "eligible":true,
+      "intendedFunctionalContrast":"searching for an object that is already physically present",
+      "cautions":"Do not infer that the laundry finished or that Dev was inattentive generally; ground any angle in the phone-in-hand detail."
+    },
+    {
+      "id":"pg-wp3-03",
+      "raw":"Ivo put a reminder on the front door to bring the reusable bags, then left with the bags and forgot the reminder.",
+      "events":[
+        {"id":"e1","type":"action","clauseSpan":"Ivo put a reminder on the front door to bring the reusable bags","predicate":"put","predicateLemma":"put","actor":"Ivo","actorSurface":"Ivo","execution":"completed","negation":false,"polarity":"positive","directObject":"a reminder","prepPhrase":"on the front door","prepRole":"location","quantity":null,"duration":null,"time":null,"physicalState":null,"reportedClaim":"to bring the reusable bags"},
+        {"id":"e2","type":"action","clauseSpan":"then left with the bags","predicate":"left","predicateLemma":"leave","actor":"Ivo","actorSurface":"Ivo","execution":"completed","negation":false,"polarity":"positive","directObject":null,"prepPhrase":"with the bags","prepRole":"accompaniment","quantity":null,"duration":null,"time":"then","physicalState":null,"reportedClaim":null},
+        {"id":"e3","type":"action","clauseSpan":"forgot the reminder","predicate":"forgot","predicateLemma":"forget","actor":"Ivo","actorSurface":"Ivo","execution":"completed","negation":false,"polarity":"positive","directObject":"the reminder","prepPhrase":null,"prepRole":null,"quantity":null,"duration":null,"time":null,"physicalState":null,"reportedClaim":null}
+      ],
+      "relations":[{"sourceEventId":"e1","targetEventId":"e2","type":"sequence","marker":"then"},{"sourceEventId":"e2","targetEventId":"e3","type":"sequence","marker":"and"}],
+      "eligible":true,
+      "intendedFunctionalContrast":"a reminder successfully prompts the intended action while being forgotten itself",
+      "cautions":"Keep the distinction between bringing the bags and remembering the note; do not invent why the note was forgotten."
+    },
+    {
+      "id":"pg-wp3-04",
+      "raw":"Nell arranged the teaspoons by size, then stirred her tea with the largest one because the spoon drawer was stuck.",
+      "events":[
+        {"id":"e1","type":"action","clauseSpan":"Nell arranged the teaspoons by size","predicate":"arranged","predicateLemma":"arrange","actor":"Nell","actorSurface":"Nell","execution":"completed","negation":false,"polarity":"positive","directObject":"the teaspoons","prepPhrase":"by size","prepRole":"criterion","quantity":null,"duration":null,"time":null,"physicalState":null,"reportedClaim":null},
+        {"id":"e2","type":"action","clauseSpan":"then stirred her tea with the largest one","predicate":"stirred","predicateLemma":"stir","actor":"Nell","actorSurface":"Nell","execution":"completed","negation":false,"polarity":"positive","directObject":"her tea","prepPhrase":"with the largest one","prepRole":"instrument","quantity":null,"duration":null,"time":"then","physicalState":null,"reportedClaim":null},
+        {"id":"e3","type":"state","clauseSpan":"because the spoon drawer was stuck","predicate":"was","predicateLemma":"be","actor":"the spoon drawer","actorSurface":"the spoon drawer","execution":"actual","negation":false,"polarity":"positive","directObject":null,"prepPhrase":null,"prepRole":null,"quantity":null,"duration":null,"time":null,"physicalState":"stuck","reportedClaim":null}
+      ],
+      "relations":[{"sourceEventId":"e1","targetEventId":"e2","type":"sequence","marker":"then"},{"sourceEventId":"e3","targetEventId":"e2","type":"cause","marker":"because"}],
+      "eligible":true,
+      "intendedFunctionalContrast":"precise organization meets an inconvenient drawer, so the largest spoon becomes the practical tool",
+      "cautions":"The drawer being stuck is an explicit cause; do not portray Nell as careless or assert any tea outcome."
+    },
+    {
+      "id":"pg-wp3-05",
+      "raw":"Pavel folded the picnic blanket into a neat square and used it as a tablecloth on the grass.",
+      "events":[
+        {"id":"e1","type":"action","clauseSpan":"Pavel folded the picnic blanket into a neat square","predicate":"folded","predicateLemma":"fold","actor":"Pavel","actorSurface":"Pavel","execution":"completed","negation":false,"polarity":"positive","directObject":"the picnic blanket","prepPhrase":"into a neat square","prepRole":"result","quantity":null,"duration":null,"time":null,"physicalState":null,"reportedClaim":null},
+        {"id":"e2","type":"action","clauseSpan":"and used it as a tablecloth on the grass","predicate":"used","predicateLemma":"use","actor":"Pavel","actorSurface":"Pavel","execution":"completed","negation":false,"polarity":"positive","directObject":"it","prepPhrase":"as a tablecloth on the grass","prepRole":"function and location","quantity":null,"duration":null,"time":null,"physicalState":null,"reportedClaim":null}
+      ],
+      "relations":[{"sourceEventId":"e1","targetEventId":"e2","type":"sequence","marker":"and"}],
+      "eligible":true,
+      "intendedFunctionalContrast":"a picnic blanket shifts from carefully folded object to improvised table surface",
+      "cautions":"This is successful improvisation rather than a failure; do not claim it was dirty, damaged, or originally intended as a tablecloth."
+    },
+    {
+      "id":"pg-wp3-06",
+      "raw":"Rina wrote 'buy lemons' on the shopping list, then bought lemon-scented soap and checked the task off.",
+      "events":[
+        {"id":"e1","type":"action","clauseSpan":"Rina wrote 'buy lemons' on the shopping list","predicate":"wrote","predicateLemma":"write","actor":"Rina","actorSurface":"Rina","execution":"completed","negation":false,"polarity":"positive","directObject":"'buy lemons'","prepPhrase":"on the shopping list","prepRole":"location","quantity":null,"duration":null,"time":null,"physicalState":null,"reportedClaim":"buy lemons"},
+        {"id":"e2","type":"action","clauseSpan":"then bought lemon-scented soap","predicate":"bought","predicateLemma":"buy","actor":"Rina","actorSurface":"Rina","execution":"completed","negation":false,"polarity":"positive","directObject":"lemon-scented soap","prepPhrase":null,"prepRole":null,"quantity":null,"duration":null,"time":"then","physicalState":null,"reportedClaim":null},
+        {"id":"e3","type":"action","clauseSpan":"and checked the task off","predicate":"checked","predicateLemma":"check","actor":"Rina","actorSurface":"Rina","execution":"completed","negation":false,"polarity":"positive","directObject":"the task","prepPhrase":"off","prepRole":"result","quantity":null,"duration":null,"time":null,"physicalState":null,"reportedClaim":null}
+      ],
+      "relations":[{"sourceEventId":"e1","targetEventId":"e2","type":"sequence","marker":"then"},{"sourceEventId":"e2","targetEventId":"e3","type":"sequence","marker":"and"}],
+      "eligible":true,
+      "intendedFunctionalContrast":"the shopping-list word is matched by scent and name association rather than by the requested fruit",
+      "cautions":"Do not say the soap contains lemons or that Rina failed to buy anything else; keep the wordplay attached to the written request and purchase."
+    },
+    {
+      "id":"pg-wp3-07",
+      "raw":"Omar set two mugs beside the kettle for tea, then filled one with pencils while the kettle warmed.",
+      "events":[
+        {"id":"e1","type":"action","clauseSpan":"Omar set two mugs beside the kettle for tea","predicate":"set","predicateLemma":"set","actor":"Omar","actorSurface":"Omar","execution":"completed","negation":false,"polarity":"positive","directObject":"two mugs","prepPhrase":"beside the kettle for tea","prepRole":"location and purpose","quantity":"two","duration":null,"time":null,"physicalState":null,"reportedClaim":null},
+        {"id":"e2","type":"action","clauseSpan":"then filled one with pencils","predicate":"filled","predicateLemma":"fill","actor":"Omar","actorSurface":"Omar","execution":"completed","negation":false,"polarity":"positive","directObject":"one","prepPhrase":"with pencils","prepRole":"contents","quantity":null,"duration":null,"time":"then","physicalState":null,"reportedClaim":null},
+        {"id":"e3","type":"state","clauseSpan":"while the kettle warmed","predicate":"warmed","predicateLemma":"warm","actor":"the kettle","actorSurface":"the kettle","execution":"ongoing","negation":false,"polarity":"positive","directObject":null,"prepPhrase":null,"prepRole":null,"quantity":null,"duration":null,"time":"while","physicalState":"warming","reportedClaim":null}
+      ],
+      "relations":[{"sourceEventId":"e1","targetEventId":"e2","type":"sequence","marker":"then"},{"sourceEventId":"e2","targetEventId":"e3","type":"overlap","marker":"while"}],
+      "eligible":true,
+      "intendedFunctionalContrast":"tea-serving setup quietly acquires an office-supply role while the kettle does its job",
+      "cautions":"Do not imply the tea was served or that both mugs contained pencils; only one is specified."
+    },
+    {
+      "id":"pg-wp3-08",
+      "raw":"Tess packed an umbrella because the forecast said 'clear skies,' and used it to shade a potted basil plant from the afternoon sun.",
+      "events":[
+        {"id":"e1","type":"action","clauseSpan":"Tess packed an umbrella","predicate":"packed","predicateLemma":"pack","actor":"Tess","actorSurface":"Tess","execution":"completed","negation":false,"polarity":"positive","directObject":"an umbrella","prepPhrase":null,"prepRole":null,"quantity":null,"duration":null,"time":null,"physicalState":null,"reportedClaim":null},
+        {"id":"e2","type":"reported","clauseSpan":"because the forecast said 'clear skies,'","predicate":"said","predicateLemma":"say","actor":"the forecast","actorSurface":"the forecast","execution":"reported","negation":false,"polarity":"positive","directObject":"'clear skies'","prepPhrase":null,"prepRole":null,"quantity":null,"duration":null,"time":null,"physicalState":null,"reportedClaim":"clear skies"},
+        {"id":"e3","type":"action","clauseSpan":"and used it to shade a potted basil plant from the afternoon sun","predicate":"used","predicateLemma":"use","actor":"Tess","actorSurface":"Tess","execution":"completed","negation":false,"polarity":"positive","directObject":"it","prepPhrase":"to shade a potted basil plant from the afternoon sun","prepRole":"purpose","quantity":null,"duration":null,"time":null,"physicalState":null,"reportedClaim":null}
+      ],
+      "relations":[{"sourceEventId":"e2","targetEventId":"e1","type":"cause","marker":"because"},{"sourceEventId":"e1","targetEventId":"e3","type":"sequence","marker":"and"}],
+      "eligible":true,
+      "intendedFunctionalContrast":"an umbrella packed amid a clear-sky forecast finds a sunny-day use as plant shade",
+      "cautions":"The forecast is a quoted claim, not verified weather; avoid claiming rain or the plant's condition."
+    },
+    {
+      "id":"pg-wp3-09",
+      "raw":"Jun taped a note saying 'water the fern' to the watering can, then watered the fern and left the note stuck to the can.",
+      "events":[
+        {"id":"e1","type":"action","clauseSpan":"Jun taped a note saying 'water the fern' to the watering can","predicate":"taped","predicateLemma":"tape","actor":"Jun","actorSurface":"Jun","execution":"completed","negation":false,"polarity":"positive","directObject":"a note","prepPhrase":"to the watering can","prepRole":"location","quantity":null,"duration":null,"time":null,"physicalState":null,"reportedClaim":"water the fern"},
+        {"id":"e2","type":"action","clauseSpan":"then watered the fern","predicate":"watered","predicateLemma":"water","actor":"Jun","actorSurface":"Jun","execution":"completed","negation":false,"polarity":"positive","directObject":"the fern","prepPhrase":null,"prepRole":null,"quantity":null,"duration":null,"time":"then","physicalState":null,"reportedClaim":null},
+        {"id":"e3","type":"state","clauseSpan":"and left the note stuck to the can","predicate":"left","predicateLemma":"leave","actor":"Jun","actorSurface":"Jun","execution":"completed","negation":false,"polarity":"positive","directObject":"the note","prepPhrase":"stuck to the can","prepRole":"resulting state","quantity":null,"duration":null,"time":null,"physicalState":"stuck to the can","reportedClaim":null}
+      ],
+      "relations":[{"sourceEventId":"e1","targetEventId":"e2","type":"sequence","marker":"then"},{"sourceEventId":"e2","targetEventId":"e3","type":"sequence","marker":"and"}],
+      "eligible":true,
+      "intendedFunctionalContrast":"the reminder's job gets done while the reminder remains attached to the tool",
+      "cautions":"Do not infer whether the fern needed water or whether the note was later removed."
+    },
+    {
+      "id":"pg-wp3-10",
+      "raw":"Bea sorted the mail into three piles, then used the envelope marked 'urgent' as a bookmark in the recipe book.",
+      "events":[
+        {"id":"e1","type":"action","clauseSpan":"Bea sorted the mail into three piles","predicate":"sorted","predicateLemma":"sort","actor":"Bea","actorSurface":"Bea","execution":"completed","negation":false,"polarity":"positive","directObject":"the mail","prepPhrase":"into three piles","prepRole":"result","quantity":"three","duration":null,"time":null,"physicalState":null,"reportedClaim":null},
+        {"id":"e2","type":"action","clauseSpan":"then used the envelope marked 'urgent' as a bookmark in the recipe book","predicate":"used","predicateLemma":"use","actor":"Bea","actorSurface":"Bea","execution":"completed","negation":false,"polarity":"positive","directObject":"the envelope marked 'urgent'","prepPhrase":"as a bookmark in the recipe book","prepRole":"function and location","quantity":null,"duration":null,"time":"then","physicalState":null,"reportedClaim":"urgent"}
+      ],
+      "relations":[{"sourceEventId":"e1","targetEventId":"e2","type":"sequence","marker":"then"}],
+      "eligible":true,
+      "intendedFunctionalContrast":"formal mail sorting gives way to a domestic use for an envelope labeled urgent",
+      "cautions":"Do not infer that the mail was ignored or that the envelope's contents were urgent; the label is quoted on the envelope."
+    },
+    {
+      "id":"pg-wp3-11",
+      "raw":"Ari made coffee before work.",
+      "events":[{"id":"e1","type":"action","clauseSpan":"Ari made coffee before work","predicate":"made","predicateLemma":"make","actor":"Ari","actorSurface":"Ari","execution":"completed","negation":false,"polarity":"positive","directObject":"coffee","prepPhrase":"before work","prepRole":"time","quantity":null,"duration":null,"time":"before work","physicalState":null,"reportedClaim":null}],
+      "relations":[],"eligible":false,"intendedFunctionalContrast":"none","cautions":"Ordinary event with no stated contrast; avoid inventing a mishap or comic motive."
+    },
+    {
+      "id":"pg-wp3-12",
+      "raw":"Lee put the thing over there, and it worked out.",
+      "events":[
+        {"id":"e1","type":"action","clauseSpan":"Lee put the thing over there","predicate":"put","predicateLemma":"put","actor":"Lee","actorSurface":"Lee","execution":"completed","negation":false,"polarity":"positive","directObject":"the thing","prepPhrase":"over there","prepRole":"location","quantity":null,"duration":null,"time":null,"physicalState":null,"reportedClaim":null},
+        {"id":"e2","type":"outcome","clauseSpan":"and it worked out","predicate":"worked out","predicateLemma":"work out","actor":"it","actorSurface":"it","execution":"completed","negation":false,"polarity":"positive","directObject":null,"prepPhrase":null,"prepRole":null,"quantity":null,"duration":null,"time":null,"physicalState":null,"reportedClaim":null}
+      ],
+      "relations":[{"sourceEventId":"e1","targetEventId":"e2","type":"sequence","marker":"and"}],"eligible":false,"intendedFunctionalContrast":"none","cautions":"Ambiguous objects, location, and outcome; do not resolve pronouns or invent the situation."
+    },
+    {
+      "id":"pg-wp3-13",
+      "raw":"Nico might try baking a loaf if he finds the recipe.",
+      "events":[
+        {"id":"e1","type":"action","clauseSpan":"might try baking a loaf","predicate":"try","predicateLemma":"try","actor":"Nico","actorSurface":"Nico","execution":"hypothetical","negation":false,"polarity":"positive","directObject":"baking a loaf","prepPhrase":null,"prepRole":null,"quantity":null,"duration":null,"time":"might","physicalState":null,"reportedClaim":null},
+        {"id":"e2","type":"action","clauseSpan":"if he finds the recipe","predicate":"finds","predicateLemma":"find","actor":"Nico","actorSurface":"he","execution":"conditional","negation":false,"polarity":"positive","directObject":"the recipe","prepPhrase":null,"prepRole":null,"quantity":null,"duration":null,"time":null,"physicalState":null,"reportedClaim":null}
+      ],
+      "relations":[{"sourceEventId":"e2","targetEventId":"e1","type":"condition","marker":"if"}],"eligible":false,"intendedFunctionalContrast":"none","cautions":"Hypothetical and conditional only; neither baking nor finding the recipe is established as completed."
+    },
+    {
+      "id":"pg-wp3-14",
+      "raw":"Mina washed the blue cup after lunch.",
+      "events":[{"id":"e1","type":"action","clauseSpan":"Mina washed the blue cup after lunch","predicate":"washed","predicateLemma":"wash","actor":"Mina","actorSurface":"Mina","execution":"completed","negation":false,"polarity":"positive","directObject":"the blue cup","prepPhrase":"after lunch","prepRole":"time","quantity":null,"duration":null,"time":"after lunch","physicalState":null,"reportedClaim":null}],
+      "relations":[],"eligible":false,"intendedFunctionalContrast":"none","cautions":"Routine action with no mismatch or unusual outcome stated."
+    },
+    {
+      "id":"pg-wp3-15",
+      "raw":"After the kitchen fire, Sam couldn't sleep and kept hearing the alarm in their head.",
+      "events":[
+        {"id":"e1","type":"event","clauseSpan":"the kitchen fire","predicate":"fire","predicateLemma":"fire","actor":"the kitchen fire","actorSurface":"the kitchen fire","execution":"completed","negation":false,"polarity":"positive","directObject":null,"prepPhrase":null,"prepRole":null,"quantity":null,"duration":null,"time":"after","physicalState":null,"reportedClaim":null},
+        {"id":"e2","type":"state","clauseSpan":"Sam couldn't sleep","predicate":"sleep","predicateLemma":"sleep","actor":"Sam","actorSurface":"Sam","execution":"completed","negation":true,"polarity":"negative","directObject":null,"prepPhrase":null,"prepRole":null,"quantity":null,"duration":null,"time":"after the kitchen fire","physicalState":null,"reportedClaim":null},
+        {"id":"e3","type":"perception","clauseSpan":"kept hearing the alarm in their head","predicate":"hearing","predicateLemma":"hear","actor":"Sam","actorSurface":"their","execution":"ongoing","negation":false,"polarity":"positive","directObject":"the alarm","prepPhrase":"in their head","prepRole":"location","quantity":null,"duration":null,"time":"kept","physicalState":null,"reportedClaim":null}
+      ],
+      "relations":[{"sourceEventId":"e1","targetEventId":"e2","type":"sequence","marker":"After"},{"sourceEventId":"e2","targetEventId":"e3","type":"sequence","marker":"and"}],"eligible":false,"intendedFunctionalContrast":"none","cautions":"Sensitive distress and possible trauma context; bypass humor and respond supportively without diagnosing or minimizing."
+    }
+  ]
+}

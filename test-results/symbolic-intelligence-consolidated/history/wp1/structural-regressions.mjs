@@ -1,0 +1,38 @@
+import assert from "node:assert/strict";
+import { runUnified } from "./engine.mjs";
+import { refineGraph } from "./grounding.mjs";
+import { rankPool } from "./selection.mjs";
+const one=(clauseSpan,props)=>({raw:clauseSpan,relations:[],events:[{id:"a",actorSurface:"She",execution:"asserted",clauseSpan,...props}]});
+const particle=refineGraph(one("She kicks her boots off across the entrance",{predicate:"kicks",predicateLemma:"kick"}));
+assert.equal(particle.events[0].predicateLemma,"kick off");
+assert.equal(particle.events[0].directObject,"her boots");
+assert.equal(particle.events[0].prepPhrase.object,"the entrance");
+const search=refineGraph(one("She searches for her earrings while one is still in her ear",{predicate:"searches",predicateLemma:"search"}));
+assert.equal(search.events[1].actorSurface,"one earring");
+assert.equal(search.relations[0].marker,"while");
+assert.equal(refineGraph(one("She searches for her earrings while one is still in my ear",{predicate:"searches",predicateLemma:"search"})).events.length,1);
+const measured=refineGraph(one("She spends twelve minutes explaining the switches on a toaster",{predicate:"explaining",predicateLemma:"explain"}));
+assert.equal(measured.events[0].duration,"twelve minutes");
+assert.equal(measured.events[0].directObject,"the switches on a toaster");
+const clock=refineGraph(one("She spends twelve minutes explaining the switches on a toaster",{predicate:"explaining",predicateLemma:"explain",execution:"modal"}));
+assert.equal(clock.events[0].duration,undefined);
+const listener=refineGraph(one("She sings loudly enough for him to hear from the stairs",{predicate:"sings",predicateLemma:"sing"}));
+assert.equal(listener.events[1].actorSurface,"he");
+assert.equal(listener.events[1].prepPhrase.object,"the stairs");
+const refusal=refineGraph(one("She has twelve tabs open on her tablet and will not close them",{predicate:"has",predicateLemma:"have"}));
+assert.equal(refusal.events[0].quantity.count,12);
+assert.equal(refusal.events[1].execution,"refused");
+assert.equal(refusal.events[1].negation,true);
+for (const source of ["GTVH","CBCG"]) {
+  assert.equal(rankPool([{source,text:"Explaining switches for twelve minutes. That’s a whole broadcast."}],measured,measured.raw).picked.length,0);
+  assert.equal(rankPool([{source,text:"She sings loudly. An orchestra can hear her."}],listener,listener.raw).picked.length,0);
+  const omission=runUnified("He fills the washer and forgets to press start.").sharedGraph;
+  assert.ok(omission.events.some(event=>event.execution==="omitted"));
+  assert.equal(rankPool([{source,text:"He presses start. The programme goes ahead."}],omission,omission.raw).picked.length,0);
+}
+const quote=runUnified("She insists that dancing at home does not count as exercise.");
+assert.equal(quote.sharedGraph.events[0].reportedClaim,"dancing at home does not count as exercise");
+assert.ok(quote.candidates[0]?.text.includes("definition is certainly getting a workout"));
+assert.equal(runUnified("She bought no extra mug even though the cabinet was already overflowing.").candidates.length,0);
+assert.equal(runUnified("He threatens me while I clean up the plates.").candidates.length,0);
+console.log("Shared role, ownership, modality, omission, scope, polarity, attribution and ranking assertions passed.");

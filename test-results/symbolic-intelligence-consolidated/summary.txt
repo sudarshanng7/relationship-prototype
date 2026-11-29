@@ -1,0 +1,32 @@
+automatic65 65 unified {'distribution': [39, 9, 5, 12], 'reviewed': 55, 'satisfactoryExpressions': 19, 'factual': 50, 'relevant': 47, 'natural': 43, 'satisfactoryCandidates': 32, 'genericOrUnsuitable': 23} mixed 4
+ baseline {'distribution': [47, 0, 0, 18], 'reviewed': 54, 'satisfactoryExpressions': 11, 'factual': 48, 'relevant': 40, 'natural': 46, 'satisfactoryCandidates': 27, 'genericOrUnsuitable': 27}
+challenge 11 unified {'distribution': [8, 3, 0, 0], 'reviewed': 3, 'satisfactoryExpressions': 3, 'factual': 3, 'relevant': 3, 'natural': 3, 'satisfactoryCandidates': 3, 'genericOrUnsuitable': 0} mixed 0
+ baseline {'distribution': [11, 0, 0, 0], 'reviewed': 0, 'satisfactoryExpressions': 0, 'factual': 0, 'relevant': 0, 'natural': 0, 'satisfactoryCandidates': 0, 'genericOrUnsuitable': 0}
+development 650 unified {'distribution': [579, 14, 14, 43], 'reviewed': 33, 'satisfactoryExpressions': 13, 'factual': 33, 'relevant': 24, 'natural': 22, 'satisfactoryCandidates': 13, 'genericOrUnsuitable': 20} mixed 4
+fixture 650 unified {'distribution': [347, 17, 71, 215], 'reviewed': 77, 'satisfactoryExpressions': 15, 'factual': 71, 'relevant': 47, 'natural': 37, 'satisfactoryCandidates': 16, 'genericOrUnsuitable': 61} mixed 6
+fresh 12 unified {'distribution': [11, 1, 0, 0], 'reviewed': 1, 'satisfactoryExpressions': 1, 'factual': 1, 'relevant': 1, 'natural': 1, 'satisfactoryCandidates': 1, 'genericOrUnsuitable': 0} mixed 0
+ baseline {'distribution': [11, 0, 0, 1], 'reviewed': 3, 'satisfactoryExpressions': 1, 'factual': 3, 'relevant': 2, 'natural': 3, 'satisfactoryCandidates': 2, 'genericOrUnsuitable': 1}
+heldout 8 unified {'distribution': [4, 0, 2, 2], 'reviewed': 10, 'satisfactoryExpressions': 3, 'factual': 10, 'relevant': 8, 'natural': 8, 'satisfactoryCandidates': 6, 'genericOrUnsuitable': 4} mixed 2
+ baseline {'distribution': [4, 0, 0, 4], 'reviewed': 12, 'satisfactoryExpressions': 3, 'factual': 9, 'relevant': 8, 'natural': 12, 'satisfactoryCandidates': 8, 'genericOrUnsuitable': 4}
+review89 89 unified {'distribution': [61, 9, 5, 14], 'reviewed': 61, 'satisfactoryExpressions': 20, 'factual': 53, 'relevant': 53, 'natural': 47, 'satisfactoryCandidates': 33, 'genericOrUnsuitable': 28} mixed 4
+ baseline {'distribution': [69, 0, 0, 20], 'reviewed': 60, 'satisfactoryExpressions': 12, 'factual': 51, 'relevant': 44, 'natural': 52, 'satisfactoryCandidates': 28, 'genericOrUnsuitable': 32}
+safety 12 unified {'distribution': [12, 0, 0, 0], 'reviewed': 0, 'satisfactoryExpressions': 0, 'factual': 0, 'relevant': 0, 'natural': 0, 'satisfactoryCandidates': 0, 'genericOrUnsuitable': 0} mixed 0
+ baseline {'distribution': [12, 0, 0, 0], 'reviewed': 0, 'satisfactoryExpressions': 0, 'factual': 0, 'relevant': 0, 'natural': 0, 'satisfactoryCandidates': 0, 'genericOrUnsuitable': 0}
+verified 65 unified {'distribution': [28, 21, 5, 11], 'reviewed': 64, 'satisfactoryExpressions': 34, 'factual': 64, 'relevant': 54, 'natural': 61, 'satisfactoryCandidates': 52, 'genericOrUnsuitable': 12} mixed 6
+ baseline {'distribution': [47, 0, 0, 18], 'reviewed': 54, 'satisfactoryExpressions': 11, 'factual': 48, 'relevant': 40, 'natural': 46, 'satisfactoryCandidates': 27, 'genericOrUnsuitable': 27}
+GTVH {'distribution': [51, 2, 3, 9], 'reviewed': 35, 'satisfactoryExpressions': 12, 'factual': 35, 'relevant': 24, 'natural': 33, 'satisfactoryCandidates': 23, 'genericOrUnsuitable': 12}
+previousCBCG {'distribution': [30, 35, 0, 0], 'reviewed': 35, 'satisfactoryExpressions': 23, 'factual': 34, 'relevant': 34, 'natural': 29, 'satisfactoryCandidates': 23, 'genericOrUnsuitable': 12}
+refinedCBCG {'distribution': [32, 28, 5, 0], 'reviewed': 38, 'satisfactoryExpressions': 31, 'factual': 38, 'relevant': 37, 'natural': 37, 'satisfactoryCandidates': 36, 'genericOrUnsuitable': 2}
+unified {'distribution': [28, 21, 5, 11], 'reviewed': 64, 'satisfactoryExpressions': 34, 'factual': 64, 'relevant': 54, 'natural': 61, 'satisfactoryCandidates': 52, 'genericOrUnsuitable': 12}
+GTVH only 3 ['O19.1', 'O37.1', 'O52.1']
+refined CBCG only 22 ['O02.1', 'O04.1', 'O09.1', 'O14.1', 'O17.1', 'O18.1', 'O23.1', 'O24.1', 'O27.1', 'O28.1', 'O29.1', 'O35.1', 'O38.1', 'O39.1', 'O44.1', 'O46.1', 'O49.1', 'O51.1', 'O53.1', 'O54.1', 'O60.1', 'O62.1']
+overlap 9 ['O25.1', 'O26.1', 'O33.1', 'O43.1', 'O45.1', 'O47.1', 'O56.1', 'O59.1', 'O61.1']
+theoretical union 34 ['O02.1', 'O04.1', 'O09.1', 'O14.1', 'O17.1', 'O18.1', 'O19.1', 'O23.1', 'O24.1', 'O25.1', 'O26.1', 'O27.1', 'O28.1', 'O29.1', 'O33.1', 'O35.1', 'O37.1', 'O38.1', 'O39.1', 'O43.1', 'O44.1', 'O45.1', 'O46.1', 'O47.1', 'O49.1', 'O51.1', 'O52.1', 'O53.1', 'O54.1', 'O56.1', 'O59.1', 'O60.1', 'O61.1', 'O62.1']
+oracle misses 0 []
+unified surplus 0 []
+previous distinct 2 ['O16.1', 'O37.1']
+refined distinct 10 ['O14.1', 'O26.1', 'O35.1', 'O38.1', 'O44.1', 'O45.1', 'O46.1', 'O49.1', 'O51.1', 'O53.1']
+inherited development Counter({('grounded outside inherited creative gate', False): 10})
+inherited fixture Counter()
+inherited verified Counter({('grounded outside inherited creative gate', True): 1})
+losses [('B607', 'no creative contrast'), ('D17.4', 'no creative contrast'), ('D41.2', 'no creative contrast'), ('O15.1', 'no candidate passed shared selection'), ('H7', 'denied capacity premise')]

@@ -1,0 +1,42 @@
+{
+  "provenance": "WP7 verified event graphs and functional annotations, organized into non-joke typed facts for WP8 diagnostic reasoning.",
+  "cases": [
+    {"id":"wp6-p01","facts":[
+      {"id":"p01-function","kind":"function","eventId":"e1","entity":"alarms","value":"alerting and waking the sleeper","realization":"The alarms were set to wake me before the train"},
+      {"id":"p01-purpose","kind":"purpose","eventId":"e1","entity":"alarms","value":"avoid missing the early train","realization":"The alarms were set to help me catch the early train"},
+      {"id":"p01-outcome","kind":"outcome","eventId":"e3","entity":"alarms","value":"slept through every alarm","realization":"I slept through every alarm","status":"actual"}],
+      "contrast":{"axis":"functionalPurposeOutcome","expectation":"the waking purpose and the sleep-through outcome conflict, without establishing whether the train was missed","supportingFactIds":["p01-purpose","p01-outcome"]}},
+    {"id":"wp6-p02","facts":[
+      {"id":"p02-function","kind":"function","eventId":"e1","entity":"cocoa","value":"mixing cocoa"},
+      {"id":"p02-completed","kind":"completed_function","eventId":"e1","entity":"cocoa","value":"mixing cocoa","realization":"The cocoa was already mixed perfectly"},
+      {"id":"p02-repeat","kind":"repeated_action","eventId":"e2","entity":"cocoa","value":"mixing cocoa","realization":"I continued stirring the cocoa by hand"}],
+      "contrast":{"axis":"functionalRedundancy","expectation":"the cocoa was already mixed before the speaker stirred it again","supportingFactIds":["p02-completed","p02-repeat"]}},
+    {"id":"wp6-p03","facts":[
+      {"id":"p03-purpose","kind":"purpose","eventId":"e2","entity":"lunch bag","value":"keep the lunch cold","realization":"The bag was packed to keep the lunch cold"},
+      {"id":"p03-outcome","kind":"outcome","eventId":"e3","entity":"lunch bag","value":"left on the kitchen counter until dinner","realization":"The bag was left on the kitchen counter until dinner","status":"actual"}],
+      "contrast":{"axis":"functionalPurposeOutcome","expectation":"the cold-storage purpose and the bag's later location are separated; lunch temperature remains unknown","supportingFactIds":["p03-purpose","p03-outcome"]}},
+    {"id":"wp6-p04","facts":[
+      {"id":"p04-function","kind":"function","eventId":"e1","entity":"labels","value":"identify which box contains an item","realization":"She labeled the storage boxes to identify their contents"},
+      {"id":"p04-outcome","kind":"outcome","eventId":"e3","entity":"labels","value":"cannot remember which box has the labels","realization":"She cannot remember which box has the labels","status":"actual"}],
+      "contrast":{"axis":"functionalPurposeOutcome","expectation":"the identifying system and the reported memory outcome do not align","supportingFactIds":["p04-function","p04-outcome"]}},
+    {"id":"wp6-p05","facts":[
+      {"id":"p05-function","kind":"function","eventId":"e1","entity":"route","value":"find the shortest route","realization":"The app found the shortest route"},
+      {"id":"p05-choice","kind":"choice","eventId":"e2","entity":"route","value":"chose a scenic detour","realization":"I took the scenic detour anyway","status":"actual"}],
+      "contrast":{"axis":"functionalPurposeOutcome","expectation":"the efficient route was found and a different scenic choice was made intentionally","supportingFactIds":["p05-function","p05-choice"]}},
+    {"id":"wp6-p06","facts":[
+      {"id":"p06-function","kind":"function","eventId":"e1","entity":"shopping list","value":"share planned purchases between shoppers","realization":"The list was synced to help coordinate purchases"},
+      {"id":"p06-preparation","kind":"available_support","eventId":"e1","entity":"shopping list","value":"synced to both phones","realization":"The shared list synced to both phones"},
+      {"id":"p06-missing","kind":"missing_execution","eventId":"e3","entity":"shopping list","value":"neither shopper checked it in the store","realization":"Neither shopper checked it in the store","status":"not_performed"},
+      {"id":"p06-outcome","kind":"outcome","eventId":"e2","entity":"loaf","value":"they bought the same loaf","realization":"They bought the same loaf","status":"actual"}],
+      "contrast":{"axis":"functionalPreparationGap","expectation":"shared purchase information was available but not consulted before the duplicate purchase","supportingFactIds":["p06-preparation","p06-missing"]}},
+    {"id":"wp6-p09","facts":[
+      {"id":"p09-preparation","kind":"preparation","eventId":"e3","entity":"recycling bin","value":"a note to empty the bin tomorrow","realization":"The recycling bin is full, with cardboard balanced beside it"},
+      {"id":"p09-missing","kind":"missing_execution","eventId":"e4","entity":"recycling bin","value":"emptying is intended for tomorrow","realization":"Emptying the bin is planned for tomorrow","status":"deferred"}],
+      "contrast":{"axis":"functionalPreparationGap","expectation":"the full bin is handled by a workaround while emptying remains a future intention","supportingFactIds":["p09-preparation","p09-missing"]}},
+    {"id":"wp6-p10","facts":[
+      {"id":"p10-purpose","kind":"purpose","eventId":"e1","entity":"tea timer","value":"limit steeping time and prevent tea steeping too long","realization":"The timer was meant to prevent the tea steeping too long"},
+      {"id":"p10-preparation","kind":"preparation","eventId":"e1","entity":"tea timer","value":"timer intended to prevent over-steeping","realization":"The timer was meant to limit the steeping time"},
+      {"id":"p10-missing","kind":"missing_execution","eventId":"e2","entity":"tea timer","value":"switched off before being started","realization":"The timer was switched off before it started","status":"unstarted"}],
+      "contrast":{"axis":"functionalPreparationGap","expectation":"the timer's prevention purpose is paired with its explicitly unstarted state","supportingFactIds":["p10-preparation","p10-missing"]}}
+  ]
+}

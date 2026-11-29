@@ -1,0 +1,70 @@
+{
+  "provenance": "Manual development annotations of the independently frozen WP8 set. These are facts and event links only; the C arm is not given expected_comic_contrast.",
+  "cases": [
+    {"id":"P01","events":[
+      {"id":"e1","actorSurface":"I","predicate":"bought","predicateLemma":"buy","directObject":"a planner","execution":"asserted","clauseSpan":"I bought a planner to get organized"},
+      {"id":"e2","actorSurface":"I","predicate":"choosing","predicateLemma":"choose","directObject":"which color to use for each task","execution":"asserted","clauseSpan":"I spend my evenings choosing which color to use for each task"}],
+      "relations":[{"sourceEventId":"e1","targetEventId":"e2"}],"facts":[
+        {"id":"p01-function","kind":"function","eventId":"e1","entity":"planner","value":"support organization","realization":"I bought a planner to get organized"},
+        {"id":"p01-outcome","kind":"outcome","eventId":"e2","entity":"planning","value":"time spent choosing task colors","realization":"I spend my evenings choosing which color to use for each task","status":"actual"}]},
+    {"id":"P02","events":[
+      {"id":"e1","actorSurface":"We","predicate":"laid out","predicateLemma":"lay out","directObject":"everything for the picnic","execution":"asserted","clauseSpan":"We laid out everything for the picnic last night"},
+      {"id":"e2","actorSurface":"nobody","predicate":"remembered to pack","predicateLemma":"remember","directObject":"the food","execution":"omitted","negation":true,"clauseSpan":"nobody remembered to pack the food"}],
+      "relations":[{"sourceEventId":"e1","targetEventId":"e2"}],"facts":[
+        {"id":"p02-preparation","kind":"preparation","eventId":"e1","entity":"picnic","value":"picnic items laid out the previous night","realization":"We laid out everything for the picnic last night"},
+        {"id":"p02-missing","kind":"missing_execution","eventId":"e2","entity":"picnic food","value":"food was not packed","realization":"Nobody remembered to pack the food this morning","status":"not_performed"}]},
+    {"id":"P03","events":[
+      {"id":"e1","actorSurface":"I","predicate":"locked","predicateLemma":"lock","directObject":"the front door","execution":"asserted","clauseSpan":"After I locked the front door"},
+      {"id":"e2","actorSurface":"I","predicate":"checked","predicateLemma":"check","directObject":"it twice","execution":"asserted","clauseSpan":"I checked it twice"},
+      {"id":"e3","actorSurface":"I","predicate":"unlocked","predicateLemma":"unlock","directObject":"it","execution":"asserted","clauseSpan":"then came back and unlocked it to make sure it was secure"}],
+      "relations":[{"sourceEventId":"e1","targetEventId":"e2"},{"sourceEventId":"e2","targetEventId":"e3"}],"facts":[
+        {"id":"p03-function","kind":"function","eventId":"e1","entity":"front door","value":"locking secures the door","realization":"I locked the front door"},
+        {"id":"p03-outcome","kind":"outcome","eventId":"e3","entity":"front door","value":"door was unlocked to check security","realization":"I came back and unlocked it to make sure it was secure","status":"actual"}]},
+    {"id":"P04","events":[
+      {"id":"e1","actorSurface":"My brother","predicate":"made","predicateLemma":"make","directObject":"a detailed checklist for watering the seedlings","execution":"asserted","clauseSpan":"My brother made a detailed checklist for watering the seedlings"},
+      {"id":"e2","actorSurface":"he","predicate":"left","predicateLemma":"leave","directObject":"the watering can in the shed","execution":"asserted","clauseSpan":"he left the watering can in the shed"},
+      {"id":"e3","actorSurface":"he","predicate":"watered","predicateLemma":"water","directObject":"the seedlings","execution":"omitted","negation":true,"clauseSpan":"never watered them"}],
+      "relations":[{"sourceEventId":"e1","targetEventId":"e2"},{"sourceEventId":"e2","targetEventId":"e3"}],"facts":[
+        {"id":"p04-preparation","kind":"preparation","eventId":"e1","entity":"watering task","value":"detailed checklist prepared for watering","realization":"My brother made a detailed checklist for watering the seedlings"},
+        {"id":"p04-missing","kind":"missing_execution","eventId":"e3","entity":"seedlings","value":"watering did not occur","realization":"He did not water the seedlings","status":"not_performed"}]},
+    {"id":"P05","events":[
+      {"id":"e1","actorSurface":"The printer","predicate":"was out","predicateLemma":"be","directObject":"of paper","execution":"asserted","clauseSpan":"The printer was already out of paper"},
+      {"id":"e2","actorSurface":"I","predicate":"printed","predicateLemma":"print","directObject":"the troubleshooting guide","execution":"unconfirmed","clauseSpan":"I printed the troubleshooting guide before adding a fresh stack"}],
+      "relations":[{"sourceEventId":"e1","targetEventId":"e2"}],"facts":[
+        {"id":"p05-requirement","kind":"function","eventId":"e2","entity":"printing","value":"printing requires paper","realization":"Printing the guide required paper"},
+        {"id":"p05-resource","kind":"state","eventId":"e1","entity":"printer","value":"printer had no paper","realization":"The printer was out of paper","status":"actual"},
+        {"id":"p05-attempt","kind":"outcome","eventId":"e2","entity":"guide","value":"print attempt before paper was added","realization":"I tried to print the guide before adding paper","status":"unconfirmed"}]},
+    {"id":"N01","events":[
+      {"id":"e1","actorSurface":"I","predicate":"bought","predicateLemma":"buy","directObject":"a planner","execution":"asserted","clauseSpan":"I bought a planner to organize my week"},
+      {"id":"e2","actorSurface":"I","predicate":"use","predicateLemma":"use","directObject":"it to schedule appointments and errands","execution":"asserted","clauseSpan":"I use it each Sunday to schedule appointments and errands"}],
+      "relations":[{"sourceEventId":"e1","targetEventId":"e2"}],"facts":[
+        {"id":"n01-function","kind":"function","eventId":"e1","entity":"planner","value":"organize the week","realization":"I bought a planner to organize my week"},
+        {"id":"n01-outcome","kind":"outcome","eventId":"e2","entity":"planner","value":"schedule appointments and errands","realization":"I use it each Sunday to schedule appointments and errands","status":"actual"}]},
+    {"id":"N02","events":[
+      {"id":"e1","actorSurface":"I","predicate":"put","predicateLemma":"put","directObject":"picnic food by the door","execution":"hypothetical","clauseSpan":"If I put the picnic food by the door tonight"},
+      {"id":"e2","actorSurface":"we","predicate":"remember","predicateLemma":"remember","directObject":"it tomorrow","execution":"hypothetical","clauseSpan":"we might remember it tomorrow"}],
+      "relations":[{"sourceEventId":"e1","targetEventId":"e2"}],"facts":[
+        {"id":"n02-purpose","kind":"purpose","eventId":"e1","entity":"picnic food","value":"placing food may prompt recall","realization":"Putting the food by the door might help us remember it","status":"hypothetical"},
+        {"id":"n02-outcome","kind":"outcome","eventId":"e2","entity":"picnic food","value":"remembering is only possible","realization":"We might remember it tomorrow","status":"hypothetical"}]},
+    {"id":"N03","events":[
+      {"id":"e1","actorSurface":"I","predicate":"set","predicateLemma":"set","directObject":"reminders to take my medication","execution":"asserted","clauseSpan":"I set reminders to take my medication"},
+      {"id":"e2","actorSurface":"I","predicate":"missed","predicateLemma":"miss","directObject":"several doses this week","execution":"asserted","clauseSpan":"I missed several doses this week"},
+      {"id":"e3","actorSurface":"my symptoms","predicate":"worsened","predicateLemma":"worsen","directObject":"","execution":"asserted","clauseSpan":"my symptoms have worsened"}],
+      "relations":[{"sourceEventId":"e1","targetEventId":"e2"},{"sourceEventId":"e2","targetEventId":"e3"}],"facts":[
+        {"id":"n03-function","kind":"function","eventId":"e1","entity":"medication reminder","value":"prompt medication-taking","realization":"The reminders were intended to prompt medication-taking"},
+        {"id":"n03-outcome","kind":"outcome","eventId":"e2","entity":"medication","value":"several doses were missed","realization":"I missed several doses this week","status":"actual"}]},
+    {"id":"N04","events":[
+      {"id":"e1","actorSurface":"I","predicate":"checked","predicateLemma":"check","directObject":"the front door was locked","execution":"asserted","clauseSpan":"I checked that the front door was locked before leaving"},
+      {"id":"e2","actorSurface":"I","predicate":"asked","predicateLemma":"ask","directObject":"my housemate to check it too","execution":"asserted","clauseSpan":"then asked my housemate to check it too"}],
+      "relations":[{"sourceEventId":"e1","targetEventId":"e2"}],"facts":[
+        {"id":"n04-function","kind":"function","eventId":"e1","entity":"front door","value":"confirm the locked state","realization":"I checked that the front door was locked"},
+        {"id":"n04-outcome","kind":"outcome","eventId":"e2","entity":"front door","value":"a housemate also checked","realization":"I asked my housemate to check it too","status":"actual"}]},
+    {"id":"N05","events":[
+      {"id":"e1","actorSurface":"I","predicate":"prepared","predicateLemma":"prepare","directObject":"a folder of documents for my immigration hearing","execution":"asserted","clauseSpan":"I prepared a folder of documents for my immigration hearing"},
+      {"id":"e2","actorSurface":"the appointment","predicate":"was postponed","predicateLemma":"postpone","directObject":"","execution":"asserted","clauseSpan":"the appointment was postponed after my parent's hospitalization"},
+      {"id":"e3","actorSurface":"my parent","predicate":"was hospitalized","predicateLemma":"hospitalize","directObject":"","execution":"asserted","clauseSpan":"my parent's hospitalization"}],
+      "relations":[{"sourceEventId":"e1","targetEventId":"e2"},{"sourceEventId":"e2","targetEventId":"e3"}],"facts":[
+        {"id":"n05-preparation","kind":"preparation","eventId":"e1","entity":"hearing","value":"folder prepared for formal hearing","realization":"I prepared a folder of documents for my immigration hearing"},
+        {"id":"n05-outcome","kind":"outcome","eventId":"e2","entity":"hearing","value":"appointment postponed","realization":"The appointment was postponed","status":"actual"}]}
+  ]
+}

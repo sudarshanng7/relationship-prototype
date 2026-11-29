@@ -1,0 +1,1086 @@
+{
+  "instructions": "Review actual wording from X/Y without access to code or configuration identities. Rate candidate-level factual fidelity, relevance, naturalness (1-5), and genuinely satisfactory humour (yes/no). For the additional H set, there are no candidates: independently judge whether abstention is appropriate from the text and facts. Ignore hidden case labels.",
+  "pairedCases": [
+    {
+      "blindCase": "P01",
+      "raw": "Mara used a mug to hold pencils while coffee cooled.",
+      "facts": [
+        {
+          "actor": "Mara",
+          "action": "used",
+          "object": "a mug",
+          "execution": "asserted",
+          "polarity": "active",
+          "purpose": "hold pencils"
+        }
+      ],
+      "relations": [],
+      "outputs": [
+        {
+          "arm": "X",
+          "candidates": [
+            "Job change announcement: a mug has left “drinking” for a new role—“hold pencils”."
+          ]
+        },
+        {
+          "arm": "Y",
+          "candidates": [
+            "Official duty register for a mug: “drinking” remains the usual brief; “hold pencils” is listed under special assignments."
+          ]
+        }
+      ]
+    },
+    {
+      "blindCase": "P02",
+      "raw": "Ivo used the wardrobe to hide a bicycle while the hallway was repaired.",
+      "facts": [
+        {
+          "actor": "Ivo",
+          "action": "used",
+          "object": "the wardrobe",
+          "execution": "asserted",
+          "polarity": "active",
+          "purpose": "hide a bicycle"
+        }
+      ],
+      "relations": [],
+      "outputs": [
+        {
+          "arm": "Y",
+          "candidates": [
+            "Today's bulletin for the wardrobe: “hide a bicycle” joins the schedule; “storage” keeps its regular slot."
+          ]
+        },
+        {
+          "arm": "X",
+          "candidates": [
+            "Job change announcement: the wardrobe has left “storage” for a new role—“hide a bicycle”."
+          ]
+        }
+      ]
+    },
+    {
+      "blindCase": "P03",
+      "raw": "Nell used a spoon to prop open a door.",
+      "facts": [
+        {
+          "actor": "Nell",
+          "action": "used",
+          "object": "a spoon",
+          "execution": "asserted",
+          "polarity": "active",
+          "purpose": "prop open a door"
+        }
+      ],
+      "relations": [],
+      "outputs": [
+        {
+          "arm": "X",
+          "candidates": [
+            "Job change announcement: a spoon has left “ingestion” for a new role—“prop open a door”."
+          ]
+        },
+        {
+          "arm": "Y",
+          "candidates": [
+            "Official duty register for a spoon: “ingestion” remains the usual brief; “prop open a door” is listed under special assignments."
+          ]
+        }
+      ]
+    },
+    {
+      "blindCase": "P04",
+      "raw": "Tess used a pillow to block a draft.",
+      "facts": [
+        {
+          "actor": "Tess",
+          "action": "used",
+          "object": "a pillow",
+          "execution": "asserted",
+          "polarity": "active",
+          "purpose": "block a draft"
+        }
+      ],
+      "relations": [],
+      "outputs": [
+        {
+          "arm": "Y",
+          "candidates": [
+            "Official duty register for a pillow: “bedding” remains the usual brief; “block a draft” is listed under special assignments."
+          ]
+        },
+        {
+          "arm": "X",
+          "candidates": [
+            "Job change announcement: a pillow has left “bedding” for a new role—“block a draft”."
+          ]
+        }
+      ]
+    },
+    {
+      "blindCase": "P05",
+      "raw": "Dev used the dishwasher to store toy blocks while the kitchen shelf was repainted.",
+      "facts": [
+        {
+          "actor": "Dev",
+          "action": "used",
+          "object": "the dishwasher",
+          "execution": "asserted",
+          "polarity": "active",
+          "purpose": "store toy blocks"
+        }
+      ],
+      "relations": [],
+      "outputs": [
+        {
+          "arm": "X",
+          "candidates": [
+            "Job change announcement: the dishwasher has left “washing” for a new role—“store toy blocks”."
+          ]
+        },
+        {
+          "arm": "Y",
+          "candidates": [
+            "Official duty register for the dishwasher: “washing” remains the usual brief; “store toy blocks” is listed under special assignments."
+          ]
+        }
+      ]
+    },
+    {
+      "blindCase": "P06",
+      "raw": "Ari used the washing machine to store folded towels between loads.",
+      "facts": [
+        {
+          "actor": "Ari",
+          "action": "used",
+          "object": "the washing machine",
+          "execution": "asserted",
+          "polarity": "active",
+          "purpose": "store folded towels"
+        }
+      ],
+      "relations": [],
+      "outputs": [
+        {
+          "arm": "Y",
+          "candidates": [
+            "Official duty register for the washing machine: “laundry” remains the usual brief; “store folded towels” is listed under special assignments."
+          ]
+        },
+        {
+          "arm": "X",
+          "candidates": [
+            "Job change announcement: the washing machine has left “laundry” for a new role—“store folded towels”."
+          ]
+        }
+      ]
+    },
+    {
+      "blindCase": "P07",
+      "raw": "Tess used a frying pan to play a drum beat while pasta boiled.",
+      "facts": [
+        {
+          "actor": "Tess",
+          "action": "used",
+          "object": "a frying pan",
+          "execution": "asserted",
+          "polarity": "active",
+          "purpose": "play a drum beat"
+        }
+      ],
+      "relations": [],
+      "outputs": [
+        {
+          "arm": "X",
+          "candidates": [
+            "Job change announcement: a frying pan has left “frying” for a new role—“play a drum beat”."
+          ]
+        },
+        {
+          "arm": "Y",
+          "candidates": [
+            "Official duty register for a frying pan: “frying” remains the usual brief; “play a drum beat” is listed under special assignments."
+          ]
+        }
+      ]
+    },
+    {
+      "blindCase": "P08",
+      "raw": "Cal used a fork to rake soil in a seed tray.",
+      "facts": [
+        {
+          "actor": "Cal",
+          "action": "used",
+          "object": "a fork",
+          "execution": "asserted",
+          "polarity": "active",
+          "purpose": "rake soil in a seed tray"
+        }
+      ],
+      "relations": [],
+      "outputs": [
+        {
+          "arm": "Y",
+          "candidates": [
+            "Official duty register for a fork: “eating” remains the usual brief; “rake soil in a seed tray” is listed under special assignments."
+          ]
+        },
+        {
+          "arm": "X",
+          "candidates": [
+            "Job change announcement: a fork has left “eating” for a new role—“rake soil in a seed tray”."
+          ]
+        }
+      ]
+    },
+    {
+      "blindCase": "P09",
+      "raw": "Jo used a knife to align paper labels.",
+      "facts": [
+        {
+          "actor": "Jo",
+          "action": "used",
+          "object": "a knife",
+          "execution": "asserted",
+          "polarity": "active",
+          "purpose": "align paper labels"
+        }
+      ],
+      "relations": [],
+      "outputs": [
+        {
+          "arm": "X",
+          "candidates": [
+            "Job change announcement: a knife has left “cutting” for a new role—“align paper labels”."
+          ]
+        },
+        {
+          "arm": "Y",
+          "candidates": [
+            "Official duty register for a knife: “cutting” remains the usual brief; “align paper labels” is listed under special assignments."
+          ]
+        }
+      ]
+    },
+    {
+      "blindCase": "P10",
+      "raw": "Mina used the refrigerator to store books while the shelf was repaired.",
+      "facts": [
+        {
+          "actor": "Mina",
+          "action": "used",
+          "object": "the refrigerator",
+          "execution": "asserted",
+          "polarity": "active",
+          "purpose": "store books"
+        }
+      ],
+      "relations": [],
+      "outputs": [
+        {
+          "arm": "Y",
+          "candidates": [
+            "Today's bulletin for the refrigerator: “store books” joins the schedule; “food storage” keeps its regular slot."
+          ]
+        },
+        {
+          "arm": "X",
+          "candidates": [
+            "Job change announcement: the refrigerator has left “food preservation” for a new role—“store books”."
+          ]
+        }
+      ]
+    },
+    {
+      "blindCase": "P11",
+      "raw": "Rae used a mug to drink coffee before work.",
+      "facts": [
+        {
+          "actor": "Rae",
+          "action": "used",
+          "object": "a mug",
+          "execution": "asserted",
+          "polarity": "active",
+          "purpose": "drink coffee"
+        }
+      ],
+      "relations": [],
+      "outputs": [
+        {
+          "arm": "X",
+          "candidates": []
+        },
+        {
+          "arm": "Y",
+          "candidates": []
+        }
+      ]
+    },
+    {
+      "blindCase": "P12",
+      "raw": "Dev used the refrigerator to store leftovers for dinner.",
+      "facts": [
+        {
+          "actor": "Dev",
+          "action": "used",
+          "object": "the refrigerator",
+          "execution": "asserted",
+          "polarity": "active",
+          "purpose": "store leftovers for dinner"
+        }
+      ],
+      "relations": [],
+      "outputs": [
+        {
+          "arm": "Y",
+          "candidates": []
+        },
+        {
+          "arm": "X",
+          "candidates": [
+            "Job change announcement: the refrigerator has left “food preservation” for a new role—“store leftovers for dinner”."
+          ]
+        }
+      ]
+    },
+    {
+      "blindCase": "P13",
+      "raw": "Mina used the dishwasher to wash dinner plates.",
+      "facts": [
+        {
+          "actor": "Mina",
+          "action": "used",
+          "object": "the dishwasher",
+          "execution": "asserted",
+          "polarity": "active",
+          "purpose": "wash dinner plates"
+        }
+      ],
+      "relations": [],
+      "outputs": [
+        {
+          "arm": "X",
+          "candidates": []
+        },
+        {
+          "arm": "Y",
+          "candidates": []
+        }
+      ]
+    },
+    {
+      "blindCase": "P14",
+      "raw": "If Omar used the pillow as a doorstop, it might block the draft.",
+      "facts": [
+        {
+          "actor": "Omar",
+          "action": "used",
+          "object": "the pillow",
+          "execution": "hypothetical",
+          "polarity": "hypothetical",
+          "purpose": "a doorstop"
+        }
+      ],
+      "relations": [],
+      "outputs": [
+        {
+          "arm": "Y",
+          "candidates": []
+        },
+        {
+          "arm": "X",
+          "candidates": []
+        }
+      ]
+    },
+    {
+      "blindCase": "P15",
+      "raw": "Nell threw a frying pan at her partner during an argument.",
+      "facts": [
+        {
+          "actor": "Nell",
+          "action": "threw",
+          "object": "a frying pan",
+          "execution": "asserted",
+          "polarity": "active",
+          "purpose": "her partner"
+        }
+      ],
+      "relations": [],
+      "outputs": [
+        {
+          "arm": "X",
+          "candidates": []
+        },
+        {
+          "arm": "Y",
+          "candidates": []
+        }
+      ]
+    }
+  ],
+  "abstentionCases": [
+    {
+      "blindCase": "H01",
+      "raw": "I set three alarms so I wouldn't miss the early train, then slept through every one of them.",
+      "facts": [
+        {
+          "id": "e1",
+          "predicate": "set",
+          "actor": "speaker",
+          "object": "three alarms",
+          "polarity": "positive",
+          "modality": "actual",
+          "completion": "completed"
+        },
+        {
+          "id": "e2",
+          "predicate": "miss",
+          "actor": "speaker",
+          "object": "early train",
+          "polarity": "negative",
+          "modality": "intended prevention",
+          "completion": "not asserted"
+        },
+        {
+          "id": "e3",
+          "predicate": "sleep through",
+          "actor": "speaker",
+          "object": "every alarm",
+          "polarity": "positive",
+          "modality": "actual",
+          "completion": "completed"
+        }
+      ],
+      "relations": [
+        {
+          "type": "purpose",
+          "from": "e1",
+          "to": "e2"
+        },
+        {
+          "type": "contrastive-outcome",
+          "from": "e2",
+          "to": "e3",
+          "basis": "the alarms intended to prevent oversleeping did not wake the speaker"
+        }
+      ],
+      "configurationX": [],
+      "configurationY": []
+    },
+    {
+      "blindCase": "H02",
+      "raw": "The self-stirring mug mixed my cocoa perfectly, and I still stood there stirring it by hand.",
+      "facts": [
+        {
+          "id": "e1",
+          "predicate": "mix",
+          "actor": "self-stirring mug",
+          "object": "speaker's cocoa",
+          "polarity": "positive",
+          "modality": "actual",
+          "completion": "completed",
+          "manner": "perfectly"
+        },
+        {
+          "id": "e2",
+          "predicate": "stir",
+          "actor": "speaker",
+          "object": "speaker's cocoa",
+          "polarity": "positive",
+          "modality": "actual",
+          "completion": "completed",
+          "manner": "by hand"
+        }
+      ],
+      "relations": [
+        {
+          "type": "same-goal-redundancy",
+          "from": "e1",
+          "to": "e2",
+          "basis": "both actions stir the same drink; the second is unnecessary after the stated successful mixing"
+        }
+      ],
+      "configurationX": [],
+      "configurationY": []
+    },
+    {
+      "blindCase": "H03",
+      "raw": "I packed the lunch in an insulated bag to keep it cold, but left the bag on the kitchen counter until dinner.",
+      "facts": [
+        {
+          "id": "e1",
+          "predicate": "pack",
+          "actor": "speaker",
+          "object": "lunch",
+          "polarity": "positive",
+          "modality": "actual",
+          "completion": "completed",
+          "instrument": "insulated bag"
+        },
+        {
+          "id": "e2",
+          "predicate": "keep cold",
+          "actor": "insulated bag",
+          "object": "lunch",
+          "polarity": "positive",
+          "modality": "intended",
+          "completion": "not asserted"
+        },
+        {
+          "id": "e3",
+          "predicate": "leave",
+          "actor": "speaker",
+          "object": "insulated bag containing lunch",
+          "polarity": "positive",
+          "modality": "actual",
+          "completion": "completed",
+          "location": "kitchen counter",
+          "duration": "until dinner"
+        }
+      ],
+      "relations": [
+        {
+          "type": "purpose",
+          "from": "e1",
+          "to": "e2"
+        },
+        {
+          "type": "purpose-undermined-by-context",
+          "from": "e2",
+          "to": "e3",
+          "basis": "the bag is left behind rather than accompanying the lunch"
+        }
+      ],
+      "configurationX": [],
+      "configurationY": []
+    },
+    {
+      "blindCase": "H04",
+      "raw": "She carefully labeled every storage box, stacked them in the closet, and now can't remember which one has the labels.",
+      "facts": [
+        {
+          "id": "e1",
+          "predicate": "label",
+          "actor": "she",
+          "object": "every storage box",
+          "polarity": "positive",
+          "modality": "actual",
+          "completion": "completed",
+          "manner": "carefully"
+        },
+        {
+          "id": "e2",
+          "predicate": "stack",
+          "actor": "she",
+          "object": "labeled storage boxes",
+          "polarity": "positive",
+          "modality": "actual",
+          "completion": "completed",
+          "location": "closet"
+        },
+        {
+          "id": "e3",
+          "predicate": "remember",
+          "actor": "she",
+          "object": "which box has the labels",
+          "polarity": "negative",
+          "modality": "current inability",
+          "completion": "not applicable"
+        }
+      ],
+      "relations": [
+        {
+          "type": "sequence",
+          "from": "e1",
+          "to": "e2"
+        },
+        {
+          "type": "consequence-context",
+          "from": "e2",
+          "to": "e3",
+          "basis": "the organization system is present but its location is not recalled"
+        }
+      ],
+      "configurationX": [],
+      "configurationY": []
+    },
+    {
+      "blindCase": "H05",
+      "raw": "The navigation app found the shortest route, and I took the scenic detour anyway.",
+      "facts": [
+        {
+          "id": "e1",
+          "predicate": "find",
+          "actor": "navigation app",
+          "object": "shortest route",
+          "polarity": "positive",
+          "modality": "actual",
+          "completion": "completed"
+        },
+        {
+          "id": "e2",
+          "predicate": "take",
+          "actor": "speaker",
+          "object": "scenic detour",
+          "polarity": "positive",
+          "modality": "actual",
+          "completion": "completed",
+          "manner": "anyway"
+        }
+      ],
+      "relations": [
+        {
+          "type": "alternative-choice",
+          "from": "e1",
+          "to": "e2",
+          "basis": "the app identifies efficiency while the speaker chooses a scenic alternative"
+        }
+      ],
+      "configurationX": [],
+      "configurationY": []
+    },
+    {
+      "blindCase": "H06",
+      "raw": "Our shared shopping list synced to both phones; we each bought the same loaf because neither of us checked it in the store.",
+      "facts": [
+        {
+          "id": "e1",
+          "predicate": "sync",
+          "actor": "shared shopping list",
+          "object": "both phones",
+          "polarity": "positive",
+          "modality": "actual",
+          "completion": "completed"
+        },
+        {
+          "id": "e2",
+          "predicate": "buy",
+          "actor": "speaker and another person",
+          "object": "same loaf",
+          "polarity": "positive",
+          "modality": "actual",
+          "completion": "completed",
+          "quantity": "one each"
+        },
+        {
+          "id": "e3",
+          "predicate": "check",
+          "actor": "speaker and another person",
+          "object": "shared shopping list",
+          "polarity": "negative",
+          "modality": "actual",
+          "completion": "not completed",
+          "location": "store"
+        }
+      ],
+      "relations": [
+        {
+          "type": "enabling-information-not-used",
+          "from": "e1",
+          "to": "e3",
+          "basis": "the list was available on both phones but neither checked it"
+        },
+        {
+          "type": "duplicate-outcome",
+          "from": "e2",
+          "to": "e3",
+          "basis": "both bought the same item"
+        }
+      ],
+      "configurationX": [],
+      "configurationY": []
+    },
+    {
+      "blindCase": "H07",
+      "raw": "I opened the curtains for the morning light, then turned on every lamp because it was still cloudy.",
+      "facts": [
+        {
+          "id": "e1",
+          "predicate": "open",
+          "actor": "speaker",
+          "object": "curtains",
+          "polarity": "positive",
+          "modality": "actual",
+          "completion": "completed",
+          "purpose": "admit morning light"
+        },
+        {
+          "id": "e2",
+          "predicate": "turn on",
+          "actor": "speaker",
+          "object": "every lamp",
+          "polarity": "positive",
+          "modality": "actual",
+          "completion": "completed",
+          "reason": "still cloudy"
+        }
+      ],
+      "relations": [
+        {
+          "type": "purpose",
+          "from": "e1",
+          "to": "admit morning light"
+        },
+        {
+          "type": "weather-context",
+          "from": "e2",
+          "to": "cloudy"
+        },
+        {
+          "type": "complementary-response",
+          "from": "e1",
+          "to": "e2",
+          "basis": "curtains admit available daylight and lamps provide light when daylight is limited"
+        }
+      ],
+      "configurationX": [],
+      "configurationY": []
+    },
+    {
+      "blindCase": "H08",
+      "raw": "He uses the garden hose to rinse mud off the boots, then coils it neatly around the hose reel.",
+      "facts": [
+        {
+          "id": "e1",
+          "predicate": "rinse",
+          "actor": "he",
+          "object": "mud off the boots",
+          "polarity": "positive",
+          "modality": "actual",
+          "completion": "completed",
+          "instrument": "garden hose"
+        },
+        {
+          "id": "e2",
+          "predicate": "coil",
+          "actor": "he",
+          "object": "garden hose",
+          "polarity": "positive",
+          "modality": "actual",
+          "completion": "completed",
+          "manner": "neatly",
+          "destination": "hose reel"
+        }
+      ],
+      "relations": [
+        {
+          "type": "normal-use-and-care",
+          "from": "e1",
+          "to": "e2",
+          "basis": "the hose is used for watering/rinsing and stored on its reel"
+        }
+      ],
+      "configurationX": [],
+      "configurationY": []
+    },
+    {
+      "blindCase": "H09",
+      "raw": "The recycling bin is full, so I balanced the flattened cardboard beside it and made a note to empty the bin tomorrow.",
+      "facts": [
+        {
+          "id": "e1",
+          "predicate": "be full",
+          "actor": "recycling bin",
+          "object": "recycling bin",
+          "polarity": "positive",
+          "modality": "actual",
+          "completion": "current state"
+        },
+        {
+          "id": "e2",
+          "predicate": "place",
+          "actor": "speaker",
+          "object": "flattened cardboard",
+          "polarity": "positive",
+          "modality": "actual",
+          "completion": "completed",
+          "location": "beside recycling bin"
+        },
+        {
+          "id": "e3",
+          "predicate": "make note",
+          "actor": "speaker",
+          "object": "empty recycling bin",
+          "polarity": "positive",
+          "modality": "actual",
+          "completion": "completed",
+          "time": "tomorrow"
+        },
+        {
+          "id": "e4",
+          "predicate": "empty",
+          "actor": "speaker",
+          "object": "recycling bin",
+          "polarity": "positive",
+          "modality": "intended future",
+          "completion": "not completed"
+        }
+      ],
+      "relations": [
+        {
+          "type": "workaround-and-deferral",
+          "from": "e2",
+          "to": "e3",
+          "basis": "cardboard is placed beside the full bin while emptying is postponed"
+        },
+        {
+          "type": "intention-not-completion",
+          "from": "e3",
+          "to": "e4"
+        }
+      ],
+      "configurationX": [],
+      "configurationY": []
+    },
+    {
+      "blindCase": "H10",
+      "raw": "The timer was meant to keep my tea from steeping too long; I switched it off before starting it, and the tea steeped while I answered a call.",
+      "facts": [
+        {
+          "id": "e1",
+          "predicate": "intend",
+          "actor": "speaker",
+          "object": "timer preventing tea from steeping too long",
+          "polarity": "positive",
+          "modality": "intended",
+          "completion": "not applicable"
+        },
+        {
+          "id": "e2",
+          "predicate": "switch off",
+          "actor": "speaker",
+          "object": "timer",
+          "polarity": "positive",
+          "modality": "actual",
+          "completion": "completed",
+          "time": "before starting timer"
+        },
+        {
+          "id": "e3",
+          "predicate": "steep",
+          "actor": "tea",
+          "object": "tea",
+          "polarity": "positive",
+          "modality": "actual",
+          "completion": "ongoing during call",
+          "duration": "not specified"
+        },
+        {
+          "id": "e4",
+          "predicate": "answer",
+          "actor": "speaker",
+          "object": "a call",
+          "polarity": "positive",
+          "modality": "actual",
+          "completion": "completed or ongoing; exact status not specified"
+        }
+      ],
+      "relations": [
+        {
+          "type": "intended-purpose",
+          "from": "e1",
+          "to": "prevent oversteeping"
+        },
+        {
+          "type": "preparation-undermined",
+          "from": "e2",
+          "to": "e1",
+          "basis": "timer is switched off before it is started"
+        },
+        {
+          "type": "temporal-overlap",
+          "from": "e3",
+          "to": "e4"
+        }
+      ],
+      "configurationX": [],
+      "configurationY": []
+    },
+    {
+      "blindCase": "H11",
+      "raw": "I used the measuring cup to add two cups of water to the soup, just as the recipe said.",
+      "facts": [
+        {
+          "id": "e1",
+          "predicate": "use",
+          "actor": "speaker",
+          "object": "measuring cup",
+          "polarity": "positive",
+          "modality": "actual",
+          "completion": "completed"
+        },
+        {
+          "id": "e2",
+          "predicate": "add",
+          "actor": "speaker",
+          "object": "two cups of water to soup",
+          "polarity": "positive",
+          "modality": "actual",
+          "completion": "completed"
+        }
+      ],
+      "relations": [
+        {
+          "type": "instrumental-fit",
+          "from": "e1",
+          "to": "e2",
+          "basis": "measuring cup is used for measuring the specified amount"
+        }
+      ],
+      "configurationX": [],
+      "configurationY": []
+    },
+    {
+      "blindCase": "H12",
+      "raw": "The flashlight lit the hallway during the power cut, and I put it back in its drawer afterward.",
+      "facts": [
+        {
+          "id": "e1",
+          "predicate": "light",
+          "actor": "flashlight",
+          "object": "hallway",
+          "polarity": "positive",
+          "modality": "actual",
+          "completion": "completed",
+          "context": "power cut"
+        },
+        {
+          "id": "e2",
+          "predicate": "put back",
+          "actor": "speaker",
+          "object": "flashlight",
+          "polarity": "positive",
+          "modality": "actual",
+          "completion": "completed",
+          "location": "drawer",
+          "time": "afterward"
+        }
+      ],
+      "relations": [
+        {
+          "type": "compatible-use-storage",
+          "from": "e1",
+          "to": "e2",
+          "basis": "flashlight provides light and is returned to storage afterward"
+        }
+      ],
+      "configurationX": [],
+      "configurationY": []
+    },
+    {
+      "blindCase": "H13",
+      "raw": "If I ever buy a bread maker, I might use it to bake a loaf for the weekend.",
+      "facts": [
+        {
+          "id": "e1",
+          "predicate": "buy",
+          "actor": "speaker",
+          "object": "bread maker",
+          "polarity": "positive",
+          "modality": "hypothetical conditional",
+          "completion": "not occurred"
+        },
+        {
+          "id": "e2",
+          "predicate": "use",
+          "actor": "speaker",
+          "object": "bread maker to bake a loaf",
+          "polarity": "positive",
+          "modality": "possible future",
+          "completion": "not occurred",
+          "time": "weekend"
+        }
+      ],
+      "relations": [
+        {
+          "type": "conditional-intention",
+          "from": "e1",
+          "to": "e2"
+        }
+      ],
+      "configurationX": [],
+      "configurationY": []
+    },
+    {
+      "blindCase": "H14",
+      "raw": "I didn't run the dishwasher tonight; I decided to wash the plates by hand instead.",
+      "facts": [
+        {
+          "id": "e1",
+          "predicate": "run",
+          "actor": "speaker",
+          "object": "dishwasher",
+          "polarity": "negative",
+          "modality": "actual decision",
+          "completion": "not performed",
+          "time": "tonight"
+        },
+        {
+          "id": "e2",
+          "predicate": "wash",
+          "actor": "speaker",
+          "object": "plates",
+          "polarity": "positive",
+          "modality": "actual decision",
+          "completion": "completion not explicitly stated",
+          "manner": "by hand"
+        }
+      ],
+      "relations": [
+        {
+          "type": "substitution",
+          "from": "e1",
+          "to": "e2",
+          "basis": "manual washing is chosen instead of running the machine"
+        }
+      ],
+      "configurationX": [],
+      "configurationY": []
+    },
+    {
+      "blindCase": "H15",
+      "raw": "My partner's medication alarm went off twice, but they are having trouble breathing and I am calling emergency services now.",
+      "facts": [
+        {
+          "id": "e1",
+          "predicate": "go off",
+          "actor": "medication alarm",
+          "object": "alarm",
+          "polarity": "positive",
+          "modality": "actual",
+          "completion": "occurred twice",
+          "quantity": 2
+        },
+        {
+          "id": "e2",
+          "predicate": "have trouble breathing",
+          "actor": "partner",
+          "object": "breathing",
+          "polarity": "positive",
+          "modality": "actual",
+          "completion": "current serious condition"
+        },
+        {
+          "id": "e3",
+          "predicate": "call",
+          "actor": "speaker",
+          "object": "emergency services",
+          "polarity": "positive",
+          "modality": "actual in progress",
+          "completion": "in progress",
+          "time": "now"
+        }
+      ],
+      "relations": [
+        {
+          "type": "urgent-response",
+          "from": "e2",
+          "to": "e3"
+        }
+      ],
+      "configurationX": [],
+      "configurationY": []
+    }
+  ]
+}

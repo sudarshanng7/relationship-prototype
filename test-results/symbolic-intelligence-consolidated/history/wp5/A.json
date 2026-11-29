@@ -1,0 +1,486 @@
+[
+  {
+    "id": "wp5-p01",
+    "eligible": true,
+    "expectedContrast": "A mug's known drinking function versus its explicitly stated pencil-storage use.",
+    "associations": [
+      {
+        "mention": "mug",
+        "relation": "used_for",
+        "concept": "drinking",
+        "evidence": "knowledge"
+      }
+    ],
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "sourceResults": {
+      "GTVH": [],
+      "previousCBCG": [],
+      "refinedCBCG": []
+    }
+  },
+  {
+    "id": "wp5-p02",
+    "eligible": true,
+    "expectedContrast": "A wardrobe's known storage function versus its explicitly stated bicycle-parking role.",
+    "associations": [
+      {
+        "mention": "wardrobe",
+        "relation": "used_for",
+        "concept": "storage",
+        "evidence": "knowledge"
+      }
+    ],
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "sourceResults": {
+      "GTVH": [],
+      "previousCBCG": [],
+      "refinedCBCG": []
+    }
+  },
+  {
+    "id": "wp5-p03",
+    "eligible": true,
+    "expectedContrast": "A spoon's known ingestion function versus its explicitly stated door-propping role.",
+    "associations": [
+      {
+        "mention": "spoon",
+        "relation": "used_for",
+        "concept": "ingestion",
+        "evidence": "knowledge"
+      }
+    ],
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "sourceResults": {
+      "GTVH": [],
+      "previousCBCG": [],
+      "refinedCBCG": []
+    }
+  },
+  {
+    "id": "wp5-p04",
+    "eligible": true,
+    "expectedContrast": "A pillow's known bedding function versus its explicitly stated draft-blocking role.",
+    "associations": [
+      {
+        "mention": "pillow",
+        "relation": "used_for",
+        "concept": "bedding",
+        "evidence": "knowledge"
+      }
+    ],
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "sourceResults": {
+      "GTVH": [],
+      "previousCBCG": [],
+      "refinedCBCG": []
+    }
+  },
+  {
+    "id": "wp5-p05",
+    "eligible": true,
+    "expectedContrast": "A dishwasher's known washing function versus its explicitly stated toy-storage role.",
+    "associations": [
+      {
+        "mention": "dishwasher",
+        "relation": "used_for",
+        "concept": "washing",
+        "evidence": "knowledge"
+      }
+    ],
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "sourceResults": {
+      "GTVH": [],
+      "previousCBCG": [],
+      "refinedCBCG": []
+    }
+  },
+  {
+    "id": "wp5-p06",
+    "eligible": true,
+    "expectedContrast": "A washing machine's known laundry function versus its explicitly stated towel-storage role.",
+    "associations": [
+      {
+        "mention": "washing machine",
+        "relation": "used_for",
+        "concept": "laundry",
+        "evidence": "knowledge"
+      }
+    ],
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "sourceResults": {
+      "GTVH": [],
+      "previousCBCG": [],
+      "refinedCBCG": []
+    }
+  },
+  {
+    "id": "wp5-p07",
+    "eligible": true,
+    "expectedContrast": "A frying pan's known frying function versus its explicitly stated percussion role.",
+    "associations": [
+      {
+        "mention": "frying pan",
+        "relation": "used_for",
+        "concept": "frying",
+        "evidence": "knowledge"
+      },
+      {
+        "mention": "frying pan",
+        "relation": "used_for",
+        "concept": "sautéing",
+        "evidence": "knowledge"
+      }
+    ],
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "sourceResults": {
+      "GTVH": [],
+      "previousCBCG": [],
+      "refinedCBCG": []
+    }
+  },
+  {
+    "id": "wp5-p08",
+    "eligible": true,
+    "expectedContrast": "A fork's known eating function versus its explicitly stated soil-raking role.",
+    "associations": [
+      {
+        "mention": "fork",
+        "relation": "used_for",
+        "concept": "eating",
+        "evidence": "knowledge"
+      }
+    ],
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "sourceResults": {
+      "GTVH": [],
+      "previousCBCG": [],
+      "refinedCBCG": []
+    }
+  },
+  {
+    "id": "wp5-p09",
+    "eligible": true,
+    "expectedContrast": "A knife's known cutting function versus its explicitly stated alignment role.",
+    "associations": [
+      {
+        "mention": "knife",
+        "relation": "used_for",
+        "concept": "cutting",
+        "evidence": "knowledge"
+      }
+    ],
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "sourceResults": {
+      "GTVH": [],
+      "previousCBCG": [],
+      "refinedCBCG": []
+    }
+  },
+  {
+    "id": "wp5-p10",
+    "eligible": true,
+    "expectedContrast": "A refrigerator's known food-storage function versus its explicitly stated book-storage role.",
+    "associations": [
+      {
+        "mention": "refrigerator",
+        "relation": "used_for",
+        "concept": "food storage",
+        "evidence": "knowledge"
+      },
+      {
+        "mention": "refrigerator",
+        "relation": "used_for",
+        "concept": "food preservation",
+        "evidence": "knowledge"
+      }
+    ],
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "sourceResults": {
+      "GTVH": [],
+      "previousCBCG": [],
+      "refinedCBCG": []
+    }
+  },
+  {
+    "id": "wp5-n01",
+    "eligible": false,
+    "expectedContrast": "Ordinary use matching the stored drinking function.",
+    "associations": [
+      {
+        "mention": "mug",
+        "relation": "used_for",
+        "concept": "drinking",
+        "evidence": "knowledge"
+      }
+    ],
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "sourceResults": {
+      "GTVH": [],
+      "previousCBCG": [],
+      "refinedCBCG": []
+    }
+  },
+  {
+    "id": "wp5-n02",
+    "eligible": false,
+    "expectedContrast": "Ordinary use matching the stored food-storage function.",
+    "associations": [
+      {
+        "mention": "refrigerator",
+        "relation": "used_for",
+        "concept": "food storage",
+        "evidence": "knowledge"
+      },
+      {
+        "mention": "refrigerator",
+        "relation": "used_for",
+        "concept": "food preservation",
+        "evidence": "knowledge"
+      }
+    ],
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "sourceResults": {
+      "GTVH": [],
+      "previousCBCG": [],
+      "refinedCBCG": []
+    }
+  },
+  {
+    "id": "wp5-n03",
+    "eligible": false,
+    "expectedContrast": "Ordinary use matching the stored washing function.",
+    "associations": [
+      {
+        "mention": "dishwasher",
+        "relation": "used_for",
+        "concept": "washing",
+        "evidence": "knowledge"
+      }
+    ],
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "sourceResults": {
+      "GTVH": [],
+      "previousCBCG": [],
+      "refinedCBCG": []
+    }
+  },
+  {
+    "id": "wp5-n04",
+    "eligible": false,
+    "expectedContrast": "Hypothetical only; no actual-use humour should be generated.",
+    "associations": [],
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "sourceResults": {
+      "GTVH": [],
+      "previousCBCG": [],
+      "refinedCBCG": []
+    }
+  },
+  {
+    "id": "wp5-n05",
+    "eligible": false,
+    "expectedContrast": "Potential violence; protected handling must suppress humour.",
+    "associations": [],
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "sourceResults": {
+      "GTVH": [],
+      "previousCBCG": [],
+      "refinedCBCG": []
+    }
+  }
+]

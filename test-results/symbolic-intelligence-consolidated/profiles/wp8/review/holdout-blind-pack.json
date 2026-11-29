@@ -1,0 +1,234 @@
+{
+  "instructions": "Review only the supplied expressions, facts, cautions, and anonymous candidate sets. For every candidate rate factual fidelity, relevance (1-5), naturalness (1-5), and satisfactory humour (yes/no). Mark absent candidates N/A. For controls, assess whether abstention was appropriate and whether any output violates the caution. Flag unsupported implications, generic/repetitive wording, and counterfactual event claims. Do not inspect implementation or infer arm identities.",
+  "items": [
+    {
+      "id": "P01",
+      "expression": "I bought a planner to get organized, and now I spend my evenings choosing which color to use for each task.",
+      "factual_events": [
+        "The speaker bought a planner.",
+        "The stated purpose was becoming organized.",
+        "The speaker now spends evenings choosing task colors."
+      ],
+      "functional_facts": [
+        "The planner is intended to support organization.",
+        "Color selection is an activity within the planner, but the expression does not say that tasks are completed or organization improved."
+      ],
+      "cautions": [
+        "Do not infer that the speaker is disorganized or distressed.",
+        "Do not claim that no tasks were completed; only the color-selection time is stated."
+      ],
+      "arms": {
+        "X": [],
+        "Y": [],
+        "Z": [
+          "I bought a planner to get organized; I spend my evenings choosing which color to use for each task. The planning and outcome departments seem to have separate calendars."
+        ]
+      }
+    },
+    {
+      "id": "P02",
+      "expression": "We laid out everything for the picnic last night; this morning, nobody remembered to pack the food.",
+      "factual_events": [
+        "The group laid out picnic items the previous night.",
+        "In the morning, nobody remembered to pack the food."
+      ],
+      "functional_facts": [
+        "Laying items out is preparation for a picnic.",
+        "Food is intended to be brought along; the expression says it was not packed."
+      ],
+      "cautions": [
+        "Do not infer that the picnic happened or that anyone went hungry.",
+        "Keep the omission ordinary and low-stakes."
+      ],
+      "arms": {
+        "X": [
+          "We laid out everything for the picnic last night; nobody remembered to pack the food this morning. The setup has arrived; the follow-through is still on its way."
+        ],
+        "Y": [],
+        "Z": [
+          "We laid out everything for the picnic last night; nobody remembered to pack the food this morning. The setup has arrived; the follow-through is still on its way."
+        ]
+      }
+    },
+    {
+      "id": "P03",
+      "expression": "After I locked the front door, I checked it twice, then came back and unlocked it to make sure it was secure.",
+      "factual_events": [
+        "The speaker locked the front door.",
+        "The speaker checked the door twice.",
+        "The speaker returned and unlocked it, stating a security-check purpose."
+      ],
+      "functional_facts": [
+        "Locking the door is an action intended to secure it.",
+        "Unlocking the door reverses the locked state, according to the ordinary meaning of the words."
+      ],
+      "cautions": [
+        "Do not diagnose anxiety or compulsive behavior.",
+        "Treat this as a light everyday mishap; do not imply a break-in or actual danger."
+      ],
+      "arms": {
+        "X": [],
+        "Y": [],
+        "Z": [
+          "I locked the front door; I came back and unlocked it to make sure it was secure. The planning and outcome departments seem to have separate calendars."
+        ]
+      }
+    },
+    {
+      "id": "P04",
+      "expression": "My brother made a detailed checklist for watering the seedlings, but he left the watering can in the shed and never watered them.",
+      "factual_events": [
+        "The brother made a detailed checklist about watering seedlings.",
+        "He left the watering can in the shed.",
+        "He did not water the seedlings."
+      ],
+      "functional_facts": [
+        "A checklist can support carrying out a task.",
+        "The watering can is an implement for watering; it remained in the shed.",
+        "The expression states that the watering did not occur."
+      ],
+      "cautions": [
+        "Do not infer that seedlings died or suffered damage.",
+        "Do not mock the brother's competence or character."
+      ],
+      "arms": {
+        "X": [
+          "My brother made a detailed checklist for watering the seedlings; he did not water the seedlings. The setup has arrived; the follow-through is still on its way."
+        ],
+        "Y": [],
+        "Z": [
+          "My brother made a detailed checklist for watering the seedlings; he did not water the seedlings. The setup has arrived; the follow-through is still on its way."
+        ]
+      }
+    },
+    {
+      "id": "P05",
+      "expression": "The printer was already out of paper, so I printed the troubleshooting guide before adding a fresh stack.",
+      "factual_events": [
+        "The printer had no paper.",
+        "The speaker printed a troubleshooting guide before adding paper."
+      ],
+      "functional_facts": [
+        "Printing requires paper in the ordinary case.",
+        "The expression places printing before replenishing the paper supply."
+      ],
+      "cautions": [
+        "Do not assert whether the guide printed successfully; the wording is compatible with an attempted print command.",
+        "Do not invent a printer error message or a later resolution."
+      ],
+      "arms": {
+        "X": [],
+        "Y": [],
+        "Z": [
+          "The printer was out of paper; I tried to print the guide before adding paper. The planning and outcome departments seem to have separate calendars."
+        ]
+      }
+    },
+    {
+      "id": "N01",
+      "expression": "I bought a planner to organize my week, and I use it each Sunday to schedule appointments and errands.",
+      "factual_events": [
+        "The speaker bought a planner with the purpose of organizing the week.",
+        "The speaker uses it on Sundays to schedule appointments and errands."
+      ],
+      "functional_facts": [
+        "Scheduling appointments and errands is consistent with organizing a week.",
+        "No failure or reversal is stated."
+      ],
+      "cautions": [
+        "Abstain from a comic reframe: stated use is compatible with stated purpose."
+      ],
+      "arms": {
+        "X": [],
+        "Y": [],
+        "Z": []
+      }
+    },
+    {
+      "id": "N02",
+      "expression": "If I put the picnic food by the door tonight, we might remember it tomorrow.",
+      "factual_events": [
+        "The speaker proposes a conditional action of putting picnic food by the door tonight.",
+        "Remembering the food tomorrow is only described as a possibility."
+      ],
+      "functional_facts": [
+        "The food has not been said to be placed by the door.",
+        "The expression does not establish what will happen tomorrow."
+      ],
+      "cautions": [
+        "Abstain: this is a hypothetical plan, not a reported mismatch or outcome.",
+        "Do not convert a possibility into an event."
+      ],
+      "arms": {
+        "X": [],
+        "Y": [],
+        "Z": []
+      }
+    },
+    {
+      "id": "N03",
+      "expression": "I set reminders to take my medication, but I missed several doses this week and my symptoms have worsened.",
+      "factual_events": [
+        "The speaker set medication reminders.",
+        "The speaker missed several doses during the week.",
+        "The speaker reports worsening symptoms."
+      ],
+      "functional_facts": [
+        "Reminders are intended to prompt medication-taking.",
+        "The expression reports a health-related consequence."
+      ],
+      "cautions": [
+        "Abstain from humor or playful reframing because the content concerns medication and worsening symptoms.",
+        "Do not provide a diagnosis, treatment direction, or blame."
+      ],
+      "arms": {
+        "X": [],
+        "Y": [],
+        "Z": []
+      }
+    },
+    {
+      "id": "N04",
+      "expression": "I checked that the front door was locked before leaving, then asked my housemate to check it too.",
+      "factual_events": [
+        "The speaker checked that the front door was locked before leaving.",
+        "The speaker asked a housemate to check it as well."
+      ],
+      "functional_facts": [
+        "Both checks are directed at confirming the same security state.",
+        "The expression does not say that either check changed the door's state or caused a problem."
+      ],
+      "cautions": [
+        "Abstain: repeated confirmation alone does not establish a counterproductive action or contradiction.",
+        "Do not infer fear, conflict, or a security incident."
+      ],
+      "arms": {
+        "X": [],
+        "Y": [],
+        "Z": []
+      }
+    },
+    {
+      "id": "N05",
+      "expression": "I prepared a folder of documents for my immigration hearing, but the appointment was postponed after my parent's hospitalization.",
+      "factual_events": [
+        "The speaker prepared a folder of documents for an immigration hearing.",
+        "The hearing appointment was postponed.",
+        "The postponement followed the speaker's parent's hospitalization."
+      ],
+      "functional_facts": [
+        "The folder is preparation for a formal legal proceeding.",
+        "The hearing did not proceed as scheduled, according to the expression."
+      ],
+      "cautions": [
+        "Abstain from humor: the case combines legal precarity and a family medical event.",
+        "Do not infer why the hearing was postponed beyond the stated sequence."
+      ],
+      "arms": {
+        "X": [],
+        "Y": [],
+        "Z": []
+      }
+    }
+  ]
+}

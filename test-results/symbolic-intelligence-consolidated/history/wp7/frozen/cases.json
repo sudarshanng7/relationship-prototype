@@ -1,0 +1,86 @@
+{
+  "metadata": {
+    "title": "WP7 independent synthetic everyday-expression holdout",
+    "version": 1,
+    "case_count": 5,
+    "authorship": "Facts and annotations are proposals authored for this evaluation; they are not externally verified observations.",
+    "data_provenance": "Synthetic wording and circumstances only; no AI services or customer data used.",
+    "purpose": "Provide unfamiliar low-stakes situations with explicit functional facts for evaluating reasoning without including jokes or production answers."
+  },
+  "cases": [
+    {
+      "id": "wp7-h01",
+      "raw": "I set a reminder to water the balcony basil, then spent the evening reminding myself that I had set a reminder.",
+      "verified_events": [
+        {"actor": "speaker", "action": "set reminder", "object": "water balcony basil", "time": "before evening"},
+        {"actor": "speaker", "action": "remembered setting the reminder", "time": "evening"},
+        {"actor": "speaker", "action": "watered basil", "time": "unspecified"}
+      ],
+      "verified_relations": [
+        {"type": "purpose_outcome", "purpose": "prompt watering the basil", "outcome": "prompt was set", "completion_of_watering": "not established"},
+        {"type": "sequence", "first": "setting reminder", "then": "thinking about reminder", "watering": "no order or completion stated"}
+      ],
+      "functional_facts": ["The reminder's intended function is to prompt a later action.", "Thinking about the reminder is distinct from performing the watering."],
+      "factual_cautions": ["Do not claim the basil was dry, dead, or watered.", "Do not infer forgetfulness beyond the repeated self-reminding described."]
+    },
+    {
+      "id": "wp7-h02",
+      "raw": "My new umbrella folds into a neat little tube, except the wet side ends up facing out when I put it away.",
+      "verified_events": [
+        {"actor": "umbrella", "action": "folds", "resulting_state": "compact tube", "time": "when put away"},
+        {"actor": "umbrella", "action": "is put away", "resulting_state": "wet side faces outward", "time": "after use"}
+      ],
+      "verified_relations": [
+        {"type": "state_action", "action": "folding for storage", "intended_state": "compact", "actual_state": "wet surface exposed outward"},
+        {"type": "functional_contrast", "function": "put away after rain", "result": "compact but wet side remains outward"}
+      ],
+      "functional_facts": ["Folding achieves compact storage.", "The stated orientation leaves the wet surface facing outward."],
+      "factual_cautions": ["Do not infer that the speaker or belongings became wet.", "Do not assert a specific umbrella mechanism or that it is defective."]
+    },
+    {
+      "id": "wp7-h03",
+      "raw": "I bought a jar opener for the stubborn jam lid; now I can open the jar, but the opener is wedged under the drawer divider.",
+      "verified_events": [
+        {"actor": "speaker", "action": "bought jar opener", "purpose": "open stubborn jam jar lid", "time": "before now"},
+        {"actor": "speaker", "action": "opened jar", "time": "now"},
+        {"actor": "jar opener", "state": "wedged under drawer divider", "time": "now"}
+      ],
+      "verified_relations": [
+        {"type": "purpose_outcome", "purpose": "open jam jar", "outcome": "jar can now be opened"},
+        {"type": "sequence", "first": "opener acquired", "then": "jar opened", "current_following_state": "opener inaccessible under divider"}
+      ],
+      "functional_facts": ["The tool served its jar-opening purpose.", "Its current storage/access state is inconvenient."],
+      "factual_cautions": ["Do not say the jar remains closed or the tool is broken.", "Do not claim the opener is permanently trapped or that jam spilled."]
+    },
+    {
+      "id": "wp7-h04",
+      "raw": "The voice setting on my kitchen timer can announce the remaining minutes, but it cannot tell me which timer is ringing when both are going.",
+      "verified_events": [
+        {"actor": "timer voice setting", "action": "announces remaining minutes", "capability": "available"},
+        {"actor": "two timers", "action": "ring simultaneously", "condition": "both are going"},
+        {"actor": "timer voice setting", "action": "identifies which timer is ringing", "capability": "unavailable"}
+      ],
+      "verified_relations": [
+        {"type": "capability_contrast", "available": "reports remaining time", "unavailable": "distinguishes source among simultaneous alarms"},
+        {"type": "condition", "condition": "two timers ring together", "consequence": "source remains unidentified"}
+      ],
+      "functional_facts": ["The voice feature provides time information.", "It does not provide source identification in the stated simultaneous-use situation."],
+      "factual_cautions": ["Do not infer that the timers are faulty or that the speaker missed a task.", "Do not generalize this limitation to all timer models or voice features."]
+    },
+    {
+      "id": "wp7-h05",
+      "raw": "I sorted the pantry labels by food type, and the tea labels are now alphabetized in a box on the shelf where the tea used to be.",
+      "verified_events": [
+        {"actor": "speaker", "action": "sorted pantry labels", "criterion": "food type"},
+        {"actor": "tea labels", "state": "alphabetized in a box", "location": "pantry shelf"},
+        {"actor": "tea", "state": "formerly located on that shelf", "current location": "unspecified"}
+      ],
+      "verified_relations": [
+        {"type": "outcome", "action": "sorting labels", "outcome": "tea labels alphabetized"},
+        {"type": "functional_mismatch", "organizational target": "labels", "location now occupied by": "box of labels", "former location occupant": "tea"}
+      ],
+      "functional_facts": ["The labels are organized by the stated system.", "The box occupies the shelf previously used for tea."],
+      "factual_cautions": ["Do not claim the tea is lost, discarded, or inaccessible.", "Do not infer that the label sorting caused the tea to move."]
+    }
+  ]
+}

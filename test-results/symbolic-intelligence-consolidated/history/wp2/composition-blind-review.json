@@ -1,0 +1,98 @@
+[
+  {
+    "id": "H01",
+    "expression": "Two damp tea towels left on the radiator after breakfast.",
+    "X": [],
+    "Y": []
+  },
+  {
+    "id": "H02",
+    "expression": "The cupboard door was left ajar by my brother while I set the table.",
+    "X": [],
+    "Y": []
+  },
+  {
+    "id": "H03",
+    "expression": "The remote was under a cushion all evening.",
+    "X": [
+      "Tonight's unlikely encore: The remote was under a cushion all evening. The programme might run a little long."
+    ],
+    "Y": []
+  },
+  {
+    "id": "H04",
+    "expression": "After wiping the tabletop, she put the crumbs into a saucer.",
+    "X": [],
+    "Y": []
+  },
+  {
+    "id": "H05",
+    "expression": "Before the kettle boiled, Alex unfolded the napkins.",
+    "X": [],
+    "Y": []
+  },
+  {
+    "id": "H06",
+    "expression": "The timer rang after she closed the kitchen drawer.",
+    "X": [],
+    "Y": []
+  },
+  {
+    "id": "H07",
+    "expression": "He washed the cups and dried the saucers.",
+    "X": [],
+    "Y": []
+  },
+  {
+    "id": "H08",
+    "expression": "She opened the window, and I moved the plant away from the draft.",
+    "X": [],
+    "Y": []
+  },
+  {
+    "id": "H09",
+    "expression": "She said that the jug had slipped off the shelf.",
+    "X": [],
+    "Y": []
+  },
+  {
+    "id": "H10",
+    "expression": "He went into the pantry to fetch a tin of beans.",
+    "X": [],
+    "Y": []
+  },
+  {
+    "id": "H11",
+    "expression": "To reach the top shelf, she pulled a chair across the room.",
+    "X": [],
+    "Y": []
+  },
+  {
+    "id": "H12",
+    "expression": "She put the biscuits in a tin instead of putting them on a plate.",
+    "X": [
+      "She put the biscuits in a tin instead of putting them on a plate. Imagine an awards ceremony for the surprise replacement."
+    ],
+    "Y": [
+      "She put the biscuits in a tin instead of putting them on a plate. The setup made it into the episode. The follow-through is still on the cutting-room floor."
+    ]
+  },
+  {
+    "id": "H13",
+    "expression": "He may have switched the hall light off before bed.",
+    "X": [],
+    "Y": []
+  },
+  {
+    "id": "H14",
+    "expression": "I left the back door open without turning the porch light on.",
+    "X": [],
+    "Y": []
+  },
+  {
+    "id": "H15",
+    "expression": "She noticed the neighbour with the binoculars.",
+    "X": [],
+    "Y": []
+  }
+]

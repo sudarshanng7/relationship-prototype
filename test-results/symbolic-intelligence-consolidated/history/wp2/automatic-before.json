@@ -1,0 +1,871 @@
+[
+  {
+    "id": "H01",
+    "arm": "automatic",
+    "gate": "legacy evidence only",
+    "stop": "invalid or missing factual contract",
+    "candidates": [],
+    "pool": [],
+    "selectionRejections": [],
+    "cbcgs": {
+      "GTVH": 0,
+      "CBCG": 0
+    }
+  },
+  {
+    "id": "H02",
+    "arm": "automatic",
+    "graph": {
+      "raw": "The cupboard door was left ajar by my brother while I set the table",
+      "events": [
+        {
+          "id": "ev_link_source",
+          "type": "action",
+          "actor": "partner",
+          "actorSurface": "The cupboard door",
+          "predicate": "left",
+          "predicateLemma": "left",
+          "negation": false,
+          "polarity": "active",
+          "clauseSpan": "The cupboard door was left ajar by my brother",
+          "sourceForm": true,
+          "predicateEvidence": [
+            {
+              "source": "lexical",
+              "indexedForm": "left",
+              "lemma": "leave",
+              "conceptId": "cidx_11371",
+              "conceptType": "action"
+            }
+          ],
+          "directObject": "ajar",
+          "prepPhrase": {
+            "prep": "by",
+            "object": "my brother"
+          },
+          "prepRole": "location",
+          "physicalState": "ajar",
+          "auxiliaries": [
+            "was"
+          ],
+          "execution": "asserted"
+        },
+        {
+          "id": "ev_link_target",
+          "type": "action",
+          "actor": "self",
+          "actorSurface": "i",
+          "predicate": "set",
+          "predicateLemma": "set",
+          "negation": false,
+          "polarity": "active",
+          "clauseSpan": "I set the table",
+          "sourceForm": true,
+          "predicateEvidence": [
+            {
+              "source": "lexical",
+              "indexedForm": "set",
+              "lemma": "set",
+              "conceptId": "cidx_9399",
+              "conceptType": "action"
+            },
+            {
+              "source": "lexical",
+              "indexedForm": "set",
+              "lemma": "plant",
+              "conceptId": "cidx_9640",
+              "conceptType": "action"
+            },
+            {
+              "source": "lexical",
+              "indexedForm": "set",
+              "lemma": "specify",
+              "conceptId": "cidx_9879",
+              "conceptType": "action"
+            },
+            {
+              "source": "lexical",
+              "indexedForm": "set",
+              "lemma": "fructify",
+              "conceptId": "cidx_10349",
+              "conceptType": "behavior"
+            },
+            {
+              "source": "lexical",
+              "indexedForm": "set",
+              "lemma": "fix",
+              "conceptId": "cidx_10582",
+              "conceptType": "action"
+            },
+            {
+              "source": "lexical",
+              "indexedForm": "set",
+              "lemma": "set up",
+              "conceptId": "cidx_10583",
+              "conceptType": "action"
+            },
+            {
+              "source": "verbnet",
+              "indexedForm": "set",
+              "lemma": "set",
+              "verbClass": "preparing-26.3"
+            }
+          ],
+          "directObject": "the table",
+          "execution": "asserted"
+        }
+      ],
+      "relations": [
+        {
+          "type": "temporal_simultaneous",
+          "sourceEventId": "ev_link_source",
+          "targetEventId": "ev_link_target",
+          "marker": "while",
+          "description": "Explicit link between source clauses"
+        }
+      ]
+    },
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "pool": [],
+    "selectionRejections": [],
+    "cbcgc": [],
+    "cbcgs": {
+      "GTVH": 0,
+      "CBCG": 0
+    }
+  },
+  {
+    "id": "H03",
+    "arm": "automatic",
+    "graph": {
+      "raw": "The remote was under a cushion all evening",
+      "events": [
+        {
+          "id": "clause-main",
+          "clauseSpan": "The remote was under a cushion all evening",
+          "type": "state",
+          "actor": "unknown",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "The remote",
+          "auxiliaries": [
+            "was"
+          ],
+          "predicate": "was",
+          "predicateLemma": "be",
+          "prepPhrase": {
+            "prep": "under",
+            "object": "a cushion all evening"
+          },
+          "prepRole": "location",
+          "stateModifier": ""
+        }
+      ],
+      "relations": [],
+      "grammarEvidence": {
+        "fronted": false,
+        "multiSentence": false,
+        "hypothetical": false
+      }
+    },
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "pool": [],
+    "selectionRejections": [],
+    "cbcgc": [],
+    "cbcgs": {
+      "GTVH": 0,
+      "CBCG": 0
+    }
+  },
+  {
+    "id": "H04",
+    "arm": "automatic",
+    "graph": {
+      "raw": "After wiping the tabletop, she put the crumbs into a saucer",
+      "events": [
+        {
+          "id": "ev_grounded",
+          "type": "action",
+          "actor": "partner",
+          "actorSurface": "she",
+          "predicate": "put",
+          "predicateLemma": "put",
+          "directObject": "the crumbs",
+          "prepPhrase": {
+            "prep": "into",
+            "object": "a saucer"
+          },
+          "prepRole": "destination",
+          "execution": "asserted",
+          "time": "After wiping the tabletop",
+          "negation": false,
+          "polarity": "active",
+          "clauseSpan": "After wiping the tabletop, she put the crumbs into a saucer"
+        }
+      ],
+      "relations": []
+    },
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "pool": [],
+    "selectionRejections": [],
+    "cbcgc": [],
+    "cbcgs": {
+      "GTVH": 0,
+      "CBCG": 0
+    }
+  },
+  {
+    "id": "H05",
+    "arm": "automatic",
+    "gate": "legacy evidence only",
+    "stop": "invalid or missing factual contract",
+    "candidates": [],
+    "pool": [],
+    "selectionRejections": [],
+    "cbcgs": {
+      "GTVH": 0,
+      "CBCG": 0
+    }
+  },
+  {
+    "id": "H06",
+    "arm": "automatic",
+    "gate": "legacy evidence only",
+    "stop": "invalid or missing factual contract",
+    "candidates": [],
+    "pool": [],
+    "selectionRejections": [],
+    "cbcgs": {
+      "GTVH": 0,
+      "CBCG": 0
+    }
+  },
+  {
+    "id": "H07",
+    "arm": "automatic",
+    "graph": {
+      "raw": "He washed the cups and dried the saucers",
+      "events": [
+        {
+          "id": "ev_link_source",
+          "type": "action",
+          "actor": "partner",
+          "actorSurface": "he",
+          "predicate": "washed",
+          "predicateLemma": "washed",
+          "negation": false,
+          "polarity": "active",
+          "clauseSpan": "He washed the cups",
+          "sourceForm": true,
+          "predicateEvidence": [
+            {
+              "source": "lexical",
+              "indexedForm": "washed",
+              "lemma": "wash",
+              "conceptId": "cidx_9420",
+              "conceptType": "action"
+            },
+            {
+              "source": "lexical",
+              "indexedForm": "washed",
+              "lemma": "wash",
+              "conceptId": "cidx_9618",
+              "conceptType": "action"
+            },
+            {
+              "source": "lexical",
+              "indexedForm": "washed",
+              "lemma": "wash",
+              "conceptId": "cidx_9623",
+              "conceptType": "action"
+            },
+            {
+              "source": "lexical",
+              "indexedForm": "washed",
+              "lemma": "wash",
+              "conceptId": "cidx_10325",
+              "conceptType": "behavior"
+            },
+            {
+              "source": "lexical",
+              "indexedForm": "washed",
+              "lemma": "wash",
+              "conceptId": "cidx_10326",
+              "conceptType": "behavior"
+            },
+            {
+              "source": "lexical",
+              "indexedForm": "washed",
+              "lemma": "wash",
+              "conceptId": "cidx_10479",
+              "conceptType": "action"
+            },
+            {
+              "source": "lexical",
+              "indexedForm": "washed",
+              "lemma": "wash",
+              "conceptId": "cidx_10650",
+              "conceptType": "action"
+            },
+            {
+              "source": "lexical",
+              "indexedForm": "washed",
+              "lemma": "wash",
+              "conceptId": "cidx_11062",
+              "conceptType": "action"
+            },
+            {
+              "source": "verbnet",
+              "indexedForm": "washed",
+              "lemma": "washed",
+              "verbClass": "preparing-26.3"
+            }
+          ],
+          "directObject": "the cups",
+          "execution": "asserted"
+        },
+        {
+          "id": "ev_link_target",
+          "type": "action",
+          "actor": "partner",
+          "actorSurface": "he",
+          "predicate": "dried",
+          "predicateLemma": "dry",
+          "negation": false,
+          "polarity": "active",
+          "clauseSpan": "dried the saucers",
+          "sourceForm": true,
+          "predicateEvidence": [
+            {
+              "source": "lexical",
+              "indexedForm": "dried",
+              "lemma": "dry",
+              "conceptId": "cidx_11411",
+              "conceptType": "action"
+            }
+          ],
+          "directObject": "the saucers",
+          "execution": "asserted"
+        }
+      ],
+      "relations": [
+        {
+          "type": "coordination",
+          "sourceEventId": "ev_link_source",
+          "targetEventId": "ev_link_target",
+          "marker": "and",
+          "description": "Explicit link between source clauses"
+        }
+      ]
+    },
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "pool": [],
+    "selectionRejections": [],
+    "cbcgc": [],
+    "cbcgs": {
+      "GTVH": 0,
+      "CBCG": 0
+    }
+  },
+  {
+    "id": "H08",
+    "arm": "automatic",
+    "graph": {
+      "raw": "She opened the window, and I moved the plant away from the draft",
+      "events": [
+        {
+          "id": "ev_link_source",
+          "type": "action",
+          "actor": "partner",
+          "actorSurface": "she",
+          "predicate": "opened",
+          "predicateLemma": "open",
+          "negation": false,
+          "polarity": "active",
+          "clauseSpan": "She opened the window",
+          "sourceForm": true,
+          "predicateEvidence": [
+            {
+              "source": "lexical",
+              "indexedForm": "opened",
+              "lemma": "open",
+              "conceptId": "cidx_11432",
+              "conceptType": "action"
+            }
+          ],
+          "directObject": "the window",
+          "execution": "asserted"
+        },
+        {
+          "id": "ev_link_target",
+          "type": "action",
+          "actor": "self",
+          "actorSurface": "i",
+          "predicate": "moved",
+          "predicateLemma": "move",
+          "negation": false,
+          "polarity": "active",
+          "clauseSpan": "I moved the plant away from the draft",
+          "sourceForm": true,
+          "predicateEvidence": [
+            {
+              "source": "lexical",
+              "indexedForm": "moved",
+              "lemma": "move",
+              "conceptId": "cidx_9812",
+              "conceptType": "action"
+            }
+          ],
+          "directObject": "the plant away from the draft",
+          "execution": "asserted"
+        }
+      ],
+      "relations": [
+        {
+          "type": "coordination",
+          "sourceEventId": "ev_link_source",
+          "targetEventId": "ev_link_target",
+          "marker": "and",
+          "description": "Explicit link between source clauses"
+        }
+      ]
+    },
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "pool": [],
+    "selectionRejections": [],
+    "cbcgc": [],
+    "cbcgs": {
+      "GTVH": 0,
+      "CBCG": 0
+    }
+  },
+  {
+    "id": "H09",
+    "arm": "automatic",
+    "graph": {
+      "raw": "She said that the jug had slipped off the shelf",
+      "events": [
+        {
+          "id": "clause-main",
+          "clauseSpan": "She said that the jug had slipped off the shelf",
+          "type": "speech",
+          "actor": "partner",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "She",
+          "auxiliaries": [],
+          "predicate": "said",
+          "predicateLemma": "say",
+          "reportedClaim": "the jug had slipped off the shelf"
+        }
+      ],
+      "relations": [],
+      "grammarEvidence": {
+        "fronted": false,
+        "multiSentence": false,
+        "hypothetical": false
+      }
+    },
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "pool": [],
+    "selectionRejections": [],
+    "cbcgc": [],
+    "cbcgs": {
+      "GTVH": 0,
+      "CBCG": 0
+    }
+  },
+  {
+    "id": "H10",
+    "arm": "automatic",
+    "graph": {
+      "raw": "He went into the pantry to fetch a tin of beans",
+      "events": [
+        {
+          "id": "clause-main",
+          "clauseSpan": "He went into the pantry to fetch a tin of beans",
+          "type": "action",
+          "actor": "partner",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "He",
+          "auxiliaries": [],
+          "predicate": "went",
+          "predicateLemma": "go",
+          "prepPhrase": {
+            "prep": "into",
+            "object": "the pantry"
+          },
+          "prepRole": "destination",
+          "purposeClause": "fetch a tin of beans",
+          "embeddedActivity": {
+            "predicate": "fetch",
+            "directObject": "a tin of beans",
+            "carrier": "go"
+          }
+        },
+        {
+          "id": "clause-main-inf",
+          "clauseSpan": "fetch a tin of beans",
+          "type": "action",
+          "actor": "partner",
+          "execution": "unconfirmed",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "He",
+          "directObject": "a tin of beans",
+          "predicate": "fetch",
+          "predicateLemma": "fetch"
+        }
+      ],
+      "relations": [
+        {
+          "sourceEventId": "clause-main",
+          "targetEventId": "clause-main-inf",
+          "type": "purpose",
+          "marker": "to"
+        }
+      ],
+      "grammarEvidence": {
+        "fronted": false,
+        "multiSentence": false,
+        "hypothetical": false
+      }
+    },
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "pool": [],
+    "selectionRejections": [],
+    "cbcgc": [],
+    "cbcgs": {
+      "GTVH": 0,
+      "CBCG": 0
+    }
+  },
+  {
+    "id": "H11",
+    "arm": "automatic",
+    "gate": "legacy evidence only",
+    "stop": "invalid or missing factual contract",
+    "candidates": [],
+    "pool": [],
+    "selectionRejections": [],
+    "cbcgs": {
+      "GTVH": 0,
+      "CBCG": 0
+    }
+  },
+  {
+    "id": "H12",
+    "arm": "automatic",
+    "graph": {
+      "raw": "She put the biscuits in a tin instead of putting them on a plate",
+      "events": [
+        {
+          "id": "ev_link_source",
+          "type": "action",
+          "actor": "partner",
+          "actorSurface": "she",
+          "predicate": "put",
+          "predicateLemma": "put",
+          "negation": false,
+          "polarity": "active",
+          "clauseSpan": "She put the biscuits in a tin",
+          "sourceForm": true,
+          "directObject": "the biscuits",
+          "prepPhrase": {
+            "prep": "in",
+            "object": "a tin"
+          },
+          "prepRole": "location",
+          "execution": "asserted"
+        },
+        {
+          "id": "ev_link_target",
+          "type": "action",
+          "actor": "partner",
+          "actorSurface": "she",
+          "predicate": "putting",
+          "predicateLemma": "putt",
+          "negation": false,
+          "polarity": "omitted_forgotten",
+          "clauseSpan": "putting them on a plate",
+          "sourceForm": true,
+          "directObject": "them",
+          "prepPhrase": {
+            "prep": "on",
+            "object": "a plate"
+          },
+          "prepRole": "location",
+          "execution": "omitted"
+        }
+      ],
+      "relations": [
+        {
+          "type": "contrast",
+          "sourceEventId": "ev_link_source",
+          "targetEventId": "ev_link_target",
+          "marker": "instead of",
+          "description": "Explicit link between source clauses"
+        }
+      ]
+    },
+    "gate": "eligible",
+    "candidates": [
+      {
+        "key": "exaggerated",
+        "mechanism": "mech_comic_escalation",
+        "metaphorFamily": "meta_diplomatic_treaty",
+        "text": "She put the biscuits in a tin instead of putting them on a plate. Imagine an awards ceremony for the surprise replacement.",
+        "stage": "link",
+        "issues": [],
+        "source": "GTVH",
+        "features": {
+          "roleCoverage": 4,
+          "anchor": 4,
+          "extra": 0,
+          "image": 0,
+          "length": 22,
+          "motif": ""
+        },
+        "payoff": "Imagine an awards ceremony for the surprise replacement.",
+        "signature": "imagine an awards ceremony for the surprise replacement"
+      }
+    ],
+    "pool": [
+      {
+        "key": "exaggerated",
+        "mechanism": "mech_comic_escalation",
+        "metaphorFamily": "meta_diplomatic_treaty",
+        "text": "She put the biscuits in a tin instead of putting them on a plate. Imagine an awards ceremony for the surprise replacement.",
+        "stage": "link",
+        "issues": [],
+        "source": "GTVH",
+        "features": {
+          "roleCoverage": 4,
+          "anchor": 4,
+          "extra": 0,
+          "image": 0,
+          "length": 22,
+          "motif": ""
+        },
+        "payoff": "Imagine an awards ceremony for the surprise replacement.",
+        "signature": "imagine an awards ceremony for the surprise replacement"
+      },
+      {
+        "key": "playful",
+        "mechanism": "mech_observational_parody",
+        "metaphorFamily": "meta_fictional_administration",
+        "text": "She put the biscuits in a tin instead of putting them on a plate. The understudy appears to have taken the lead role.",
+        "stage": "link",
+        "issues": [],
+        "source": "GTVH",
+        "features": {
+          "roleCoverage": 4,
+          "anchor": 4,
+          "extra": 0,
+          "image": 0,
+          "length": 23,
+          "motif": ""
+        },
+        "payoff": "The understudy appears to have taken the lead role.",
+        "signature": "the understudy appears to have taken the lead role"
+      }
+    ],
+    "selectionRejections": [
+      {
+        "text": "She put the biscuits in a tin instead of putting them on a plate. One option took a little detour past the other.",
+        "source": "GTVH",
+        "reason": "generic payoff"
+      }
+    ],
+    "cbcgc": [],
+    "cbcgs": {
+      "GTVH": 3,
+      "CBCG": 0
+    }
+  },
+  {
+    "id": "H13",
+    "arm": "automatic",
+    "graph": {
+      "raw": "He may have switched the hall light off before bed",
+      "events": [
+        {
+          "id": "ev_grounded",
+          "type": "action",
+          "actor": "partner",
+          "actorSurface": "He",
+          "predicate": "switched",
+          "predicateLemma": "switch",
+          "predicateEvidence": [
+            {
+              "source": "lexical",
+              "indexedForm": "switched",
+              "lemma": "switch",
+              "conceptId": "cidx_11463",
+              "conceptType": "action"
+            }
+          ],
+          "auxiliaries": [
+            "may",
+            "have"
+          ],
+          "execution": "modal",
+          "negation": false,
+          "polarity": "active",
+          "clauseSpan": "He may have switched the hall light off before bed"
+        }
+      ],
+      "relations": []
+    },
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "pool": [],
+    "selectionRejections": [],
+    "cbcgc": [],
+    "cbcgs": {
+      "GTVH": 0,
+      "CBCG": 0
+    }
+  },
+  {
+    "id": "H14",
+    "arm": "automatic",
+    "graph": {
+      "raw": "I left the back door open without turning the porch light on",
+      "events": [
+        {
+          "id": "ev_link_source",
+          "type": "action",
+          "actor": "self",
+          "actorSurface": "i",
+          "predicate": "left",
+          "predicateLemma": "left",
+          "negation": false,
+          "polarity": "active",
+          "clauseSpan": "I left the back door open",
+          "sourceForm": true,
+          "predicateEvidence": [
+            {
+              "source": "lexical",
+              "indexedForm": "left",
+              "lemma": "leave",
+              "conceptId": "cidx_11371",
+              "conceptType": "action"
+            }
+          ],
+          "directObject": "the back door",
+          "physicalState": "open",
+          "execution": "asserted"
+        },
+        {
+          "id": "ev_link_target",
+          "type": "action",
+          "actor": "self",
+          "actorSurface": "i",
+          "predicate": "turning",
+          "predicateLemma": "turn",
+          "negation": false,
+          "polarity": "active",
+          "clauseSpan": "turning the porch light on",
+          "sourceForm": true,
+          "execution": "omitted",
+          "predicateEvidence": [
+            {
+              "source": "lexical",
+              "indexedForm": "turning",
+              "lemma": "turn",
+              "conceptId": "cidx_10946",
+              "conceptType": "action"
+            }
+          ],
+          "directObject": "the porch light on"
+        }
+      ],
+      "relations": [
+        {
+          "type": "omitted_step",
+          "sourceEventId": "ev_link_source",
+          "targetEventId": "ev_link_target",
+          "marker": "without",
+          "description": "Explicit link between source clauses"
+        }
+      ]
+    },
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "pool": [],
+    "selectionRejections": [],
+    "cbcgc": [],
+    "cbcgs": {
+      "GTVH": 0,
+      "CBCG": 0
+    }
+  },
+  {
+    "id": "H15",
+    "arm": "automatic",
+    "graph": {
+      "raw": "She noticed the neighbour with the binoculars",
+      "events": [
+        {
+          "id": "ev_grounded",
+          "type": "action",
+          "actor": "partner",
+          "actorSurface": "She",
+          "predicate": "noticed",
+          "predicateLemma": "notice",
+          "predicateEvidence": [
+            {
+              "source": "lexical",
+              "indexedForm": "noticed",
+              "lemma": "notice",
+              "conceptId": "cidx_11462",
+              "conceptType": "action"
+            }
+          ],
+          "directObject": "the neighbour",
+          "prepPhrase": {
+            "prep": "with",
+            "object": "the binoculars"
+          },
+          "prepRole": "complement",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "clauseSpan": "She noticed the neighbour with the binoculars"
+        }
+      ],
+      "relations": []
+    },
+    "gate": "eligible",
+    "stop": "no creative contrast",
+    "candidates": [],
+    "pool": [],
+    "selectionRejections": [],
+    "cbcgc": [],
+    "cbcgs": {
+      "GTVH": 0,
+      "CBCG": 0
+    }
+  }
+]

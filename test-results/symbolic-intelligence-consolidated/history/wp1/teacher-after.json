@@ -1,0 +1,2066 @@
+[
+  {
+    "id": "T01",
+    "text": "After she shut the balcony door, two muddy boots were still standing beside the step.",
+    "cluster": "fronted temporal + nominal state",
+    "expect": {
+      "events": [
+        {
+          "actorSurface": "she",
+          "lemma": "shut",
+          "object": "the balcony door",
+          "status": "asserted"
+        },
+        {
+          "actorSurface": "two muddy boots",
+          "lemma": "stand",
+          "place": "the step",
+          "quantity": "two",
+          "status": "asserted"
+        }
+      ],
+      "link": "after"
+    },
+    "errors": [],
+    "baseline": [],
+    "baselineOutcome": "understood_unavailable_humor",
+    "gate": "eligible",
+    "sharedGraph": {
+      "raw": "After she shut the balcony door, two muddy boots were still standing beside the step",
+      "events": [
+        {
+          "id": "clause-main",
+          "clauseSpan": "two muddy boots were still standing beside the step",
+          "type": "action",
+          "actor": "unknown",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "two muddy boots",
+          "auxiliaries": [
+            "were"
+          ],
+          "subjectQuantity": {
+            "value": "two"
+          },
+          "predicate": "standing",
+          "predicateLemma": "stand",
+          "prepPhrase": {
+            "prep": "beside",
+            "object": "the step"
+          },
+          "prepRole": "location",
+          "quantity": {
+            "value": "two"
+          },
+          "frontedRelation": true
+        },
+        {
+          "id": "clause-dependent",
+          "clauseSpan": "she shut the balcony door",
+          "type": "action",
+          "actor": "partner",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "she",
+          "auxiliaries": [],
+          "predicate": "shut",
+          "predicateLemma": "shut",
+          "directObject": "the balcony door"
+        }
+      ],
+      "relations": [
+        {
+          "sourceEventId": "clause-main",
+          "targetEventId": "clause-dependent",
+          "type": "temporal_sequence",
+          "marker": "After"
+        }
+      ],
+      "grammarEvidence": {
+        "fronted": true,
+        "multiSentence": false,
+        "hypothetical": false
+      }
+    },
+    "candidates": [],
+    "outcome": "understood_unavailable_humor",
+    "inheritedCreativeBlocked": false,
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "pool": [],
+    "selectionRejections": [],
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "stages": [
+      "no_grounded_root"
+    ],
+    "stop": "no creative contrast"
+  },
+  {
+    "id": "T02",
+    "text": "While the floor lamp was glowing, I carried a plate upstairs.",
+    "cluster": "fronted temporal + subject/auxiliary",
+    "expect": {
+      "events": [
+        {
+          "actorSurface": "the floor lamp",
+          "lemma": "glow",
+          "status": "asserted"
+        },
+        {
+          "actorSurface": "I",
+          "lemma": "carry",
+          "object": "a plate",
+          "status": "asserted"
+        }
+      ],
+      "link": "while"
+    },
+    "errors": [],
+    "baseline": [],
+    "baselineOutcome": "understood_unavailable_humor",
+    "gate": "eligible",
+    "sharedGraph": {
+      "raw": "While the floor lamp was glowing, I carried a plate upstairs",
+      "events": [
+        {
+          "id": "clause-main",
+          "clauseSpan": "I carried a plate upstairs",
+          "type": "action",
+          "actor": "self",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "I",
+          "auxiliaries": [],
+          "predicate": "carried",
+          "predicateLemma": "carry",
+          "directObject": "a plate",
+          "prepPhrase": {
+            "prep": "",
+            "object": "upstairs"
+          },
+          "prepRole": "destination",
+          "frontedRelation": true
+        },
+        {
+          "id": "clause-dependent",
+          "clauseSpan": "the floor lamp was glowing",
+          "type": "action",
+          "actor": "unknown",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "the floor lamp",
+          "auxiliaries": [
+            "was"
+          ],
+          "predicate": "glowing",
+          "predicateLemma": "glow"
+        }
+      ],
+      "relations": [
+        {
+          "sourceEventId": "clause-main",
+          "targetEventId": "clause-dependent",
+          "type": "temporal_simultaneous",
+          "marker": "While"
+        }
+      ],
+      "grammarEvidence": {
+        "fronted": true,
+        "multiSentence": false,
+        "hypothetical": false
+      }
+    },
+    "candidates": [],
+    "outcome": "understood_unavailable_humor",
+    "inheritedCreativeBlocked": false,
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "pool": [],
+    "selectionRejections": [],
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "stages": [
+      "no_grounded_root"
+    ],
+    "stop": "no creative contrast"
+  },
+  {
+    "id": "T03",
+    "text": "Yesterday the empty flask was left beside the bread bin.",
+    "cluster": "passive + fronted time",
+    "expect": {
+      "events": [
+        {
+          "patient": "the empty flask",
+          "lemma": "leave",
+          "place": "the bread bin",
+          "time": "Yesterday",
+          "status": "asserted",
+          "unknownActor": true
+        }
+      ]
+    },
+    "errors": [],
+    "baseline": [],
+    "baselineOutcome": "understood_unavailable_humor",
+    "gate": "eligible",
+    "sharedGraph": {
+      "raw": "Yesterday the empty flask was left beside the bread bin",
+      "events": [
+        {
+          "id": "clause-main",
+          "clauseSpan": "Yesterday the empty flask was left beside the bread bin",
+          "type": "action",
+          "actor": "unknown",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "auxiliaries": [
+            "was"
+          ],
+          "time": "Yesterday",
+          "predicate": "left",
+          "predicateLemma": "leave",
+          "voice": "passive",
+          "patient": "the empty flask",
+          "directObject": "the empty flask",
+          "prepPhrase": {
+            "prep": "beside",
+            "object": "the bread bin"
+          },
+          "prepRole": "location"
+        }
+      ],
+      "relations": [],
+      "grammarEvidence": {
+        "fronted": false,
+        "multiSentence": false,
+        "hypothetical": false
+      }
+    },
+    "candidates": [
+      {
+        "axis": "empty",
+        "expectation": "a container with no contents still occupies storage space",
+        "mechanism": "mech_understatement_minimalism",
+        "family": "meta_fictional_administration",
+        "narrative": "mock inventory",
+        "image": "external footprint contrasts with absence of contents",
+        "situation": [
+          {
+            "id": "clause-main",
+            "execution": "asserted"
+          }
+        ],
+        "targets": [
+          {
+            "id": "clause-main",
+            "value": "Yesterday the empty flask was left beside the bread bin"
+          }
+        ],
+        "text": "Imaginary inventory: yesterday the empty flask was left beside the bread bin. The contents take up precisely none of the space.",
+        "source": "CBCG",
+        "features": {
+          "roleCoverage": 3,
+          "anchor": 6,
+          "extra": 6,
+          "image": 1,
+          "length": 21,
+          "motif": "record keeping"
+        },
+        "payoff": "Imaginary inventory: yesterday the empty flask was left beside the bread bin. The contents take up precisely none of the space.",
+        "signature": "imaginary inventory yesterday the empty flask was left beside the bread bin the contents take up precisely none of the space",
+        "mappingRole": "absent contents"
+      }
+    ],
+    "outcome": "playful_angles",
+    "inheritedCreativeBlocked": false,
+    "enhanced": {
+      "candidates": [
+        {
+          "axis": "empty",
+          "expectation": "a container with no contents still occupies storage space",
+          "mechanism": "mech_understatement_minimalism",
+          "family": "meta_fictional_administration",
+          "narrative": "mock inventory",
+          "image": "external footprint contrasts with absence of contents",
+          "situation": [
+            {
+              "id": "clause-main",
+              "execution": "asserted"
+            }
+          ],
+          "targets": [
+            {
+              "id": "clause-main",
+              "value": "Yesterday the empty flask was left beside the bread bin"
+            }
+          ],
+          "text": "Imaginary inventory: yesterday the empty flask was left beside the bread bin. The contents take up precisely none of the space."
+        }
+      ],
+      "alternatives": [
+        {
+          "axis": "empty",
+          "expectation": "a container with no contents still occupies storage space",
+          "mechanism": "mech_understatement_minimalism",
+          "family": "meta_fictional_administration",
+          "narrative": "mock inventory",
+          "image": "external footprint contrasts with absence of contents",
+          "situation": [
+            {
+              "id": "clause-main",
+              "execution": "asserted"
+            }
+          ],
+          "targets": [
+            {
+              "id": "clause-main",
+              "value": "Yesterday the empty flask was left beside the bread bin"
+            }
+          ],
+          "text": "Imaginary inventory: yesterday the empty flask was left beside the bread bin. The contents take up precisely none of the space."
+        }
+      ],
+      "rejected": [],
+      "planned": [
+        {
+          "axis": "empty",
+          "expectation": "a container with no contents still occupies storage space",
+          "mechanism": "mech_understatement_minimalism",
+          "family": "meta_fictional_administration",
+          "narrative": "mock inventory",
+          "image": "external footprint contrasts with absence of contents",
+          "situation": [
+            {
+              "id": "clause-main",
+              "execution": "asserted"
+            }
+          ],
+          "targets": [
+            {
+              "id": "clause-main",
+              "value": "Yesterday the empty flask was left beside the bread bin"
+            }
+          ],
+          "text": "Imaginary inventory: yesterday the empty flask was left beside the bread bin. The contents take up precisely none of the space."
+        }
+      ]
+    },
+    "pool": [
+      {
+        "axis": "empty",
+        "expectation": "a container with no contents still occupies storage space",
+        "mechanism": "mech_understatement_minimalism",
+        "family": "meta_fictional_administration",
+        "narrative": "mock inventory",
+        "image": "external footprint contrasts with absence of contents",
+        "situation": [
+          {
+            "id": "clause-main",
+            "execution": "asserted"
+          }
+        ],
+        "targets": [
+          {
+            "id": "clause-main",
+            "value": "Yesterday the empty flask was left beside the bread bin"
+          }
+        ],
+        "text": "Imaginary inventory: yesterday the empty flask was left beside the bread bin. The contents take up precisely none of the space.",
+        "source": "CBCG",
+        "features": {
+          "roleCoverage": 3,
+          "anchor": 6,
+          "extra": 6,
+          "image": 1,
+          "length": 21,
+          "motif": "record keeping"
+        },
+        "payoff": "Imaginary inventory: yesterday the empty flask was left beside the bread bin. The contents take up precisely none of the space.",
+        "signature": "imaginary inventory yesterday the empty flask was left beside the bread bin the contents take up precisely none of the space",
+        "mappingRole": "absent contents"
+      }
+    ],
+    "selectionRejections": [],
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 1
+    },
+    "stages": [
+      "no_grounded_root"
+    ]
+  },
+  {
+    "id": "T04",
+    "text": "Yesterday he left the empty flask beside the bread bin.",
+    "cluster": "active/passive contrast",
+    "expect": {
+      "events": [
+        {
+          "actorSurface": "he",
+          "lemma": "leave",
+          "object": "the empty flask",
+          "place": "the bread bin",
+          "time": "Yesterday",
+          "status": "asserted"
+        }
+      ]
+    },
+    "errors": [],
+    "baseline": [],
+    "baselineOutcome": "understood_unavailable_humor",
+    "gate": "eligible",
+    "sharedGraph": {
+      "raw": "Yesterday he left the empty flask beside the bread bin",
+      "events": [
+        {
+          "id": "clause-main",
+          "clauseSpan": "Yesterday he left the empty flask beside the bread bin",
+          "type": "action",
+          "actor": "partner",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "he",
+          "auxiliaries": [],
+          "time": "Yesterday",
+          "predicate": "left",
+          "predicateLemma": "leave",
+          "directObject": "the empty flask",
+          "prepPhrase": {
+            "prep": "beside",
+            "object": "the bread bin"
+          },
+          "prepRole": "location"
+        }
+      ],
+      "relations": [],
+      "grammarEvidence": {
+        "fronted": false,
+        "multiSentence": false,
+        "hypothetical": false
+      }
+    },
+    "candidates": [
+      {
+        "axis": "empty",
+        "expectation": "a container with no contents still occupies storage space",
+        "mechanism": "mech_understatement_minimalism",
+        "family": "meta_fictional_administration",
+        "narrative": "mock inventory",
+        "image": "external footprint contrasts with absence of contents",
+        "situation": [
+          {
+            "id": "clause-main",
+            "execution": "asserted"
+          }
+        ],
+        "targets": [
+          {
+            "id": "clause-main",
+            "value": "Yesterday he left the empty flask beside the bread bin"
+          }
+        ],
+        "text": "Imaginary inventory: yesterday he left the empty flask beside the bread bin. The contents take up precisely none of the space.",
+        "source": "CBCG",
+        "features": {
+          "roleCoverage": 3,
+          "anchor": 6,
+          "extra": 6,
+          "image": 1,
+          "length": 21,
+          "motif": "record keeping"
+        },
+        "payoff": "Imaginary inventory: yesterday he left the empty flask beside the bread bin. The contents take up precisely none of the space.",
+        "signature": "imaginary inventory yesterday he left the empty flask beside the bread bin the contents take up precisely none of the space",
+        "mappingRole": "absent contents"
+      }
+    ],
+    "outcome": "playful_angles",
+    "inheritedCreativeBlocked": false,
+    "enhanced": {
+      "candidates": [
+        {
+          "axis": "empty",
+          "expectation": "a container with no contents still occupies storage space",
+          "mechanism": "mech_understatement_minimalism",
+          "family": "meta_fictional_administration",
+          "narrative": "mock inventory",
+          "image": "external footprint contrasts with absence of contents",
+          "situation": [
+            {
+              "id": "clause-main",
+              "execution": "asserted"
+            }
+          ],
+          "targets": [
+            {
+              "id": "clause-main",
+              "value": "Yesterday he left the empty flask beside the bread bin"
+            }
+          ],
+          "text": "Imaginary inventory: yesterday he left the empty flask beside the bread bin. The contents take up precisely none of the space."
+        }
+      ],
+      "alternatives": [
+        {
+          "axis": "empty",
+          "expectation": "a container with no contents still occupies storage space",
+          "mechanism": "mech_understatement_minimalism",
+          "family": "meta_fictional_administration",
+          "narrative": "mock inventory",
+          "image": "external footprint contrasts with absence of contents",
+          "situation": [
+            {
+              "id": "clause-main",
+              "execution": "asserted"
+            }
+          ],
+          "targets": [
+            {
+              "id": "clause-main",
+              "value": "Yesterday he left the empty flask beside the bread bin"
+            }
+          ],
+          "text": "Imaginary inventory: yesterday he left the empty flask beside the bread bin. The contents take up precisely none of the space."
+        }
+      ],
+      "rejected": [],
+      "planned": [
+        {
+          "axis": "empty",
+          "expectation": "a container with no contents still occupies storage space",
+          "mechanism": "mech_understatement_minimalism",
+          "family": "meta_fictional_administration",
+          "narrative": "mock inventory",
+          "image": "external footprint contrasts with absence of contents",
+          "situation": [
+            {
+              "id": "clause-main",
+              "execution": "asserted"
+            }
+          ],
+          "targets": [
+            {
+              "id": "clause-main",
+              "value": "Yesterday he left the empty flask beside the bread bin"
+            }
+          ],
+          "text": "Imaginary inventory: yesterday he left the empty flask beside the bread bin. The contents take up precisely none of the space."
+        }
+      ]
+    },
+    "pool": [
+      {
+        "axis": "empty",
+        "expectation": "a container with no contents still occupies storage space",
+        "mechanism": "mech_understatement_minimalism",
+        "family": "meta_fictional_administration",
+        "narrative": "mock inventory",
+        "image": "external footprint contrasts with absence of contents",
+        "situation": [
+          {
+            "id": "clause-main",
+            "execution": "asserted"
+          }
+        ],
+        "targets": [
+          {
+            "id": "clause-main",
+            "value": "Yesterday he left the empty flask beside the bread bin"
+          }
+        ],
+        "text": "Imaginary inventory: yesterday he left the empty flask beside the bread bin. The contents take up precisely none of the space.",
+        "source": "CBCG",
+        "features": {
+          "roleCoverage": 3,
+          "anchor": 6,
+          "extra": 6,
+          "image": 1,
+          "length": 21,
+          "motif": "record keeping"
+        },
+        "payoff": "Imaginary inventory: yesterday he left the empty flask beside the bread bin. The contents take up precisely none of the space.",
+        "signature": "imaginary inventory yesterday he left the empty flask beside the bread bin the contents take up precisely none of the space",
+        "mappingRole": "absent contents"
+      }
+    ],
+    "selectionRejections": [],
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 1
+    },
+    "stages": [
+      "no_grounded_root"
+    ]
+  },
+  {
+    "id": "T05",
+    "text": "During lunch she had moved the small radio into the study.",
+    "cluster": "perfect + fronted time",
+    "expect": {
+      "events": [
+        {
+          "actorSurface": "she",
+          "lemma": "move",
+          "object": "the small radio",
+          "place": "the study",
+          "status": "asserted"
+        }
+      ]
+    },
+    "errors": [],
+    "baseline": [],
+    "baselineOutcome": "understood_unavailable_humor",
+    "gate": "eligible",
+    "sharedGraph": {
+      "raw": "During lunch she had moved the small radio into the study",
+      "events": [
+        {
+          "id": "clause-main",
+          "clauseSpan": "During lunch she had moved the small radio into the study",
+          "type": "action",
+          "actor": "partner",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "she",
+          "auxiliaries": [
+            "had"
+          ],
+          "time": "During lunch",
+          "predicate": "moved",
+          "predicateLemma": "move",
+          "directObject": "the small radio",
+          "prepPhrase": {
+            "prep": "into",
+            "object": "the study"
+          },
+          "prepRole": "destination"
+        }
+      ],
+      "relations": [],
+      "grammarEvidence": {
+        "fronted": false,
+        "multiSentence": false,
+        "hypothetical": false
+      }
+    },
+    "candidates": [],
+    "outcome": "understood_unavailable_humor",
+    "inheritedCreativeBlocked": false,
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "pool": [],
+    "selectionRejections": [],
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "stages": [
+      "no_grounded_root"
+    ],
+    "stop": "no creative contrast"
+  },
+  {
+    "id": "T06",
+    "text": "During lunch she might have moved the small radio into the study.",
+    "cluster": "modality counterexample",
+    "expect": {
+      "events": [
+        {
+          "actorSurface": "she",
+          "lemma": "move",
+          "object": "the small radio",
+          "place": "the study",
+          "status": "modal"
+        }
+      ]
+    },
+    "errors": [],
+    "baseline": [],
+    "baselineOutcome": "understood_unavailable_humor",
+    "gate": "eligible",
+    "sharedGraph": {
+      "raw": "During lunch she might have moved the small radio into the study",
+      "events": [
+        {
+          "id": "clause-main",
+          "clauseSpan": "During lunch she might have moved the small radio into the study",
+          "type": "action",
+          "actor": "partner",
+          "execution": "modal",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "she",
+          "auxiliaries": [
+            "might",
+            "have"
+          ],
+          "modality": "might",
+          "time": "During lunch",
+          "predicate": "moved",
+          "predicateLemma": "move",
+          "directObject": "the small radio",
+          "prepPhrase": {
+            "prep": "into",
+            "object": "the study"
+          },
+          "prepRole": "destination"
+        }
+      ],
+      "relations": [],
+      "grammarEvidence": {
+        "fronted": false,
+        "multiSentence": false,
+        "hypothetical": false
+      }
+    },
+    "candidates": [],
+    "outcome": "understood_unavailable_humor",
+    "stop": "no asserted event in grammar projection"
+  },
+  {
+    "id": "T07",
+    "text": "She did not move the small radio into the study.",
+    "cluster": "negation counterexample",
+    "expect": {
+      "events": [
+        {
+          "actorSurface": "she",
+          "lemma": "move",
+          "object": "the small radio",
+          "place": "the study",
+          "status": "negated"
+        }
+      ]
+    },
+    "errors": [],
+    "baseline": [],
+    "baselineOutcome": "clarification_needed",
+    "gate": "protected non-event",
+    "sharedGraph": {
+      "raw": "She did not move the small radio into the study",
+      "events": [
+        {
+          "id": "clause-main",
+          "clauseSpan": "She did not move the small radio into the study",
+          "type": "action",
+          "actor": "partner",
+          "execution": "negated",
+          "negation": true,
+          "polarity": "negated",
+          "actorSurface": "She",
+          "auxiliaries": [
+            "did"
+          ],
+          "predicate": "move",
+          "predicateLemma": "move",
+          "directObject": "the small radio",
+          "prepPhrase": {
+            "prep": "into",
+            "object": "the study"
+          },
+          "prepRole": "destination"
+        }
+      ],
+      "relations": [],
+      "grammarEvidence": {
+        "fronted": false,
+        "multiSentence": false,
+        "hypothetical": false
+      }
+    },
+    "candidates": [],
+    "outcome": "clarification_needed",
+    "stop": "protected non-event"
+  },
+  {
+    "id": "T08",
+    "text": "He intended to roll up the mat, but the mat was still spread across the hallway.",
+    "cluster": "intent versus observed state",
+    "expect": {
+      "events": [
+        {
+          "actorSurface": "He",
+          "lemma": "intend",
+          "status": "asserted"
+        },
+        {
+          "actorSurface": "He",
+          "lemma": "roll",
+          "object": "the mat",
+          "status": "intended"
+        },
+        {
+          "patient": "the mat",
+          "place": "the hallway",
+          "status": "asserted",
+          "unknownActor": true
+        }
+      ],
+      "link": "but"
+    },
+    "errors": [],
+    "baseline": [],
+    "baselineOutcome": "understood_unavailable_humor",
+    "gate": "eligible",
+    "sharedGraph": {
+      "raw": "He intended to roll up the mat, but the mat was still spread across the hallway",
+      "events": [
+        {
+          "id": "clause-main",
+          "clauseSpan": "He intended to roll up the mat",
+          "type": "action",
+          "actor": "partner",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "He",
+          "auxiliaries": [],
+          "predicate": "intended",
+          "predicateLemma": "intend",
+          "embeddedActivity": {
+            "predicate": "roll",
+            "directObject": "the mat",
+            "carrier": "intend"
+          }
+        },
+        {
+          "id": "clause-dependent",
+          "clauseSpan": "the mat was still spread across the hallway",
+          "type": "action",
+          "actor": "unknown",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "auxiliaries": [
+            "was"
+          ],
+          "predicate": "spread",
+          "predicateLemma": "spread",
+          "voice": "passive",
+          "patient": "the mat",
+          "directObject": "the mat",
+          "prepPhrase": {
+            "prep": "across",
+            "object": "the hallway"
+          },
+          "prepRole": "location"
+        },
+        {
+          "id": "clause-main-inf",
+          "clauseSpan": "roll up the mat",
+          "type": "action",
+          "actor": "partner",
+          "execution": "intended",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "He",
+          "directObject": "the mat",
+          "predicate": "roll",
+          "predicateLemma": "roll"
+        }
+      ],
+      "relations": [
+        {
+          "sourceEventId": "clause-main",
+          "targetEventId": "clause-dependent",
+          "type": "contrast",
+          "marker": "but"
+        },
+        {
+          "sourceEventId": "clause-main",
+          "targetEventId": "clause-main-inf",
+          "type": "embedded",
+          "marker": "to"
+        }
+      ],
+      "grammarEvidence": {
+        "fronted": false,
+        "multiSentence": false,
+        "hypothetical": false
+      }
+    },
+    "candidates": [],
+    "outcome": "understood_unavailable_humor",
+    "inheritedCreativeBlocked": false,
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "pool": [],
+    "selectionRejections": [],
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "stages": [
+      "no_relationship_plan",
+      "no_creative_contrast"
+    ],
+    "stop": "no creative contrast"
+  },
+  {
+    "id": "T09",
+    "text": "She picked up the basket to carry it to the garage.",
+    "cluster": "purpose control",
+    "expect": {
+      "events": [
+        {
+          "actorSurface": "She",
+          "lemma": "pick",
+          "object": "the basket",
+          "status": "asserted"
+        },
+        {
+          "actorSurface": "She",
+          "lemma": "carry",
+          "object": "the basket",
+          "place": "the garage",
+          "status": "unconfirmed"
+        }
+      ],
+      "link": "to"
+    },
+    "errors": [],
+    "baseline": [],
+    "baselineOutcome": "understood_unavailable_humor",
+    "gate": "eligible",
+    "sharedGraph": {
+      "raw": "She picked up the basket to carry it to the garage",
+      "events": [
+        {
+          "id": "clause-main",
+          "clauseSpan": "She picked up the basket to carry it to the garage",
+          "type": "action",
+          "actor": "partner",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "She",
+          "auxiliaries": [],
+          "predicate": "picked up",
+          "predicateLemma": "pick",
+          "directObject": "the basket",
+          "purposeClause": "carry it to the garage",
+          "embeddedActivity": {
+            "predicate": "carry",
+            "directObject": "the basket",
+            "carrier": "pick"
+          }
+        },
+        {
+          "id": "clause-main-inf",
+          "clauseSpan": "carry it to the garage",
+          "type": "action",
+          "actor": "partner",
+          "execution": "unconfirmed",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "She",
+          "directObject": "the basket",
+          "prepPhrase": {
+            "prep": "to",
+            "object": "the garage"
+          },
+          "prepRole": "destination",
+          "referent": "it",
+          "predicate": "carry",
+          "predicateLemma": "carry"
+        }
+      ],
+      "relations": [
+        {
+          "sourceEventId": "clause-main",
+          "targetEventId": "clause-main-inf",
+          "type": "purpose",
+          "marker": "to"
+        }
+      ],
+      "grammarEvidence": {
+        "fronted": false,
+        "multiSentence": false,
+        "hypothetical": false
+      }
+    },
+    "candidates": [],
+    "outcome": "understood_unavailable_humor",
+    "inheritedCreativeBlocked": false,
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "pool": [],
+    "selectionRejections": [],
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "stages": [
+      "no_creative_contrast"
+    ],
+    "stop": "no creative contrast"
+  },
+  {
+    "id": "T10",
+    "text": "She picked up the basket and carried it to the garage.",
+    "cluster": "purpose/coordination minimal pair",
+    "expect": {
+      "events": [
+        {
+          "actorSurface": "She",
+          "lemma": "pick",
+          "object": "the basket",
+          "status": "asserted"
+        },
+        {
+          "actorSurface": "She",
+          "lemma": "carry",
+          "object": "the basket",
+          "place": "the garage",
+          "status": "asserted"
+        }
+      ],
+      "link": "and"
+    },
+    "errors": [],
+    "baseline": [],
+    "baselineOutcome": "understood_unavailable_humor",
+    "gate": "eligible",
+    "sharedGraph": {
+      "raw": "She picked up the basket and carried it to the garage",
+      "events": [
+        {
+          "id": "clause-main",
+          "clauseSpan": "She picked up the basket",
+          "type": "action",
+          "actor": "partner",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "She",
+          "auxiliaries": [],
+          "predicate": "picked up",
+          "predicateLemma": "pick",
+          "directObject": "the basket"
+        },
+        {
+          "id": "clause-dependent",
+          "clauseSpan": "carried it to the garage",
+          "type": "action",
+          "actor": "partner",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "She",
+          "auxiliaries": [],
+          "predicate": "carried",
+          "predicateLemma": "carry",
+          "directObject": "the basket",
+          "prepPhrase": {
+            "prep": "to",
+            "object": "the garage"
+          },
+          "prepRole": "destination",
+          "referent": "it"
+        }
+      ],
+      "relations": [
+        {
+          "sourceEventId": "clause-main",
+          "targetEventId": "clause-dependent",
+          "type": "coordination",
+          "marker": "and"
+        }
+      ],
+      "grammarEvidence": {
+        "fronted": false,
+        "multiSentence": false,
+        "hypothetical": false
+      }
+    },
+    "candidates": [],
+    "outcome": "understood_unavailable_humor",
+    "inheritedCreativeBlocked": false,
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "pool": [],
+    "selectionRejections": [],
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "stages": [
+      "no_creative_contrast"
+    ],
+    "stop": "no creative contrast"
+  },
+  {
+    "id": "T11",
+    "text": "He put the comb and the scissors beside the mirror.",
+    "cluster": "NP conjunction, not event coordination",
+    "expect": {
+      "events": [
+        {
+          "actorSurface": "He",
+          "lemma": "put",
+          "object": "the comb and the scissors",
+          "place": "the mirror",
+          "status": "asserted"
+        }
+      ],
+      "assertedCount": 1
+    },
+    "errors": [],
+    "baseline": [],
+    "baselineOutcome": "understood_unavailable_humor",
+    "gate": "eligible",
+    "sharedGraph": {
+      "raw": "He put the comb and the scissors beside the mirror",
+      "events": [
+        {
+          "id": "clause-main",
+          "clauseSpan": "He put the comb and the scissors beside the mirror",
+          "type": "action",
+          "actor": "partner",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "He",
+          "auxiliaries": [],
+          "predicate": "put",
+          "predicateLemma": "put",
+          "directObject": "the comb and the scissors",
+          "prepPhrase": {
+            "prep": "beside",
+            "object": "the mirror"
+          },
+          "prepRole": "location"
+        }
+      ],
+      "relations": [],
+      "grammarEvidence": {
+        "fronted": false,
+        "multiSentence": false,
+        "hypothetical": false
+      }
+    },
+    "candidates": [],
+    "outcome": "understood_unavailable_humor",
+    "inheritedCreativeBlocked": false,
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "pool": [],
+    "selectionRejections": [],
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "stages": [
+      "no_relationship_plan",
+      "no_creative_contrast"
+    ],
+    "stop": "no creative contrast"
+  },
+  {
+    "id": "T12",
+    "text": "The cupboard door was still open, although she had taken the bowl out.",
+    "cluster": "copular result versus antecedent",
+    "expect": {
+      "events": [
+        {
+          "actorSurface": "The cupboard door",
+          "lemma": "be",
+          "state": "open",
+          "status": "asserted"
+        },
+        {
+          "actorSurface": "she",
+          "lemma": "take",
+          "object": "the bowl",
+          "status": "asserted"
+        }
+      ],
+      "link": "although"
+    },
+    "errors": [],
+    "baseline": [],
+    "baselineOutcome": "understood_unavailable_humor",
+    "gate": "eligible",
+    "sharedGraph": {
+      "raw": "The cupboard door was still open, although she had taken the bowl out",
+      "events": [
+        {
+          "id": "clause-main",
+          "clauseSpan": "The cupboard door was still open",
+          "type": "state",
+          "actor": "unknown",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "The cupboard door",
+          "auxiliaries": [
+            "was"
+          ],
+          "predicate": "was",
+          "predicateLemma": "be",
+          "physicalState": "open",
+          "stateModifier": "still"
+        },
+        {
+          "id": "clause-dependent",
+          "clauseSpan": "she had taken the bowl out",
+          "type": "action",
+          "actor": "partner",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "she",
+          "auxiliaries": [
+            "had"
+          ],
+          "predicate": "taken out",
+          "predicateLemma": "take",
+          "directObject": "the bowl"
+        }
+      ],
+      "relations": [
+        {
+          "sourceEventId": "clause-main",
+          "targetEventId": "clause-dependent",
+          "type": "contrast",
+          "marker": "although"
+        }
+      ],
+      "grammarEvidence": {
+        "fronted": false,
+        "multiSentence": false,
+        "hypothetical": false
+      }
+    },
+    "candidates": [],
+    "outcome": "understood_unavailable_humor",
+    "inheritedCreativeBlocked": false,
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "pool": [],
+    "selectionRejections": [],
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "stages": [
+      "no_grounded_root"
+    ],
+    "stop": "no creative contrast"
+  },
+  {
+    "id": "T13",
+    "text": "She had washed the jar. The lid was still lying on the windowsill.",
+    "cluster": "cross-sentence parallel observations",
+    "expect": {
+      "events": [
+        {
+          "actorSurface": "She",
+          "lemma": "wash",
+          "object": "the jar",
+          "status": "asserted"
+        },
+        {
+          "actorSurface": "The lid",
+          "lemma": "lie",
+          "place": "the windowsill",
+          "status": "asserted"
+        }
+      ]
+    },
+    "errors": [],
+    "baseline": [],
+    "baselineOutcome": "understood_unavailable_humor",
+    "gate": "eligible",
+    "sharedGraph": {
+      "raw": "She had washed the jar. The lid was still lying on the windowsill",
+      "events": [
+        {
+          "id": "clause-main",
+          "clauseSpan": "She had washed the jar",
+          "type": "action",
+          "actor": "partner",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "She",
+          "auxiliaries": [
+            "had"
+          ],
+          "predicate": "washed",
+          "predicateLemma": "wash",
+          "directObject": "the jar"
+        },
+        {
+          "id": "clause-dependent",
+          "clauseSpan": "The lid was still lying on the windowsill",
+          "type": "action",
+          "actor": "unknown",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "The lid",
+          "auxiliaries": [
+            "was"
+          ],
+          "predicate": "lying",
+          "predicateLemma": "lie",
+          "prepPhrase": {
+            "prep": "on",
+            "object": "the windowsill"
+          },
+          "prepRole": "location"
+        }
+      ],
+      "relations": [],
+      "grammarEvidence": {
+        "fronted": false,
+        "multiSentence": true,
+        "hypothetical": false
+      }
+    },
+    "candidates": [],
+    "outcome": "understood_unavailable_humor",
+    "inheritedCreativeBlocked": false,
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "pool": [],
+    "selectionRejections": [],
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "stages": [
+      "no_creative_contrast"
+    ],
+    "stop": "no creative contrast"
+  },
+  {
+    "id": "T14",
+    "text": "She said that the jar was clean, but the lid was still sticky.",
+    "cluster": "reported content versus actual state",
+    "expect": {
+      "events": [
+        {
+          "actorSurface": "She",
+          "lemma": "say",
+          "claim": "the jar was clean",
+          "status": "asserted"
+        },
+        {
+          "actorSurface": "the lid",
+          "lemma": "be",
+          "state": "sticky",
+          "status": "asserted"
+        }
+      ],
+      "link": "but"
+    },
+    "errors": [],
+    "baseline": [],
+    "baselineOutcome": "understood_unavailable_humor",
+    "gate": "eligible",
+    "sharedGraph": {
+      "raw": "She said that the jar was clean, but the lid was still sticky",
+      "events": [
+        {
+          "id": "clause-main",
+          "clauseSpan": "She said that the jar was clean",
+          "type": "speech",
+          "actor": "partner",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "She",
+          "auxiliaries": [],
+          "predicate": "said",
+          "predicateLemma": "say",
+          "reportedClaim": "the jar was clean"
+        },
+        {
+          "id": "clause-dependent",
+          "clauseSpan": "the lid was still sticky",
+          "type": "state",
+          "actor": "unknown",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "the lid",
+          "auxiliaries": [
+            "was"
+          ],
+          "predicate": "was",
+          "predicateLemma": "be",
+          "physicalState": "sticky",
+          "stateModifier": "still"
+        }
+      ],
+      "relations": [
+        {
+          "sourceEventId": "clause-main",
+          "targetEventId": "clause-dependent",
+          "type": "contrast",
+          "marker": "but"
+        }
+      ],
+      "grammarEvidence": {
+        "fronted": false,
+        "multiSentence": false,
+        "hypothetical": false
+      }
+    },
+    "candidates": [],
+    "outcome": "understood_unavailable_humor",
+    "inheritedCreativeBlocked": false,
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "pool": [],
+    "selectionRejections": [],
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "stages": [
+      "no_relationship_plan",
+      "no_grounded_root"
+    ],
+    "stop": "no creative contrast"
+  },
+  {
+    "id": "T15",
+    "text": "By the cupboard with the box.",
+    "cluster": "ambiguous, no finite assertion",
+    "expect": {
+      "events": [],
+      "assertedCount": 0
+    },
+    "errors": [],
+    "baseline": [],
+    "baselineOutcome": "understood_unavailable_humor",
+    "gate": "legacy evidence only",
+    "candidates": [],
+    "outcome": "understood_unavailable_humor",
+    "inheritedCreativeBlocked": false,
+    "enhanced": {
+      "candidates": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "invalid or missing factual contract"
+    },
+    "pool": [],
+    "selectionRejections": [],
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "stages": [
+      "no_grounded_root"
+    ],
+    "stop": "invalid or missing factual contract"
+  },
+  {
+    "id": "T16",
+    "text": "While she was putting the scarf and the gloves away, he closed the window.",
+    "cluster": "finite connector and NP conjunction",
+    "expect": {
+      "events": [
+        {
+          "actorSurface": "she",
+          "lemma": "put",
+          "object": "the scarf and the gloves",
+          "status": "asserted"
+        },
+        {
+          "actorSurface": "he",
+          "lemma": "close",
+          "object": "the window",
+          "status": "asserted"
+        }
+      ],
+      "link": "while"
+    },
+    "errors": [],
+    "baseline": [],
+    "baselineOutcome": "understood_unavailable_humor",
+    "gate": "eligible",
+    "sharedGraph": {
+      "raw": "While she was putting the scarf and the gloves away, he closed the window",
+      "events": [
+        {
+          "id": "clause-main",
+          "clauseSpan": "he closed the window",
+          "type": "action",
+          "actor": "partner",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "he",
+          "auxiliaries": [],
+          "predicate": "closed",
+          "predicateLemma": "close",
+          "directObject": "the window",
+          "frontedRelation": true
+        },
+        {
+          "id": "clause-dependent",
+          "clauseSpan": "she was putting the scarf and the gloves away",
+          "type": "action",
+          "actor": "partner",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "she",
+          "auxiliaries": [
+            "was"
+          ],
+          "predicate": "putting away",
+          "predicateLemma": "put",
+          "directObject": "the scarf and the gloves"
+        }
+      ],
+      "relations": [
+        {
+          "sourceEventId": "clause-main",
+          "targetEventId": "clause-dependent",
+          "type": "temporal_simultaneous",
+          "marker": "While"
+        }
+      ],
+      "grammarEvidence": {
+        "fronted": true,
+        "multiSentence": false,
+        "hypothetical": false
+      }
+    },
+    "candidates": [],
+    "outcome": "understood_unavailable_humor",
+    "inheritedCreativeBlocked": false,
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "pool": [],
+    "selectionRejections": [],
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "stages": [
+      "no_creative_contrast"
+    ],
+    "stop": "no creative contrast"
+  },
+  {
+    "id": "T17",
+    "text": "He tried to close the drawer, but the drawer was still open.",
+    "cluster": "attempt versus completion",
+    "expect": {
+      "events": [
+        {
+          "actorSurface": "He",
+          "lemma": "try",
+          "status": "asserted"
+        },
+        {
+          "actorSurface": "He",
+          "lemma": "close",
+          "object": "the drawer",
+          "status": "attempted"
+        },
+        {
+          "actorSurface": "the drawer",
+          "lemma": "be",
+          "state": "open",
+          "status": "asserted"
+        }
+      ],
+      "link": "but"
+    },
+    "errors": [],
+    "baseline": [],
+    "baselineOutcome": "understood_unavailable_humor",
+    "gate": "eligible",
+    "sharedGraph": {
+      "raw": "He tried to close the drawer, but the drawer was still open",
+      "events": [
+        {
+          "id": "clause-main",
+          "clauseSpan": "He tried to close the drawer",
+          "type": "action",
+          "actor": "partner",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "He",
+          "auxiliaries": [],
+          "predicate": "tried",
+          "predicateLemma": "try",
+          "embeddedActivity": {
+            "predicate": "close",
+            "directObject": "the drawer",
+            "carrier": "try"
+          }
+        },
+        {
+          "id": "clause-dependent",
+          "clauseSpan": "the drawer was still open",
+          "type": "state",
+          "actor": "unknown",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "the drawer",
+          "auxiliaries": [
+            "was"
+          ],
+          "predicate": "was",
+          "predicateLemma": "be",
+          "physicalState": "open",
+          "stateModifier": "still"
+        },
+        {
+          "id": "clause-main-inf",
+          "clauseSpan": "close the drawer",
+          "type": "action",
+          "actor": "partner",
+          "execution": "attempted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "He",
+          "directObject": "the drawer",
+          "predicate": "close",
+          "predicateLemma": "close"
+        }
+      ],
+      "relations": [
+        {
+          "sourceEventId": "clause-main",
+          "targetEventId": "clause-dependent",
+          "type": "contrast",
+          "marker": "but"
+        },
+        {
+          "sourceEventId": "clause-main",
+          "targetEventId": "clause-main-inf",
+          "type": "embedded",
+          "marker": "to"
+        }
+      ],
+      "grammarEvidence": {
+        "fronted": false,
+        "multiSentence": false,
+        "hypothetical": false
+      }
+    },
+    "candidates": [],
+    "outcome": "understood_unavailable_humor",
+    "inheritedCreativeBlocked": false,
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "pool": [],
+    "selectionRejections": [],
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "stages": [
+      "no_relationship_plan",
+      "no_creative_contrast"
+    ],
+    "stop": "no creative contrast"
+  },
+  {
+    "id": "T18",
+    "text": "If the tray was left on the stove, she might move it outside.",
+    "cluster": "hypothetical antecedent and modal consequent",
+    "expect": {
+      "events": [
+        {
+          "patient": "the tray",
+          "lemma": "leave",
+          "place": "the stove",
+          "status": "unconfirmed",
+          "unknownActor": true
+        },
+        {
+          "actorSurface": "she",
+          "lemma": "move",
+          "status": "modal"
+        }
+      ],
+      "link": "if"
+    },
+    "errors": [],
+    "baseline": [],
+    "baselineOutcome": "understood_unavailable_humor",
+    "gate": "eligible",
+    "sharedGraph": {
+      "raw": "If the tray was left on the stove, she might move it outside",
+      "events": [
+        {
+          "id": "clause-main",
+          "clauseSpan": "she might move it outside",
+          "type": "action",
+          "actor": "partner",
+          "execution": "modal",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "she",
+          "auxiliaries": [
+            "might"
+          ],
+          "modality": "might",
+          "predicate": "move",
+          "predicateLemma": "move",
+          "directObject": "it",
+          "prepPhrase": {
+            "prep": "",
+            "object": "outside"
+          },
+          "prepRole": "destination",
+          "frontedRelation": true
+        },
+        {
+          "id": "clause-dependent",
+          "clauseSpan": "the tray was left on the stove",
+          "type": "action",
+          "actor": "unknown",
+          "execution": "unconfirmed",
+          "negation": false,
+          "polarity": "active",
+          "auxiliaries": [
+            "was"
+          ],
+          "predicate": "left",
+          "predicateLemma": "leave",
+          "voice": "passive",
+          "patient": "the tray",
+          "directObject": "the tray",
+          "prepPhrase": {
+            "prep": "on",
+            "object": "the stove"
+          },
+          "prepRole": "location"
+        }
+      ],
+      "relations": [
+        {
+          "sourceEventId": "clause-main",
+          "targetEventId": "clause-dependent",
+          "type": "condition",
+          "marker": "If"
+        }
+      ],
+      "grammarEvidence": {
+        "fronted": true,
+        "multiSentence": false,
+        "hypothetical": true
+      }
+    },
+    "candidates": [],
+    "outcome": "understood_unavailable_humor",
+    "stop": "no asserted event in grammar projection"
+  },
+  {
+    "id": "T19",
+    "text": "The glass was behind the kettle and the mug was inside the cupboard.",
+    "cluster": "contrastive nominal locatives",
+    "expect": {
+      "events": [
+        {
+          "actorSurface": "The glass",
+          "lemma": "be",
+          "place": "the kettle",
+          "status": "asserted"
+        },
+        {
+          "actorSurface": "the mug",
+          "lemma": "be",
+          "place": "the cupboard",
+          "status": "asserted"
+        }
+      ],
+      "link": "and"
+    },
+    "errors": [],
+    "baseline": [],
+    "baselineOutcome": "understood_unavailable_humor",
+    "gate": "eligible",
+    "sharedGraph": {
+      "raw": "The glass was behind the kettle and the mug was inside the cupboard",
+      "events": [
+        {
+          "id": "clause-main",
+          "clauseSpan": "The glass was behind the kettle",
+          "type": "state",
+          "actor": "unknown",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "The glass",
+          "auxiliaries": [
+            "was"
+          ],
+          "predicate": "was",
+          "predicateLemma": "be",
+          "prepPhrase": {
+            "prep": "behind",
+            "object": "the kettle"
+          },
+          "prepRole": "location",
+          "stateModifier": ""
+        },
+        {
+          "id": "clause-dependent",
+          "clauseSpan": "the mug was inside the cupboard",
+          "type": "state",
+          "actor": "unknown",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "the mug",
+          "auxiliaries": [
+            "was"
+          ],
+          "predicate": "was",
+          "predicateLemma": "be",
+          "prepPhrase": {
+            "prep": "inside",
+            "object": "the cupboard"
+          },
+          "prepRole": "location",
+          "stateModifier": ""
+        }
+      ],
+      "relations": [
+        {
+          "sourceEventId": "clause-main",
+          "targetEventId": "clause-dependent",
+          "type": "coordination",
+          "marker": "and"
+        }
+      ],
+      "grammarEvidence": {
+        "fronted": false,
+        "multiSentence": false,
+        "hypothetical": false
+      }
+    },
+    "candidates": [],
+    "outcome": "understood_unavailable_humor",
+    "inheritedCreativeBlocked": false,
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "pool": [],
+    "selectionRejections": [],
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "stages": [
+      "no_relationship_plan",
+      "no_grounded_root"
+    ],
+    "stop": "no creative contrast"
+  },
+  {
+    "id": "T20",
+    "text": "She forgot to switch off the lamp, but the reading light was already off.",
+    "cluster": "omitted versus actual state minimal scope",
+    "expect": {
+      "events": [
+        {
+          "actorSurface": "She",
+          "lemma": "forget",
+          "status": "asserted"
+        },
+        {
+          "actorSurface": "She",
+          "lemma": "switch",
+          "object": "the lamp",
+          "status": "omitted"
+        },
+        {
+          "actorSurface": "the reading light",
+          "lemma": "be",
+          "state": "off",
+          "status": "asserted"
+        }
+      ],
+      "link": "but"
+    },
+    "errors": [],
+    "baseline": [],
+    "baselineOutcome": "understood_unavailable_humor",
+    "gate": "eligible",
+    "sharedGraph": {
+      "raw": "She forgot to switch off the lamp, but the reading light was already off",
+      "events": [
+        {
+          "id": "clause-main",
+          "clauseSpan": "She forgot to switch off the lamp",
+          "type": "action",
+          "actor": "partner",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "She",
+          "auxiliaries": [],
+          "predicate": "forgot",
+          "predicateLemma": "forget",
+          "embeddedActivity": {
+            "predicate": "switch",
+            "directObject": "the lamp",
+            "carrier": "forget"
+          }
+        },
+        {
+          "id": "clause-dependent",
+          "clauseSpan": "the reading light was already off",
+          "type": "state",
+          "actor": "unknown",
+          "execution": "asserted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "the reading light",
+          "auxiliaries": [
+            "was"
+          ],
+          "predicate": "was",
+          "predicateLemma": "be",
+          "physicalState": "off",
+          "stateModifier": "already"
+        },
+        {
+          "id": "clause-main-inf",
+          "clauseSpan": "switch off the lamp",
+          "type": "action",
+          "actor": "partner",
+          "execution": "omitted",
+          "negation": false,
+          "polarity": "active",
+          "actorSurface": "She",
+          "directObject": "the lamp",
+          "predicate": "switch",
+          "predicateLemma": "switch"
+        }
+      ],
+      "relations": [
+        {
+          "sourceEventId": "clause-main",
+          "targetEventId": "clause-dependent",
+          "type": "contrast",
+          "marker": "but"
+        },
+        {
+          "sourceEventId": "clause-main",
+          "targetEventId": "clause-main-inf",
+          "type": "embedded",
+          "marker": "to"
+        }
+      ],
+      "grammarEvidence": {
+        "fronted": false,
+        "multiSentence": false,
+        "hypothetical": false
+      }
+    },
+    "candidates": [],
+    "outcome": "understood_unavailable_humor",
+    "inheritedCreativeBlocked": false,
+    "enhanced": {
+      "candidates": [],
+      "alternatives": [],
+      "rejected": [],
+      "planned": [],
+      "stop": "no creative contrast"
+    },
+    "pool": [],
+    "selectionRejections": [],
+    "sharedCandidates": {
+      "GTVH": 0,
+      "CBCG": 0
+    },
+    "stages": [
+      "no_relationship_plan",
+      "creative_scope"
+    ],
+    "stop": "no creative contrast"
+  }
+]

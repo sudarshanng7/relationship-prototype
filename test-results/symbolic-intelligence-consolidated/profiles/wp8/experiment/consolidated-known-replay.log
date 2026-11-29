@@ -1,0 +1,27 @@
+{
+  "A": {
+    "cases": 8,
+    "casesWithOpportunity": 0,
+    "plans": 0,
+    "candidates": 0,
+    "satisfactoryToIndependentReview": null
+  },
+  "B": {
+    "cases": 8,
+    "casesWithOpportunity": 8,
+    "plans": 17,
+    "candidates": 9,
+    "satisfactoryToIndependentReview": null
+  },
+  "C": {
+    "cases": 8,
+    "casesWithOpportunity": 8,
+    "plans": 9,
+    "candidates": 9,
+    "satisfactoryToIndependentReview": null
+  }
+}
+(node:3) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/kaivlya/projects/relationship-prototype/src/lib/compiled-knowledge-data.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/kaivlya/projects/relationship-prototype/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
