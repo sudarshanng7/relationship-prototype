@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useState } from "react";
 import { AppState, Platform } from "react-native";
 
 export type AccessPhase = "checking" | "ready" | "failed" | "unavailable";
@@ -33,8 +33,9 @@ export function createAccessRevalidation<T>(
   if (!(policy.refreshMs > 0 && policy.refreshMs < policy.budgetMs && policy.timeoutMs > 0)) {
     throw new Error("Invalid access freshness policy");
   }
+  const verificationBudget = Math.min(policy.timeoutMs, policy.budgetMs);
   const clock: Clock = options.clock ?? {
-    now: Date.now,
+    now: () => performance.now(),
     schedule: (callback, delay) => { const timer = setTimeout(callback, Math.max(0, delay)); return () => clearTimeout(timer); },
   };
   let state: AccessState = { phase: "checking", revision: 0, verifiedAt: null };
@@ -51,6 +52,10 @@ export function createAccessRevalidation<T>(
   const usable = () => focused && foreground;
   const abandon = () => {
     const previous = job; job = null; previous?.cancel?.(); previous?.resolve(false);
+  };
+  const cancelReads = () => {
+    abandon();
+    const waiting = queued; queued = []; waiting.forEach((resolve) => resolve(false));
   };
   const retryLater = () => {
     cancelRefresh?.();
@@ -71,21 +76,25 @@ export function createAccessRevalidation<T>(
     const promise = new Promise<boolean>((done) => { resolve = done; });
     const current: Job = { epoch, started: clock.now(), promise, resolve };
     job = current;
-    const valid = () => job === current && current.epoch === epoch && usable() && writes === 0;
+    const stillCurrent = () => job === current && current.epoch === epoch && usable() && writes === 0;
+    const expired = () => clock.now() - current.started >= verificationBudget;
+    const valid = () => stillCurrent() && !expired();
     const finish = (ok: boolean) => {
       if (job !== current) return;
       current.cancel?.(); job = null; current.resolve(ok); drain();
     };
+    const fail = (phase: "failed" | "unavailable") => {
+      invalidate(phase); finish(false); retryLater();
+    };
     current.cancel = clock.schedule(() => {
-      if (job !== current) return;
-      invalidate("failed"); finish(false); retryLater();
-    }, policy.timeoutMs);
+      if (stillCurrent()) fail("failed");
+      else finish(false);
+    }, verificationBudget);
     void Promise.resolve().then((): AccessResult<T> | Promise<AccessResult<T>> => valid() ? callbacks.verify(valid) : { kind: "failed" }).then((result) => {
-      if (!valid()) { finish(false); return; }
-      if (result.kind !== "ready" || clock.now() - current.started >= policy.budgetMs) {
-        invalidate(result.kind === "unavailable" ? "unavailable" : "failed");
-        finish(false); retryLater(); return;
-      }
+      if (!stillCurrent()) { finish(false); return; }
+      // A response can finish before the timeout callback runs after a stalled JS thread.
+      if (expired()) { fail("failed"); return; }
+      if (result.kind !== "ready") { fail(result.kind); return; }
       until = current.started + policy.budgetMs;
       state = { phase: "ready", revision: state.revision + 1, verifiedAt: current.started };
       callbacks.publish(result.data, state.revision);
@@ -95,8 +104,8 @@ export function createAccessRevalidation<T>(
       cancelRefresh = clock.schedule(() => { void refresh(); }, current.started + policy.refreshMs - clock.now());
       finish(true);
     }).catch(() => {
-      if (!valid()) { finish(false); return; }
-      invalidate("failed"); finish(false); retryLater();
+      if (!stillCurrent()) { finish(false); return; }
+      fail("failed");
     });
     return promise;
   }
@@ -109,26 +118,23 @@ export function createAccessRevalidation<T>(
       if (!replaced) return;
       // Callback registration never owns focus. Cancel the old read generation,
       // including waiters, and verify again only if the screen is still active.
-      invalidate("checking"); abandon();
-      const waiting = queued; queued = []; waiting.forEach((resolve) => resolve(false));
+      invalidate("checking"); cancelReads();
       if (usable()) void refresh();
     },
     state: () => state, refresh, canDispatch, hasFreshAccess,
     start: () => { if (focused) return; focused = true; void refresh(true); },
     stop: () => {
-      focused = false; invalidate("checking"); abandon();
-      const waiting = queued; queued = []; waiting.forEach((resolve) => resolve(false));
+      focused = false; invalidate("checking"); cancelReads();
     },
     foreground: (active) => {
       if (active === foreground) return;
       foreground = active;
       if (!active) {
-        invalidate("checking"); abandon();
-        const waiting = queued; queued = []; waiting.forEach((resolve) => resolve(false));
+        invalidate("checking"); cancelReads();
       }
       else if (focused) { void refresh(true); }
     },
-    invalidate: () => { invalidate("failed"); retryLater(); },
+    invalidate: () => { invalidate("failed"); cancelReads(); retryLater(); },
     beginMutation: () => {
       if (!canDispatch()) return null;
       // Keep the mutation controller alive, but discard pre-write read results.
@@ -162,7 +168,7 @@ export function useAccessRevalidation<T>(options: Options<T>) {
     return () => { active = false; };
   }, [controller, verify, publish]);
   useLayoutEffect(() => () => controller.stop(), [controller]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     controller.foreground(AppState.currentState === "active");
     const change = AppState.addEventListener("change", (value) => controller.foreground(value === "active"));
     const focus = () => { if (AppState.currentState === "active") void controller.refresh(true); };

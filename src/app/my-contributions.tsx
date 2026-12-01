@@ -23,7 +23,6 @@ type OwnRepair = Pick<EventRepairState,
   "sharing_status" | "status_origin" | "updated_at"
 >;
 type Contribution = { kind: "perspective"; row: OwnPerspective } | { kind: "repair"; row: OwnRepair };
-type Snapshot = { coupleId: string; items: Contribution[] };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -50,7 +49,6 @@ function isOwnRepair(value: unknown): value is OwnRepair {
     (value.sharing_status !== "shared" || value.status_origin === "explicit") &&
     isTimestamp(value.updated_at);
 }
-let nextContributionChannelId = 0;
 const REPAIR_LABELS = {
   open: "I still feel unresolved",
   partially_repaired: "I feel partly repaired",
@@ -68,9 +66,8 @@ export default function MyContributionsScreen() {
 function MyContributionsContent() {
   const scope = useAccountSessionScope();
   const router = useRouter();
-  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
-  const [realtimeUnavailable, setRealtimeUnavailable] = useState(false);
-  const verify = useCallback(async (currentRead: () => boolean): Promise<AccessResult<Snapshot>> => {
+  const [snapshot, setSnapshot] = useState<Contribution[]>([]);
+  const verify = useCallback(async (currentRead: () => boolean): Promise<AccessResult<Contribution[]>> => {
     const valid = () => currentRead() && scope.isCurrent();
     const auth = await scope.authorize();
     if (!auth || !valid()) return { kind: "failed" };
@@ -79,11 +76,14 @@ function MyContributionsContent() {
         .select("couple_id").eq("user_id", scope.userId).maybeSingle()
         .setHeader("Authorization", `Bearer ${auth.token}`);
       if (error) throw new Error("Membership verification failed");
-      return data?.couple_id as string | undefined;
+      if (data === null) return null;
+      const id = data?.couple_id;
+      if (!isIdentifier(id)) throw new Error("Invalid membership response");
+      return id;
     };
     const coupleId = await membership();
     if (!valid()) return { kind: "failed" };
-    if (!coupleId) { setSnapshot(null); return { kind: "unavailable" }; }
+    if (!coupleId) { setSnapshot([]); return { kind: "unavailable" }; }
     // Deliberately no parent query: own child RLS can retain contributions under
     // hidden parents. These filters never authorize another partner's experience.
     const [perspectives, repairs] = await Promise.all([
@@ -101,7 +101,7 @@ function MyContributionsContent() {
       !perspectives.data.every(isOwnPerspective) || !repairs.data.every(isOwnRepair)) return { kind: "failed" };
     const latestCouple = await membership();
     if (!valid()) return { kind: "failed" };
-    if (latestCouple !== coupleId) { setSnapshot(null); return { kind: "unavailable" }; }
+    if (latestCouple !== coupleId) { setSnapshot([]); return { kind: "unavailable" }; }
     if (!(await scope.authorize()) || !valid()) return { kind: "failed" };
     const items: Contribution[] = [
       ...perspectives.data.filter((row) => row.author_id === scope.userId)
@@ -110,59 +110,15 @@ function MyContributionsContent() {
         .map((row): Contribution => ({ kind: "repair", row })),
     ];
     items.sort((a, b) => b.row.updated_at.localeCompare(a.row.updated_at));
-    return { kind: "ready", data: { coupleId, items } };
+    return { kind: "ready", data: items };
   }, [scope]);
-  const publish = useCallback((next: Snapshot) => { if (scope.isCurrent()) setSnapshot(next); }, [scope]);
+  const publish = useCallback((next: Contribution[]) => { if (scope.isCurrent()) setSnapshot(next); }, [scope]);
   const access = useAccessRevalidation({ verify, publish });
   const controller = access.controller;
   useFocusEffect(useCallback(() => {
     controller.start();
     return () => controller.stop();
   }, [controller]));
-  const channelCouple = access.state.phase === "unavailable" ? null : snapshot?.coupleId;
-  useFocusEffect(
-    useCallback(() => {
-      if (!channelCouple || !scope.isCurrent()) return;
-
-      let active = true;
-      let channel: ReturnType<typeof supabase.channel> | undefined;
-
-      const hint = () => {
-        if (active && scope.isCurrent()) {
-          void controller.refresh(true);
-        }
-      };
-
-      setRealtimeUnavailable(false);
-
-      try {
-        channel = supabase.channel(
-          `own-contributions-${scope.userId}-${channelCouple}-${Date.now()}-${++nextContributionChannelId}`,
-        );
-
-        channel
-          .on("postgres_changes", { event: "*", schema: "public", table: "couple_members", filter: `user_id=eq.${scope.userId}` }, hint)
-          .on("postgres_changes", { event: "*", schema: "public", table: "event_perspectives", filter: `author_id=eq.${scope.userId}` }, hint)
-          .on("postgres_changes", { event: "*", schema: "public", table: "event_repair_states", filter: `user_id=eq.${scope.userId}` }, hint)
-          .subscribe((status) => {
-            if (!active || !scope.isCurrent()) return;
-
-            if (["CHANNEL_ERROR", "TIMED_OUT", "CLOSED"].includes(status)) {
-              setRealtimeUnavailable(true);
-            } else if (status === "SUBSCRIBED") {
-              setRealtimeUnavailable(false);
-            }
-          });
-      } catch {
-        setRealtimeUnavailable(true);
-      }
-
-      return () => {
-        active = false;
-        if (channel) void supabase.removeChannel(channel);
-      };
-    }, [channelCouple, controller, scope]),
-  );
   const refresh = () => {
     if (!scope.isCurrent()) return;
     void controller.refresh(true);
@@ -170,7 +126,7 @@ function MyContributionsContent() {
   const verified = access.state.phase === "ready" && controller.hasFreshAccess() && scope.isCurrent();
   const state = {
     loading: access.state.phase === "checking",
-    items: verified ? snapshot?.items ?? [] : [],
+    items: verified ? snapshot : [],
     error: verified
       ? ""
       : access.state.phase === "unavailable"
@@ -205,18 +161,6 @@ function MyContributionsContent() {
               loading={state.loading}
               onPress={refresh}
             />
-            <Text style={styles.body}>
-              Reopen or refresh to load your latest contributions.
-            </Text>
-
-            {realtimeUnavailable && (
-              <CouplySectionCard variant="muted" style={styles.notice}>
-                <Text accessibilityLiveRegion="polite" style={styles.body}>
-                  Automatic updates are unavailable. You can still refresh your
-                  contributions.
-                </Text>
-              </CouplySectionCard>
-            )}
             {state.loading && (
               <CouplySectionCard variant="muted" style={styles.notice}>
                 <ActivityIndicator size="small" color={tokens.colors.plum} />

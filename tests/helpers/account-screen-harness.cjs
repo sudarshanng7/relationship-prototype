@@ -118,7 +118,7 @@ function harness(db, file, options = {}) {
   const timers = new Map();
   const webEvents = new Map();
   const clockGlobals = time || options.webLifecycle ? {
-    Date: time ? { now: time.now } : Date,
+    performance: time ? { now: time.now } : performance,
     setTimeout(fn, delay) { if (!time) return setTimeout(fn,delay); const id = ++timerId; timers.set(id, time.schedule(fn, delay)); return id; },
     clearTimeout(id) { if (!time) return clearTimeout(id); timers.get(id)?.(); timers.delete(id); },
     window: { addEventListener: (name, fn) => webEvents.set(name,fn), removeEventListener: name => webEvents.delete(name) },

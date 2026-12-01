@@ -161,10 +161,10 @@ for (const replacement of [null, "replacement-space"]) test(`A03: membership cha
   assert.doesNotMatch(ui.text(), /a own perspective|My report:/);
 });
 
-test("A03: membership invalidation signal hides content before delayed recheck", async (t) => {
+test("A03: explicit recheck hides content before a delayed membership result", async (t) => {
   const { db, ui } = await setup(t);
   const pending = deferred(); db.read = () => pending.promise;
-  db.signal("couple_members"); ui.render();
+  ui.find("Refresh my contributions").props.onPress(); await ui.flush();
   assert.doesNotMatch(ui.text(), /a own perspective/);
   db.memberships.delete("a"); pending.resolve({ data: null, error: null }); await ui.flush();
   assert.match(ui.text(), /Could not verify access/);
@@ -192,7 +192,7 @@ test("A03: delayed Account A data cannot populate Account B", async (t) => {
 test("A03: blur clears own rows and drops late data; focus re-verifies", async (t) => {
   const { db, ui } = await setup(t);
   const pending = deferred(), original = db.read; db.read = () => pending.promise;
-  db.signal("event_perspectives"); await ui.flush();
+  await ui.tap("Refresh my contributions");
   await ui.blur();
   pending.resolve({ data: [perspective("a")], error: null }); await ui.flush();
   assert.doesNotMatch(ui.text(), /a own perspective/);
@@ -218,114 +218,41 @@ for (const table of ["event_perspectives", "event_repair_states"]) test(`A03: ${
   assert.doesNotMatch(ui.text(), /a own perspective|My report:|PRIVATE ERROR CANARY/);
 });
 
-test("A03: Realtime failure preserves freshly authorized contributions and refresh only reads", async (t) => {
-  const { db, ui } = await setup(t);
-
-  const channel = db.channels.at(-1);
-  const readsBeforeFailure = db.reads.length;
-
-  // A Realtime connection error must not invalidate valid REST access.
-  channel.status("CHANNEL_ERROR");
-  ui.render();
-  await ui.flush();
-
-  assert.match(ui.text(), /a own perspective/);
-  assert.match(ui.text(), /Automatic updates are unavailable/);
-
-  // Connection failure alone must not trigger additional REST requests.
-  assert.equal(db.reads.length, readsBeforeFailure);
-
-  // Manual refresh revalidates access without replacing the subscription.
-  db.perspectives[0].perspective_text = "a own perspective refreshed during Realtime outage";
-  await ui.tap("Refresh my contributions");
-
-  assert.match(ui.text(), /a own perspective/);
-  assert.match(ui.text(), /a own perspective refreshed during Realtime outage/);
-  assert.match(ui.text(), /Automatic updates are unavailable/);
-  assert.ok(db.reads.length > readsBeforeFailure);
-  assert.equal(db.channels.length, 1);
-  assert.equal(channel.removed, false);
-
-  const readsAfterRefresh = db.reads.length;
-  channel.status("SUBSCRIBED");
-  await ui.flush();
-  assert.doesNotMatch(ui.text(), /Automatic updates are unavailable/);
-  assert.match(ui.text(), /a own perspective refreshed during Realtime outage/);
-  assert.equal(db.reads.length, readsAfterRefresh);
-  assert.equal(db.channels.length, 1);
-  assert.equal(channel.removed, false);
-  ownQueryContract(db, "a");
-
-  // This screen must never perform a mutation.
-  assert.equal(db.writes.length, 0);
-});
-
-for (const status of ["CHANNEL_ERROR", "TIMED_OUT", "CLOSED"]) test(`A03: ${status} cannot cancel an in-flight authorized REST refresh`, async (t) => {
-  // The channel is created only after the initial authorized snapshot exists.
-  const { db, ui } = await setup(t);
-  const channel = db.channels.at(-1);
-  const pending = deferred();
+test("A03: authenticated REST refresh waits for both children and rechecks membership and identity", async (t) => {
+  const { db, ui } = await setup(t, (db) => { delete db.supabase.channel; });
+  const perspectiveRead = deferred(), repairRead = deferred();
   const original = db.read, reads = db.reads.length, checks = db.checks.length;
-  db.read = (call) => call.table === "couple_members" ? original(call) : pending.promise.then(() => original(call));
+  db.perspectives[0].perspective_text = "a refreshed own perspective";
+  db.read = (call) => {
+    if (call.table === "event_perspectives") return perspectiveRead.promise.then(() => original(call));
+    if (call.table === "event_repair_states") return repairRead.promise.then(() => original(call));
+    return original(call);
+  };
+
   await ui.tap("Refresh my contributions");
   assert.match(ui.text(), /Checking access/);
-  assert.doesNotMatch(ui.text(), /a own perspective|b own perspective|My report:/);
+  assert.doesNotMatch(ui.text(), /[ab] (refreshed )?own perspective|My report:/);
   assert.equal(ui.find("Refresh my contributions").props.disabled, true);
-  assert.equal(db.reads.length - reads, 3, "membership and both child reads are in flight");
+  assert.equal(db.reads.length - reads, 3);
   assert.equal(db.checks.length - checks, 1);
 
-  channel.status(status); await ui.flush();
-  assert.match(ui.text(), /Automatic updates are unavailable/);
-  assert.match(ui.text(), /Checking access/);
-  assert.doesNotMatch(ui.text(), /a own perspective|b own perspective|My report:/);
-  assert.equal(db.reads.length - reads, 3, "channel failure neither retries nor replaces the REST refresh");
-  assert.equal(db.checks.length - checks, 1);
+  perspectiveRead.resolve(); await ui.flush();
+  assert.doesNotMatch(ui.text(), /[ab] (refreshed )?own perspective|My report:/);
+  assert.equal(db.reads.length - reads, 3);
 
-  pending.resolve(); await ui.flush();
-  assert.match(ui.text(), /a own perspective/);
+  repairRead.resolve(); await ui.flush();
+  assert.match(ui.text(), /a refreshed own perspective/);
   assert.match(ui.text(), /My report: I feel reconnected/);
-  assert.match(ui.text(), /Automatic updates are unavailable/);
   assert.doesNotMatch(ui.text(), /b own perspective/);
   assert.equal(ui.find("Refresh my contributions").props.disabled, false);
-  assert.equal(db.reads.length - reads, 4, "refresh rechecks membership after both child responses");
-  assert.equal(db.reads.slice(reads).filter((call) => call.table === "couple_members").length, 2);
-  assert.equal(db.checks.length - checks, 2, "refresh reauthorizes before publishing");
-  assert.equal(db.channels.length, 1);
-  assert.equal(channel.removed, false);
+  assert.deepEqual(db.reads.slice(reads).map(call => call.table), [
+    "couple_members", "event_perspectives", "event_repair_states", "couple_members",
+  ]);
+  assert.equal(db.checks.length - checks, 2);
   ownQueryContract(db, "a");
 });
 
-test("A03: immediate subscription error does not prevent initial REST loading", async (t) => {
-  const { db, ui } = await setup(t, (db) => {
-    const original = db.supabase.channel;
-    db.supabase.channel = () => {
-      const channel = original();
-      channel.subscribe = (handler) => { channel.status = handler; handler("CHANNEL_ERROR"); return channel; };
-      return channel;
-    };
-  });
-  assert.match(ui.text(), /a own perspective/);
-  assert.match(ui.text(), /Automatic updates are unavailable/);
-  ownQueryContract(db, "a");
-});
-
-test("A03: synchronous subscribe failure is best effort and does not expose raw errors", async (t) => {
-  const { db, ui } = await setup(t, (db) => {
-    const original = db.supabase.channel;
-    db.supabase.channel = () => {
-      const channel = original();
-      channel.subscribe = () => { throw new Error("PRIVATE CONNECTION ERROR CANARY"); };
-      return channel;
-    };
-  });
-  assert.match(ui.text(), /a own perspective/);
-  assert.match(ui.text(), /Automatic updates are unavailable/);
-  assert.doesNotMatch(ui.text(), /PRIVATE CONNECTION ERROR CANARY/);
-  ownQueryContract(db, "a");
-  await ui.blur(); assert.equal(db.channels[0].removed, true);
-});
-
-test("A03: manual refresh works with no channel status or change notifications", async (t) => {
+test("A03: manual refresh retrieves current author-owned repairs", async (t) => {
   const { db, ui } = await setup(t);
   const reads = db.reads.length, checks = db.checks.length;
   db.repairs[0].repair_status = "partially_repaired";
@@ -333,14 +260,12 @@ test("A03: manual refresh works with no channel status or change notifications",
   assert.match(ui.text(), /My report: I feel partly repaired/);
   assert.ok(db.reads.length > reads);
   assert.ok(db.checks.length > checks, "refresh repeats server authentication checks");
-  assert.equal(db.channels.length, 1);
-  assert.match(ui.text(), /Reopen or refresh to load your latest contributions/);
+  assert.equal(db.channels.length, 0);
   ownQueryContract(db, "a");
 });
 
-for (const table of ["event_perspectives", "event_repair_states"]) test(`A03: manual refresh clears previous private data when ${table} is denied and Realtime is down`, async (t) => {
+for (const table of ["event_perspectives", "event_repair_states"]) test(`A03: manual refresh clears previous private data when ${table} is denied`, async (t) => {
   const { db, ui } = await setup(t);
-  db.channels[0].status("CHANNEL_ERROR"); await ui.flush();
   const pending = deferred(), original = db.read;
   db.read = (call) => call.table === table ? pending.promise : original(call);
   ui.find("Refresh my contributions").props.onPress(); ui.render();
@@ -348,33 +273,29 @@ for (const table of ["event_perspectives", "event_repair_states"]) test(`A03: ma
   pending.resolve({ data: null, error: { code: "42501", message: "PRIVATE DENIAL CANARY" } });
   await ui.flush();
   assert.match(ui.text(), /Could not verify access/);
-  assert.match(ui.text(), /Automatic updates are unavailable/);
   assert.doesNotMatch(ui.text(), /a own perspective|My report:|PRIVATE DENIAL CANARY/);
-  const reads = db.reads.length;
-  db.channels[0].status("SUBSCRIBED"); await ui.flush();
-  assert.match(ui.text(), /Could not verify access/);
-  assert.doesNotMatch(ui.text(), /a own perspective|My report:|Automatic updates are unavailable/);
-  assert.equal(db.reads.length, reads, "channel recovery is not authorization or a retry");
-  assert.equal(db.channels.length, 1);
+  db.read = original;
+  await ui.tap("Refresh my contributions");
+  assert.match(ui.text(), /a own perspective/);
+  assert.doesNotMatch(ui.text(), /PRIVATE DENIAL CANARY/);
+  assert.equal(db.channels.length, 0);
   assert.equal(db.writes.length, 0);
 });
 
-test("A03: refresh while Realtime is down still clears data on membership revocation", async (t) => {
+test("A03: manual refresh clears data on membership revocation", async (t) => {
   const { db, ui } = await setup(t);
-  db.channels[0].status("CLOSED"); await ui.flush();
   const before = db.reads.length;
   db.memberships.delete("a");
   await ui.tap("Refresh my contributions");
   assert.match(ui.text(), /Could not verify access/);
   assert.doesNotMatch(ui.text(), /a own perspective|My report:/);
   assert.ok(db.reads.slice(before).every((call) => call.table === "couple_members"));
-  assert.equal(db.channels.length, 1);
+  assert.equal(db.channels.length, 0);
   assert.equal(db.writes.length, 0);
 });
 
 test("A03: membership replacement during manual refresh rejects pending rows without Realtime", async (t) => {
   const { db, ui } = await setup(t);
-  db.channels[0].status("CHANNEL_ERROR");
   const pending = deferred(), original = db.read;
   db.read = (call) => call.table === "couple_members" ? original(call) : pending.promise.then(() => original(call));
   ui.find("Refresh my contributions").props.onPress(); await ui.flush();
@@ -386,60 +307,36 @@ test("A03: membership replacement during manual refresh rejects pending rows wit
   assert.equal(db.writes.length, 0);
 });
 
-test("A03: REST reauthentication failure clears cached data despite channel recovery", async (t) => {
+test("A03: failed reauthentication clears cached data and requires a genuine retry", async (t) => {
   const { db, ui } = await setup(t);
-  const channel = db.channels[0]; channel.status("CHANNEL_ERROR");
+  const getUser = db.getUser;
   db.getUser = async () => ({ data: { user: null }, error: { message: "PRIVATE AUTH ERROR" } });
   await ui.tap("Refresh my contributions");
   assert.match(ui.text(), /Private data has been cleared/);
   assert.doesNotMatch(ui.text(), /a own perspective|My report:|PRIVATE AUTH ERROR/);
-  channel.status("SUBSCRIBED"); await ui.flush();
+  await ui.tap("Retry");
   assert.match(ui.text(), /Private data has been cleared/);
   assert.doesNotMatch(ui.text(), /a own perspective|My report:/);
-  assert.equal(channel.removed, true);
+  db.getUser = getUser;
+  await ui.tap("Retry");
+  assert.match(ui.text(), /a own perspective/);
 });
 
-test("A03: account switch and logout stay isolated when Realtime is unavailable", async (t) => {
+test("A03: account switch and logout retire saved refresh handlers", async (t) => {
   const { db, ui } = await setup(t);
-  const oldChannel = db.channels[0]; oldChannel.status("CHANNEL_ERROR");
+  const aRefresh = ui.find("Refresh my contributions").props.onPress;
   await ui.switchAccount("b"); onlyB(ui);
-  oldChannel.status("CHANNEL_ERROR"); await ui.flush();
-  onlyB(ui); assert.doesNotMatch(ui.text(), /Automatic updates are unavailable/);
-  assert.equal(oldChannel.removed, true);
-  db.channels.at(-1).status("CLOSED"); await ui.flush();
+  const bRefresh = ui.find("Refresh my contributions").props.onPress;
+  const reads = db.reads.length;
+  aRefresh(); await ui.flush();
+  onlyB(ui);
+  assert.equal(db.reads.length, reads);
   await ui.switchAccount(null);
+  bRefresh(); await ui.flush();
+  assert.equal(db.reads.length, reads);
   assert.doesNotMatch(ui.text(), /own perspective|My report:/);
   assert.ok(ui.navigations.includes("/"));
   assert.equal(db.writes.length, 0);
-});
-
-test("A03: repeated connection errors do not resubscribe or retry REST automatically", async (t) => {
-  const { db, ui } = await setup(t);
-  const reads = db.reads.length, checks = db.checks.length, channel = db.channels[0];
-  for (const status of ["CHANNEL_ERROR", "TIMED_OUT", "CLOSED", "CHANNEL_ERROR"]) {
-    channel.status(status); await ui.flush();
-  }
-  assert.equal(db.channels.length, 1);
-  assert.equal(db.reads.length, reads);
-  assert.equal(db.checks.length, checks);
-  assert.match(ui.text(), /a own perspective/);
-  assert.equal(db.writes.length, 0);
-});
-
-test("A03: best-effort notifications still trigger guarded reload after recovery", async (t) => {
-  const { db, ui } = await setup(t);
-  db.channels[0].status("CHANNEL_ERROR"); await ui.flush();
-  db.channels[0].status("SUBSCRIBED"); await ui.flush();
-  db.perspectives[0].perspective_text = "A notified update";
-  const pending = deferred(), original = db.read;
-  db.read = (call) => call.table === "couple_members" ? original(call) : pending.promise.then(() => original(call));
-  db.signal("event_perspectives"); ui.render();
-  assert.doesNotMatch(ui.text(), /a own perspective|A notified update|My report:/);
-  pending.resolve(); await ui.flush();
-  assert.match(ui.text(), /A notified update/);
-  assert.doesNotMatch(ui.text(), /Automatic updates are unavailable/);
-  assert.equal(db.channels.length, 1);
-  ownQueryContract(db, "a");
 });
 
 test("A03: overlapping manual refreshes coalesce and cancelled responses cannot replace the newer authorized snapshot", async (t) => {
@@ -484,8 +381,7 @@ test("A03: overlapping manual refreshes coalesce and cancelled responses cannot 
   assert.doesNotMatch(ui.text(), /A stale refresh|a own perspective|b own perspective|My report: I feel reconnected/);
   assert.equal(db.reads.length - reads, 7, "cancelled response cannot continue membership revalidation or retry");
   assert.equal(db.checks.length - checks, 3);
-  assert.equal(db.channels.length, 1);
-  assert.equal(db.channels[0].removed, false);
+  assert.equal(db.channels.length, 0);
   ownQueryContract(db, "a");
 });
 

@@ -208,34 +208,31 @@ test("two reconnected reports stay individually attributed without a mutual outc
   assert.doesNotMatch(value, /mutual|both reconnected|agreement|repaired together|score/i);
 });
 
-test("manual refresh clears old cards while rechecking and preserves its subscription", async (t) => {
+test("manual refresh clears old cards while rechecking current REST data", async (t) => {
   const { db, ui } = await setup(t);
-  const oldChannel = db.channels[0], pending = deferred();
+  const pending = deferred();
   db.read = async (call) => call.table === "relationship_events" ? pending.promise : db.defaultRead(call);
   await ui.tap("Refresh moments and repair updates");
   assert.equal(cards(ui).length, 0); assert.match(ui.text(), /Loading your moments/);
-  assert.equal(oldChannel.removed, false);
   db.events = db.events.filter((row) => row.id !== "a-mine");
   pending.resolve(db.defaultRead(db.reads.filter((call) => call.table === "relationship_events").at(-1)));
   await ui.flush();
   assert.deepEqual(ids(ui), ["a-ours", "b-ours", "good"]);
-  assert.equal(db.channels.length, 1);
+  assert.equal(db.channels.length, 0);
 });
-test("Realtime event notifications revalidate rather than rendering notification payloads", async (t) => {
-  const { db, ui } = await setup(t);
-  const handler = db.channels[0].handlers[0];
-  assert.deepEqual(handler.filter, { event: "*", schema: "public", table: "relationship_events", filter: "couple_id=eq.couple-1" });
+test("Moments renders and verifies emptiness with REST as the only available transport", async (t) => {
+  const { db, ui } = await setup(t, {}, (db) => { delete db.supabase.channel; });
+  assert.deepEqual(ids(ui), ["a-mine", "a-ours", "b-ours", "good"]);
   db.events = [];
-  handler.handler({ new: { category: "UNTRUSTED_NOTIFICATION" } }); await ui.flush();
+  await ui.tap("Refresh moments and repair updates");
   assert.equal(cards(ui).length, 0);
   assert.match(ui.text(), /No moments here yet/);
-  assert.doesNotMatch(ui.text(), /UNTRUSTED_NOTIFICATION/);
   assert.equal(db.authChecks, 4);
 });
-test("blur removes subscriptions/listeners and focus reloads current visibility", async (t) => {
+test("blur clears cards and focus reloads current visibility", async (t) => {
   const { db, ui } = await setup(t);
-  const channel = db.channels[0]; await ui.blur();
-  assert.equal(channel.removed, true); assert.equal(db.listeners.size, 1, "the existing account boundary keeps its auth listener while unfocused");
+  await ui.blur();
+  assert.equal(cards(ui).length, 0); assert.equal(db.listeners.size, 1, "the existing account boundary keeps its auth listener while unfocused");
   db.events = [];
   await ui.focus(); assert.equal(cards(ui).length, 0);
   assert.match(ui.text(), /No moments here yet/);
@@ -255,7 +252,7 @@ test("Account A's late event response cannot populate Account B", async (t) => {
   pending.resolve(aSnapshot); await ui.flush();
   assert.deepEqual(ids(ui), ["a-ours", "b-mine", "b-ours", "good"]);
   assert.equal(card(ui, "a-mine"), undefined);
-  assert.ok(db.channels.every((channel) => channel.name.includes("b:couple-1") || channel.name.includes("b-couple-1")));
+  assert.equal(db.channels.length, 0);
 });
 test("account change during repair loading is caught by the final auth recheck", async (t) => {
   const { ui } = await setup(t, {}, (db) => {
@@ -267,7 +264,7 @@ test("account change during repair loading is caught by the final auth recheck",
   });
   assert.equal(cards(ui).length,0);assert.ok(ui.navigations.includes("/"));
 });
-test("late replies after focus cleanup cannot publish or subscribe", async (t) => {
+test("late replies after focus cleanup cannot publish or request children", async (t) => {
   const pending = deferred(); let snapshot;
   const { db, ui } = await setup(t, {}, (db) => {
     db.read = async (call) => {
@@ -276,8 +273,8 @@ test("late replies after focus cleanup cannot publish or subscribe", async (t) =
       return result;
     };
   });
-  await ui.blur(); pending.resolve(snapshot); await ui.flush();
-  assert.equal(cards(ui).length, 0); assert.equal(db.channels.length, 0);
+  await ui.blur(); const reads = db.reads.length; pending.resolve(snapshot); await ui.flush();
+  assert.equal(cards(ui).length, 0); assert.equal(db.reads.length, reads);
 });
 for (const fail of [false, true]) {
   test(`signed out/auth failure=${fail} redirects without presenting an empty collection`, async (t) => {
@@ -289,10 +286,13 @@ for (const fail of [false, true]) {
     assert.doesNotMatch(ui.text(), emptyCopy); assert.doesNotMatch(ui.text(), /PRIVATE_AUTH_DETAIL/);
   });
 }
-test("sign-out clears loaded cards, removes the channel and redirects", async (t) => {
+test("sign-out clears loaded cards, blocks stale refresh and redirects", async (t) => {
   const { db, ui } = await setup(t);
+  const refresh = ui.find("Refresh moments and repair updates").props.onPress;
+  const reads = db.reads.length;
   await ui.switchAccount(null);
-  assert.equal(cards(ui).length, 0); assert.equal(db.channels[0].removed, true);
+  refresh(); await ui.flush();
+  assert.equal(cards(ui).length, 0); assert.equal(db.reads.length, reads);
   assert.deepEqual(ui.navigations, ["/"]);
   assert.doesNotMatch(ui.text(), emptyCopy);
 });

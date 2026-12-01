@@ -227,7 +227,7 @@ test("refresh clears old content during access checks and only reads", async (t)
   ui.find("Refresh my contributions").props.onPress(); await ui.flush();
   assert.equal(cards(ui).length, 0); assert.doesNotMatch(ui.text(), /a retained perspective/);
   assert.match(ui.text(), /Checking access…/);
-  assert.equal(db.channels[0].removed, false, "ordinary refresh retains one subscription");
+  assert.equal(db.channels.length, 0);
   pending.resolve(); await ui.flush();
   assert.match(ui.text(), /a retained perspective/);
   assert.equal(db.writes.length, 0);
@@ -254,44 +254,15 @@ for (const table of ["couple_members", "event_perspectives", "event_repair_state
   });
 }
 
-for (const status of ["CHANNEL_ERROR", "TIMED_OUT", "CLOSED"]) {
-  test(`${status} preserves authorized cards and permits read-only refresh`, async (t) => {
-    const { db, ui } = await setup(t);
-
-    const channel = db.channels.at(-1);
-    const readsBefore = db.reads.length;
-
-    // Realtime failure must not invalidate freshly verified REST access.
-    channel.status(status);
-    ui.render();
-    await ui.flush();
-
-    assert.equal(cards(ui).length, 2);
-    assert.match(ui.text(), /a retained perspective/);
-    assert.match(ui.text(), /Automatic updates are unavailable/);
-
-    // A channel failure alone must not initiate new REST requests.
-    assert.equal(db.reads.length, readsBefore);
-
-    // Manual refresh revalidates access without replacing the channel.
-    await ui.tap("Refresh my contributions");
-
-    assert.match(ui.text(), /a retained perspective/);
-    assert.ok(db.reads.length > readsBefore);
-    assert.equal(db.channels.length, 1);
-    assert.equal(channel.removed, false);
-    assert.equal(db.writes.length, 0);
-
-    // Recovery clears the warning without requiring another REST request.
-    const readsAfterRefresh = db.reads.length;
-
-    channel.status("SUBSCRIBED");
-    await ui.flush();
-
-    assert.doesNotMatch(ui.text(), /Automatic updates are unavailable/);
-    assert.equal(db.reads.length, readsAfterRefresh);
-  });
-}
+test("contributions render and refresh with REST as the only available transport", async (t) => {
+  const { db, ui } = await setup(t, (db) => { delete db.supabase.channel; });
+  assert.equal(cards(ui).length, 2);
+  const reads = db.reads.length;
+  await ui.tap("Refresh my contributions");
+  assert.match(ui.text(), /a retained perspective/);
+  assert.equal(db.reads.length - reads, 4);
+  assert.equal(db.writes.length, 0);
+});
 
 test("account replacement rejects late child results and keeps validated token-scoped queries", async (t) => {
   const pending = deferred();

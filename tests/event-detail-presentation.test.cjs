@@ -882,6 +882,39 @@ for (const kind of ['private', 'share', 'withdraw', 'perspective', 'delete-unkno
   if(kind==='delete-unknown'){assert.match(ui.text(),/couldn't confirm whether.*deleted/);assert.equal(ui.find('Delete moment').props.disabled,true)}
 });
 function accessClock(){let now=0,next=0;const tasks=new Map();return{now:()=>now,schedule(fn,delay){const id=++next;tasks.set(id,{at:now+Math.max(0,delay),fn});return()=>tasks.delete(id)},advance(ms){const end=now+ms;for(;;){const due=[...tasks].filter(([,v])=>v.at<=end).sort((a,b)=>a[1].at-b[1].at)[0];if(!due)break;now=due[1].at;tasks.delete(due[0]);due[1].fn()}now=end}}}
+test('periodic Event Detail verification preserves private reflections and independent repairs after account switch', async t => {
+  const time = accessClock();
+  const { db, ui } = await setup(t, db => {
+    db.reflections.push({ event_id: 'event-1', author_id: 'b', note: 'B PRIVATE NOTE' });
+    db.perspectives[0].perspective_text = 'A SHARED PERSPECTIVE';
+    db.repairs = [
+      report({ what_helped: 'humour' }),
+      report({ user_id: 'b', repair_status: 'partially_repaired', what_helped: 'space' }),
+    ];
+  }, undefined, true, time);
+  assert.match(ui.text(), /A PRIVATE NOTE/);
+  assert.doesNotMatch(ui.text(), /B PRIVATE NOTE/);
+  assert.deepEqual(resource(ui).rows.map(({ user_id }) => user_id), ['a']);
+
+  await ui.switchAccount('b');
+  assert.match(ui.text(), /A SHARED PERSPECTIVE/);
+  const before = db.reads.length;
+  db.reflections[0].note = 'A UPDATED PRIVATE NOTE';
+  db.perspectives[0].sharing_status = 'suspended';
+  time.advance(25000);
+  await ui.flush();
+  assert.match(ui.text(), /Our chosen topic/);
+  assert.match(ui.text(), /B PRIVATE NOTE/);
+  assert.match(ui.text(), /b perspective/);
+  assert.doesNotMatch(ui.text(), /A (UPDATED )?PRIVATE NOTE|A SHARED PERSPECTIVE|What helped: Humour/);
+  assert.deepEqual(resource(ui).rows.map(({ user_id, repair_status }) => [user_id, repair_status]), [['b', 'partially_repaired']]);
+  const reads = db.reads.slice(before);
+  assert.ok(reads.every(call => call.headers.Authorization === 'Bearer b-token'));
+  assert.deepEqual(reads.find(call => call.table === 'event_private_reflections').filters,
+    [['event_id', 'event-1'], ['author_id', 'b']]);
+  assert.equal(db.channels.length, 0);
+  assert.equal(db.writes.length, 0);
+});
 test('7B.1R expired lease hides a pending save until the full post-write snapshot is verified', async t=>{
   const time=accessClock();const {db,ui}=await setup(t,db=>{db.repairs=[report()]},undefined,true,time);const pending=deferred(),read=deferred();let holdReads=false;
   const original=db.read;db.read=call=>holdReads&&call.table==='event_perspectives'?read.promise:original(call);

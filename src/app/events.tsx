@@ -9,7 +9,7 @@ import { useAccessRevalidation, type AccessResult } from "@/hooks/useAccessReval
 import type { EventRepairState } from "@/lib/repair-states";
 import { supabase } from "@/lib/supabase";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -43,8 +43,6 @@ type MomentFilter = "all" | "mine" | "ours";
 type EventsSnapshot = {
   events: RelationshipEvent[];
   repairStates: RepairCardState[];
-  userId: string;
-  coupleId: string;
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -114,9 +112,6 @@ function EventsContent({ routeScope, filter, setFilter }: {
   const isOursSpace = routeScope === "ours";
   const isMineSpace = routeScope === "mine";
   const [snapshot, setSnapshot] = useState<EventsSnapshot | null>(null);
-  const [channelEpoch, setChannelEpoch] = useState(0);
-  const [liveFailed, setLiveFailed] = useState(false);
-  const liveFailure = useRef(false);
 
   const verify = useCallback(async (currentRead: () => boolean): Promise<AccessResult<EventsSnapshot>> => {
     const valid = () => currentRead() && scope.isCurrent();
@@ -127,7 +122,10 @@ function EventsContent({ routeScope, filter, setFilter }: {
       const result = await supabase.from("couple_members").select("couple_id")
         .eq("user_id", scope.userId).maybeSingle().setHeader("Authorization", bearer);
       if (result.error) throw new Error("Membership verification failed");
-      return result.data?.couple_id as string | undefined;
+      if (result.data === null) return null;
+      const id = result.data?.couple_id;
+      if (!isIdentifier(id)) throw new Error("Invalid membership response");
+      return id;
     };
     const coupleId = await membership();
     if (!valid()) return { kind: "failed" };
@@ -169,7 +167,7 @@ function EventsContent({ routeScope, filter, setFilter }: {
     if (eventSignature(events) !== eventSignature(latestEvents) ||
         repairSignature(repairs) !== repairSignature(latestRepairs)) return { kind: "failed" };
     if (!(await scope.authorize()) || !valid()) return { kind: "failed" };
-    return { kind: "ready", data: { events: latestEvents, repairStates: latestRepairs, userId: scope.userId, coupleId } };
+    return { kind: "ready", data: { events: latestEvents, repairStates: latestRepairs } };
   }, [scope]);
   const publish = useCallback((next: EventsSnapshot) => { if (scope.isCurrent()) setSnapshot(next); }, [scope]);
   const access = useAccessRevalidation({ verify, publish });
@@ -179,34 +177,8 @@ function EventsContent({ routeScope, filter, setFilter }: {
     return () => controller.stop();
   }, [controller]));
 
-  // One relationship-event subscription per focused account/couple, not per read.
-  // Notifications never carry authorization; missed notifications use the lease timer.
-  const channelCouple = access.state.phase === "unavailable" ? null : snapshot?.coupleId;
-  useFocusEffect(useCallback(() => {
-    if (!channelCouple || !scope.isCurrent()) return;
-    liveFailure.current = false;
-    setLiveFailed(false);
-    let active = true;
-    let failed = false;
-    const channel = supabase.channel(`moments-list-${scope.userId}-${channelCouple}-${channelEpoch}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "relationship_events", filter: `couple_id=eq.${channelCouple}` }, () => {
-        if (active && scope.isCurrent()) void controller.refresh(true);
-      })
-      .subscribe((status) => {
-        if (!active || !scope.isCurrent()) return;
-        if (["CHANNEL_ERROR", "TIMED_OUT", "CLOSED"].includes(status)) {
-          failed = true; liveFailure.current = true; setLiveFailed(true); controller.invalidate();
-        } else if (status === "SUBSCRIBED" && failed) {
-          failed = false; liveFailure.current = false; setLiveFailed(false); void controller.refresh(true);
-        }
-      });
-    return () => { active = false; void supabase.removeChannel(channel); };
-  }, [channelCouple, channelEpoch, controller, scope]));
   const refresh = () => {
     if (!scope.isCurrent()) return;
-    if (liveFailure.current) {
-      liveFailure.current = false; setLiveFailed(false); setChannelEpoch((value) => value + 1);
-    }
     void controller.refresh(true);
   };
   const verified = access.state.phase === "ready" && controller.hasFreshAccess() && scope.isCurrent();
@@ -218,8 +190,7 @@ function EventsContent({ routeScope, filter, setFilter }: {
     userId: scope.userId,
     error: verified ? null : unavailable
       ? "Your relationship space is unavailable. Check Settings or refresh to verify access."
-      : liveFailed ? "Live access checks are unavailable. Refresh to verify your moments again."
-        : "Could not verify access to your moments. Refresh to check again.",
+      : "Could not verify access to your moments. Refresh to check again.",
   };
 
   // UI filtering is not a substitute for Supabase Row Level Security.
