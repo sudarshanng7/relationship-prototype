@@ -30,71 +30,71 @@ lockfile writes; Corepack still reads `packageManager`, and the configuration
 check independently requires the exact running Node/pnpm versions. Do not skip
 that check when provisioning CI or validating an unfamiliar checkout.
 
-## Setup in a separately approved environment
+## Set up local development
 
-With the exact tools already provisioned, validate configuration before any
-installation:
+Use the [local development runbook](docs/engineering/local-development.md) to
+provision a fresh isolated database and apply all **30 unchanged migrations**.
+It uses Docker Desktop with WSL, pinned vendor images, PostgreSQL 17.11, and
+certificate-verified TLS. The application connects locally through GoTrue,
+PostgREST, and Kong. Keep the Realtime publication empty.
 
-```sh
-node scripts/check-pnpm-config.cjs
-```
+Install application dependencies in the intended checkout with the pinned tools
+and `pnpm install --frozen-lockfile`. Review any new dependency build requirement
+before proceeding. The historical offline CI proposal remains outside active
+workflows. [Offline CI proposal](docs/events/ros-03c-review/proposals/ROS-03C-offline-ci.yml)
 
-A future approved installation must use the frozen lockfile and retain optional
-packages:
-
-```sh
-pnpm install --frozen-lockfile
-```
-
-Do not use approval, rebuild, force or repair commands to bypass a failure.
-Review any new build requirement explicitly. A clean frozen installation has
-not been executed as part of Finding 12. The proposed CI file is outside
-`.github/workflows/`, pending review:
-[ROS-03C-offline-ci.yml](docs/events/ros-03c-review/proposals/ROS-03C-offline-ci.yml).
+The [development baseline acceptance record](docs/engineering/development-baseline.md)
+describes the local evidence and the remaining integration gates. This baseline
+does not authorize hosted deployment. Migration 31 is outside its scope.
 
 ## Safe local Expo profile
 
-The existing `.env` targets isolated staging. Keep it unchanged. Do not start
-the ordinary app against it. The client now requires an explicit local profile
-and validates the target before creating Supabase or loading a stored session.
-Only HTTP loopback URLs with an explicit port are enabled; hosted targets and
-secret/service-role keys are rejected. No hosted profile is enabled by this change.
+If the checkout contains a historical staging `.env`, leave it unchanged.
+Use the explicit local profile. The client validates the target before creating
+Supabase or loading a stored session. It accepts only HTTP loopback URLs with
+an explicit port and rejects hosted targets and secret or service-role keys.
 
-After separately provisioning a **new disposable local Supabase instance**, use
-its actual API origin and `sb_publishable_` client key:
+After the runbook verifies a **new disposable local Supabase instance**, use
+its actual API origin and the publishable key from its private work directory:
 
 ```sh
-ROS_LOCAL_SUPABASE_URL='http://127.0.0.1:55321' \
-ROS_LOCAL_SUPABASE_PUBLISHABLE_KEY='<publishable key from the new local instance>' \
+set +x
+ROS_LOCAL_SUPABASE_URL='http://127.0.0.1:<verified API port>' \
+ROS_LOCAL_SUPABASE_PUBLISHABLE_KEY="$(cat /path/to/disposable/<project>/step109b2b/publishable-key)" \
 node scripts/start-local.cjs
 ```
 
-Port 55321 is a candidate for the new instance, not a provisioned service. The
-launcher refuses missing/invalid inputs before starting Expo. It clears inherited
-Supabase/public variables, disables all dotenv loading, sets the local profile,
-and runs `pnpm exec expo start --localhost` with `EXPO_OFFLINE=1` in the child
-environment. pnpm dependency verification remains enabled. The public key is
-intended for the client bundle; never supply
-a database password, access token, secret key or service-role key. There is no
-fallback to the staging `.env`. The initial profile supports browser/loopback
-development; physical-device or emulator host addresses need separate configuration
-review rather than expanding the allowlist automatically.
-
-Docker Desktop WSL integration is not available yet. Local provisioning remains
-a separate step: select a new unlinked project/work directory and unused ports,
-then review a bootstrap of the original 29 unchanged migrations plus a local-only
-ACL setup for the two migration 30 functions. Migration 30's staging TLS, exact
-PostgreSQL patch and history guards must remain unchanged; do not replay it locally
-or fabricate its history entry. Keep hosted signup, Data API, Realtime and ordinary
-application access disabled. Create synthetic Partner A/B/C through real **local**
-Auth only after that setup is approved. Use separate browser profiles for distinct
-sessions. No local backend, account or fixture is created by the Expo launcher.
+The launcher validates both inputs, clears inherited Supabase variables, disables
+dotenv loading, and runs `pnpm exec expo start --localhost` with
+`EXPO_OFFLINE=1`. pnpm dependency verification remains enabled. Use only a
+publishable key from the verified instance. The launcher supports browser and
+loopback development. Physical devices and emulator host addresses require
+separate configuration review.
 
 Focused isolation checks make no SDK/network calls:
 
 ```sh
 pnpm exec node --test --experimental-test-isolation=none --test-reporter=spec tests/local-supabase-target.test.cjs
 ```
+
+## Protected screen refresh
+
+Moments (including Mine and Ours), My Contributions and Event Detail verify
+access on focus, on return to the foreground and on manual refresh. The client
+uses authenticated database reads through PostgREST. These screens work without
+a Realtime service or database publication.
+
+While a screen is focused and the app is active, the next verification is
+scheduled 25 seconds from the start of the last successful verification. A
+verification has a five-second deadline. A snapshot expires 30 seconds from
+the start of the verification that produced it. An access error, missing
+membership, a browser offline event or leaving the active screen invalidates
+the displayed snapshot. A failed check can retry after 25 seconds while active.
+Account changes discard the old screen state and pending results.
+
+This is bounded revalidation while the client can process events. Previously
+displayed content can remain visible until the next check or expiry. PostgreSQL
+RLS and guarded RPCs continue to enforce permissions on each database operation.
 
 ## Static acceptance source inventory
 
@@ -120,9 +120,9 @@ Static source verification does **not** prove database deployment. Output retain
 `release_acceptance: BLOCKED`, and every existing evidence gap. Historical SQL
 resources, function fingerprints, exact stage-29 ledger checks, target identity,
 isolation approvals, and fixture guards remain unchanged. The local original-29
-database plus reviewed ACL bootstrap is not a deployed stage-30 database. Do not
-apply migration 30, fabricate history, bypass a guard, or reuse a consumed journal
-to make source verification pass. Live stage-30 acceptance needs its own review.
+database plus reviewed ACL bootstrap remains a historical stage-29 environment.
+Use the separate fresh-instance runbook for local stage-30 replay. Never
+fabricate history, bypass a guard, or reuse a consumed acceptance journal.
 
 Offline compatibility checks:
 
@@ -135,16 +135,16 @@ git diff --check
 
 ## Offline validation with existing dependencies
 
-Run these against matching, already-installed dependencies. They perform no
-installation or dependency builds. The explicit overrides below allow a verified
-temporary validation copy to reuse installed dependencies without pnpm trying to
-reconcile workspace-specific `node_modules` metadata.
+Run these in a checkout with its own verified frozen dependencies. They require
+no backend or database:
 
 ```sh
 node scripts/check-pnpm-config.cjs
-node --test --experimental-test-isolation=none --test-reporter=spec tests/repair-states.test.cjs tests/event-deletion.test.cjs tests/onboarding-account-isolation.test.cjs
-pnpm --config.verify-deps-before-run=false --config.ignore-scripts=true --offline exec tsc --noEmit
-EXPO_NO_TELEMETRY=1 CI=1 pnpm --config.verify-deps-before-run=false --config.ignore-scripts=true --offline exec expo lint --no-cache
+node --test --experimental-test-isolation=none --test-reporter=spec tests/*.test.cjs
+python3 -B -m unittest discover -s tests -p 'test_*.py'
+pnpm exec tsc --noEmit
+EXPO_NO_DOTENV=1 EXPO_OFFLINE=1 EXPO_NO_TELEMETRY=1 CI=1 pnpm exec expo lint --no-cache
+git diff --check
 ```
 
 On the proposed Linux x64/glibc CI platform, also run:
