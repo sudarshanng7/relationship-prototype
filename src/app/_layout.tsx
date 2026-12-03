@@ -80,6 +80,12 @@ function RootLayoutNavigator() {
         }}
       />
       <Stack.Screen
+        name="gif-discovery"
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
         name="challenge-lifecycle-preview"
         options={{
           headerShown: false,

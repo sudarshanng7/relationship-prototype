@@ -2936,7 +2936,10 @@ export function bindSituation(
     modifiers,
     contexts,
     contrast,
-    sensitivity: /\b(interrupt|loud|mocking|ignoring|distracted)\b/i.test(normalizedText) ? "mild_interpersonal" : "ordinary_quirk",
+    // Acoustic volume alone is not an interpersonal safety signal. Keep the
+    // other interaction cues on the conservative path; explicit high-risk
+    // language is independently protected by the GIF safety gate.
+    sensitivity: /\b(interrupt|mocking|ignoring|distracted)\b/i.test(normalizedText) ? "mild_interpersonal" : "ordinary_quirk",
     outcomeType: "playful_angles",
     knowledgeSourcesUsed: Array.from(sourcesUsed),
     arbitration,

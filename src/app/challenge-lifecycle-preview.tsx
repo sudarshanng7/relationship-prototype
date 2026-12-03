@@ -20,6 +20,7 @@ import {
   type ChallengeMemoryRow,
 } from "@/lib/annoyance-reframe";
 import {
+  Image,
   Pressable,
   SafeAreaView,
   ScrollView,
@@ -483,16 +484,43 @@ export default function ChallengeLifecyclePreviewScreen() {
 
           {/* Invitation Context Card */}
           <CouplySectionCard style={styles.invitationCard}>
-            <View style={styles.invitationHeader}>
-              <Text style={styles.invitationIcon}>{displayIcon}</Text>
-              <View style={styles.invitationHeaderTextGroup}>
-                <Text style={styles.invitationOverline}>
-                  A tiny invitation from {creatorLabel}
-                </Text>
-                <Text style={styles.invitationTitle}>{displayTitle}</Text>
-                <Text style={styles.invitationSubtitle}>{displayContext}</Text>
+            {!(shouldUseActiveInvitation && activeInvitation?.gif) && (
+              <View style={styles.invitationHeader}>
+                <Text style={styles.invitationIcon}>{displayIcon}</Text>
+                <View style={styles.invitationHeaderTextGroup}>
+                  <Text style={styles.invitationOverline}>
+                    A tiny invitation from {creatorLabel}
+                  </Text>
+                  <Text style={styles.invitationTitle}>{displayTitle}</Text>
+                  <Text style={styles.invitationSubtitle}>{displayContext}</Text>
+                </View>
               </View>
-            </View>
+            )}
+
+            {shouldUseActiveInvitation && activeInvitation?.gif && (
+              <View
+                style={styles.invitationGifCard}
+                accessibilityLabel={activeInvitation.gif.title}
+              >
+                {activeInvitation.gif.previewUrl || activeInvitation.gif.mediaUrl ? (
+                  <Image
+                    source={{ uri: activeInvitation.gif.previewUrl || activeInvitation.gif.mediaUrl }}
+                    style={styles.invitationGifVisual}
+                    resizeMode="cover"
+                    accessibilityLabel={activeInvitation.gif.title}
+                  />
+                ) : (
+                  <View style={[styles.invitationGifVisual, { backgroundColor: activeInvitation.gif.color }]}>
+                    <Text style={styles.invitationGifEmoji}>{activeInvitation.gif.emoji}</Text>
+                    <Text style={styles.invitationGifLabel}>MOCK GIF</Text>
+                  </View>
+                )}
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={styles.invitationGifTitle}>{displayTitle}</Text>
+                  <Text style={styles.invitationGifCaption}>{displayContext}</Text>
+                </View>
+              </View>
+            )}
 
             {/* Lighter Thought Card: only if shared & non-empty */}
             {shouldShowLighterThought && (
@@ -1261,6 +1289,12 @@ const createStyles = (theme: ThemeColors) => {
     color: tokens.colors.textSecondary,
     lineHeight: 18,
   },
+  invitationGifCard: { flexDirection: "row", alignItems: "center", gap: tokens.spacing.md, borderRadius: tokens.radii.card, backgroundColor: tokens.colors.surfaceMuted, padding: tokens.spacing.sm },
+  invitationGifVisual: { width: 62, height: 62, borderRadius: tokens.radii.small, alignItems: "center", justifyContent: "center" },
+  invitationGifEmoji: { fontSize: 26 },
+  invitationGifLabel: { fontSize: 7, fontWeight: "800", color: tokens.colors.textSecondary },
+  invitationGifTitle: { fontSize: tokens.typeScale.body, fontWeight: "700", color: tokens.colors.text },
+  invitationGifCaption: { fontSize: tokens.typeScale.caption, color: tokens.colors.textSecondary },
   lighterThoughtCard: {
     marginHorizontal: 0,
     gap: tokens.spacing.sm,

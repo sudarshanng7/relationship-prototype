@@ -12,6 +12,18 @@ export type ChallengeInvitationPreview = {
   reframeTone?: string;
   reframeText?: string;
   shareReframe: boolean;
+  gif?: {
+    id: string;
+    title: string;
+    emoji: string;
+    caption: string;
+    color: string;
+    mediaUrl?: string;
+    previewUrl?: string;
+    slug?: string;
+    source?: "mock" | "klipy";
+    searchQuery?: string;
+  } | null;
   status: "pending" | "accepted" | "declined" | "tweaked" | "completed";
   createdAt: string;
 };
@@ -25,11 +37,25 @@ export type ShareInvitationInput = Omit<
   status?: ChallengeInvitationPreview["status"];
 };
 
+export type GifDiscoveryDraft = {
+  expression: string;
+  challengeIdea: string;
+  reframeText?: string;
+  reframeTone?: string;
+  topicKey: string;
+  customTopicLabel?: string;
+  initialSearchQuery?: string;
+};
+
 type ChallengePreviewContextType = {
   activeInvitation: ChallengeInvitationPreview | null;
   shareInvitation: (invitation: ShareInvitationInput) => void;
   updateInvitationStatus: (status: ChallengeInvitationPreview["status"]) => void;
   clearInvitation: () => void;
+  gifDiscoveryDraft: GifDiscoveryDraft | null;
+  setGifDiscoveryDraft: (draft: GifDiscoveryDraft | null) => void;
+  selectedGif: ChallengeInvitationPreview["gif"];
+  setSelectedGif: (gif: ChallengeInvitationPreview["gif"]) => void;
 };
 
 const ChallengePreviewContext = createContext<
@@ -43,6 +69,8 @@ export function ChallengePreviewProvider({
 }) {
   const [activeInvitation, setActiveInvitation] =
     useState<ChallengeInvitationPreview | null>(null);
+  const [gifDiscoveryDraft, setGifDiscoveryDraft] = useState<GifDiscoveryDraft | null>(null);
+  const [selectedGif, setSelectedGif] = useState<ChallengeInvitationPreview["gif"]>(null);
 
   const shareInvitation = (invitation: ShareInvitationInput) => {
     const fullInvitation: ChallengeInvitationPreview = {
@@ -59,6 +87,7 @@ export function ChallengePreviewProvider({
       reframeTone: invitation.reframeTone,
       reframeText: invitation.reframeText,
       shareReframe: invitation.shareReframe,
+      gif: invitation.gif ?? null,
     };
     setActiveInvitation(fullInvitation);
   };
@@ -80,6 +109,10 @@ export function ChallengePreviewProvider({
         shareInvitation,
         updateInvitationStatus,
         clearInvitation,
+        gifDiscoveryDraft,
+        setGifDiscoveryDraft,
+        selectedGif,
+        setSelectedGif,
       }}
     >
       {children}

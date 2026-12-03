@@ -15,9 +15,12 @@ import {
   fetchAnnoyanceReframe,
   type AnnoyanceReframeRow,
 } from "@/lib/annoyance-reframe";
+import { buildPseudonymousCustomerId, reportKlipyShare } from "@/lib/klipy-provider";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useMemo, useState } from "react";
 import {
+  ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -98,7 +101,7 @@ export default function MakeChallengePreviewScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const { displayName, partnerName, partnerRef, coupleId, userId } = useUserIdentity();
-  const { activeInvitation, shareInvitation, clearInvitation } =
+  const { activeInvitation, shareInvitation, clearInvitation, selectedGif, setSelectedGif } =
     useChallengePreview();
 
   const realPartnerName = partnerName || "your partner";
@@ -124,6 +127,7 @@ export default function MakeChallengePreviewScreen() {
     idea?: string;
     participant?: string;
     source?: string;
+    origin?: string;
     reframeTone?: string;
     reframeText?: string;
     shareReframe?: string;
@@ -142,6 +146,7 @@ export default function MakeChallengePreviewScreen() {
     typeof params.reframeTone === "string" ? params.reframeTone : "";
   const hasReframeText = incomingReframeText.trim().length > 0;
   const isFromReframe = params.source === "reframe" && hasReframeText;
+  const isGifDiscoveryPreview = params.source === "gif-discovery";
   const initialShareReframe = params.shareReframe === "true";
 
   const [challengeText, setChallengeText] = useState(initialIdea);
@@ -214,6 +219,35 @@ export default function MakeChallengePreviewScreen() {
       setValidationError("Please enter an idea first, or pick a suggestion above.");
       return;
     }
+    if (isGifDiscoveryPreview) {
+      setValidationError(null);
+      setSaveError(null);
+      const localInvitationId = createdInvitationId || `local-${Date.now()}`;
+      shareInvitation({
+        id: localInvitationId,
+        idea: trimmed,
+        participant: participantChoice,
+        timeframe: "Whenever",
+        reward: effectiveReward,
+        fallbackReward: effectiveFallbackReward,
+        creatorName: displayName?.trim() || "You",
+        partnerName: partnerName?.trim() || undefined,
+        reframeTone: undefined,
+        reframeText: undefined,
+        shareReframe: false,
+        gif: selectedGif ?? null,
+        status: "pending",
+      });
+      setCreatedInvitationId(localInvitationId);
+      setShowSharedConfirmation(true);
+      if (selectedGif?.source === "klipy" && selectedGif.slug) {
+        void reportKlipyShare(selectedGif.slug, {
+          query: selectedGif.searchQuery,
+          customerId: buildPseudonymousCustomerId(userId),
+        });
+      }
+      return;
+    }
     if (!coupleId || !userId) {
       setSaveError("You must be signed in with an active couple connection to save and share an invitation.");
       return;
@@ -280,6 +314,7 @@ export default function MakeChallengePreviewScreen() {
       reframeTone: undefined,
       reframeText: undefined,
       shareReframe: false,
+      gif: selectedGif ?? null,
       status: "pending",
     });
 
@@ -296,6 +331,7 @@ export default function MakeChallengePreviewScreen() {
     setSelectedFallbackReward("I choose the movie");
     setCustomFallbackText("");
     setShareLighterThought(false);
+    setSelectedGif(null);
     setLighterThoughtText(incomingReframeText);
     setShowSharedConfirmation(false);
     setShowPersonalConfirmation(false);
@@ -316,6 +352,10 @@ export default function MakeChallengePreviewScreen() {
   function handleBack() {
     if (router.canGoBack()) {
       router.back();
+    } else if (params.origin === "gif-discovery") {
+      router.replace("/gif-discovery" as any);
+    } else if (params.origin === "playful-reframe" || isGifDiscoveryPreview) {
+      router.replace("/playful-reframe" as any);
     } else {
       router.replace("/home");
     }
@@ -368,6 +408,14 @@ export default function MakeChallengePreviewScreen() {
                 <Text style={styles.lighterThoughtPrivacyNote}>
                   Private inspiration for this challenge. Your partner only receives the challenge details below.
                 </Text>
+              </CouplySectionCard>
+            )}
+
+            {isGifDiscoveryPreview && selectedGif && (
+              <CouplySectionCard variant="lilac" style={styles.gifPreviewCard}>
+                <View style={[styles.gifPreviewVisual, { backgroundColor: selectedGif.color }]}><Text style={styles.gifPreviewEmoji}>{selectedGif.emoji}</Text><Text style={styles.gifPreviewLabel}>LOCAL MOCK GIF</Text></View>
+                <View style={styles.gifPreviewCopy}><Text style={styles.gifPreviewTitle}>{selectedGif.title}</Text><Text style={styles.sectionHelper}>{selectedGif.caption}</Text></View>
+                <Pressable onPress={() => setSelectedGif(null)} accessibilityRole="button" accessibilityLabel="Remove GIF from challenge preview"><Text style={styles.gifRemoveText}>Remove</Text></Pressable>
               </CouplySectionCard>
             )}
 
@@ -530,10 +578,12 @@ export default function MakeChallengePreviewScreen() {
                 <Text style={styles.sectionHeading}>
                   {participantChoice === "both"
                     ? "What happens instead?"
-                    : "What do you get instead?"}
+                    : "What if your partner doesn't complete the challenge?"}
                 </Text>
                 <Text style={styles.sectionHelper}>
-                  If not this time, keep it gentle and fun.
+                  {participantChoice === "both"
+                    ? "If not this time, keep it gentle and fun."
+                    : "Choose a little treat for yourself if your partner doesn't complete the challenge."}
                 </Text>
 
                 <View style={styles.chipsRow}>
@@ -573,7 +623,7 @@ export default function MakeChallengePreviewScreen() {
 
                 <TextInput
                   style={styles.customTextInput}
-                  placeholder="Or write your own fallback reward…"
+                  placeholder="Or choose your own little treat..."
                   placeholderTextColor={tokens.colors.textMuted}
                   value={customFallbackText}
                   onChangeText={setCustomFallbackText}
@@ -592,24 +642,54 @@ export default function MakeChallengePreviewScreen() {
 
               {/* Summary card with task + outcome + reward */}
               <View style={styles.previewBox}>
-                <View style={styles.previewHeaderRow}>
-                  <Text style={styles.previewIcon}>
-                    {participantChoice === "both" ? "🤝" : "🌱"}
-                  </Text>
-                  <View style={styles.previewHeaderTextGroup}>
-                    <Text style={styles.previewOverline}>
-                      🌱 YOUR CHALLENGE
-                    </Text>
-                    <Text style={styles.previewChallengeTitle}>
-                      {effectiveTitle}
-                    </Text>
-                    <Text style={styles.previewTargetText}>
-                      {participantChoice === "both"
-                        ? "For both of you"
-                        : `For ${realPartnerName}`}
-                    </Text>
+                {selectedGif && (
+                  <View
+                    style={[styles.gifPreviewCard, { marginBottom: 4 }]}
+                    accessibilityLabel={selectedGif.title}
+                  >
+                    {selectedGif.previewUrl || selectedGif.mediaUrl ? (
+                      <Image
+                        source={{ uri: selectedGif.previewUrl || selectedGif.mediaUrl }}
+                        style={styles.gifPreviewVisual}
+                        resizeMode="cover"
+                        accessibilityLabel={selectedGif.title}
+                      />
+                    ) : (
+                      <View style={[styles.gifPreviewVisual, { backgroundColor: selectedGif.color }]}>
+                        <Text style={styles.gifPreviewEmoji}>{selectedGif.emoji}</Text>
+                        <Text style={styles.gifPreviewLabel}>LOCAL MOCK GIF</Text>
+                      </View>
+                    )}
+                    <View style={styles.gifPreviewCopy}>
+                      <Text style={styles.gifPreviewTitle}>{effectiveTitle}</Text>
+                      <Text style={styles.sectionHelper}>
+                        {participantChoice === "both"
+                          ? "For both of you"
+                          : `For ${realPartnerName}`}
+                      </Text>
+                    </View>
                   </View>
-                </View>
+                )}
+                {!selectedGif && (
+                  <View style={styles.previewHeaderRow}>
+                    <Text style={styles.previewIcon}>
+                      {participantChoice === "both" ? "🤝" : "🌱"}
+                    </Text>
+                    <View style={styles.previewHeaderTextGroup}>
+                      <Text style={styles.previewOverline}>
+                        🌱 YOUR CHALLENGE
+                      </Text>
+                      <Text style={styles.previewChallengeTitle}>
+                        {effectiveTitle}
+                      </Text>
+                      <Text style={styles.previewTargetText}>
+                        {participantChoice === "both"
+                          ? "For both of you"
+                          : `For ${realPartnerName}`}
+                      </Text>
+                    </View>
+                  </View>
+                )}
 
                 <View style={styles.rewardSummaryStack}>
                   {/* If completed block */}
@@ -668,14 +748,16 @@ export default function MakeChallengePreviewScreen() {
               {/* Finish Action */}
               <View style={styles.shareActionContainer}>
                 <CouplyPrimaryButton
-                  label="Send challenge"
+                  label={isGifDiscoveryPreview ? "Create local challenge preview" : "Send challenge"}
                   onPress={handleShareInvitation}
                   disabled={isSaving || isLoadingExistingReframe || Boolean(loadError)}
                   loading={isSaving || isLoadingExistingReframe}
                   style={styles.finishButton}
                 />
                 <Text style={styles.prototypeNoticeText}>
-                  {participantChoice === "both"
+                  {isGifDiscoveryPreview
+                    ? "Local only — this preview is not saved or sent."
+                    : participantChoice === "both"
                     ? "Shared with your partner in your shared space."
                     : `Sent directly to ${realPartnerName} to review quietly.`}
                 </Text>
@@ -688,14 +770,14 @@ export default function MakeChallengePreviewScreen() {
                     CHALLENGE READY
                   </Text>
                   <Text style={styles.confirmationTitle}>
-                    Challenge sent to your space
+                      {isGifDiscoveryPreview ? "Local challenge preview ready" : "Challenge sent to your space"}
                   </Text>
                   <Text style={styles.confirmationBody}>
-                    This playful invitation is now live. {realPartnerName} will see it when they open Couply.
+                      {isGifDiscoveryPreview ? "Nothing was saved or sent. Continue to the recipient preview to test acceptance and completion." : `This playful invitation is now live. ${realPartnerName} will see it when they open Couply.`}
                   </Text>
                   <View style={styles.truthfulBox}>
                     <Text style={styles.truthfulText}>
-                      Saved with completion reward and fallback reward.
+                      {isGifDiscoveryPreview ? "Mock GIF selection stays in this local preview." : "Saved with completion reward and fallback reward."}
                     </Text>
                   </View>
                   <View style={styles.confirmationActionsGroup}>
@@ -818,6 +900,23 @@ const createStyles = (theme: ThemeColors) => {
   reframeBannerCard: {
     gap: tokens.spacing.md,
   },
+  gifPreviewCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: tokens.spacing.md,
+  },
+  gifPreviewVisual: {
+    width: 72,
+    height: 72,
+    borderRadius: tokens.radii.small,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  gifPreviewEmoji: { fontSize: 30 },
+  gifPreviewLabel: { fontSize: 7, fontWeight: "800", color: tokens.colors.textSecondary },
+  gifPreviewCopy: { flex: 1, gap: 3 },
+  gifPreviewTitle: { fontSize: tokens.typeScale.bodyLarge, color: tokens.colors.text, fontWeight: "700" },
+  gifRemoveText: { color: tokens.colors.dangerText, fontSize: tokens.typeScale.caption, fontWeight: "700" },
   reframeBannerHeader: {
     flexDirection: "row",
     alignItems: "center",
