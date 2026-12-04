@@ -1,0 +1,6 @@
+description = "Run the full pre-PR audit (commit history, ci:check, and acceptance checks)"
+prompt = """
+Read and follow `.agents/skills/git-workflow/SKILL.md` and `.agents/skills/coverage-and-quality/SKILL.md`.
+Run `git log --oneline --stat origin/main..HEAD` (or `origin/dev..HEAD` when targeting `dev`), run `pnpm run ci:check`, and check whether `supabase/migrations/` changes require running SQL/Python acceptance tests.
+Notes: {{args}}
+"""

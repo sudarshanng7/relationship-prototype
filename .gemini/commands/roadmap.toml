@@ -1,0 +1,6 @@
+description = "Inspect or update milestone progress in ROADMAP.md and docs/"
+prompt = """
+Read and follow `.agents/skills/roadmap-tracker/SKILL.md`.
+Check `ROADMAP.md` (if present), `docs/`, and `.agents/COORDINATION.md` to review or update milestone progress without marking items complete before verification gates pass.
+Request: {{args}}
+"""

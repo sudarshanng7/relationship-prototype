@@ -1,0 +1,6 @@
+description = "Write, audit, or run node:test, accessibility, and SQL/Python acceptance tests"
+prompt = """
+Read and follow `.agents/skills/unit-testing/SKILL.md`.
+Write or run tests for the specified target using `node:test` (`tests/*.test.cjs`), `tests/browser/repair-accessibility.cjs`, or `tests/sql/` as appropriate.
+Target: {{args}}
+"""
