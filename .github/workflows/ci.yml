@@ -25,7 +25,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Check pnpm config
-        run: pnpm run check:config
+        run: node scripts/check-pnpm-config.cjs
 
       - name: Lint
         run: pnpm run lint
