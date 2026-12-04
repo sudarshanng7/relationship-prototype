@@ -1,0 +1,6 @@
+description = "Stage and commit current work as micro-atomic Conventional Commits"
+prompt = """
+Read and follow `.agents/skills/git-workflow/SKILL.md`.
+Inspect `git status -sb` and `git diff`, split staged changes into micro-atomic Conventional Commits (`<type>(<scope>): <imperative summary>`), and ensure protected branch rules are respected.
+Additional instructions: {{args}}
+"""

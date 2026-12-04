@@ -1,0 +1,6 @@
+description = "Generate or audit TSDoc/JSDoc inline documentation for modified symbols"
+prompt = """
+Read and follow `.agents/skills/code-doc-generator/SKILL.md`.
+Audit modified/new exported TS/TSX symbols in `src/` (or the specified target), add or refine TSDoc/JSDoc, and verify with `pnpm run lint` and `pnpm run typecheck`.
+Target: {{args}}
+"""

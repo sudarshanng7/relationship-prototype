@@ -1,0 +1,6 @@
+description = "Run quality gates (config, lint, typecheck, node:test, and drift checks)"
+prompt = """
+Read and follow `.agents/skills/coverage-and-quality/SKILL.md`.
+Run `pnpm run ci:check` (or the requested subset) and report pass/fail results concisely.
+Focus: {{args}}
+"""

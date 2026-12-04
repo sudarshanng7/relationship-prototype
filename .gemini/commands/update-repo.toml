@@ -1,0 +1,6 @@
+description = "Sync REPO_INDEX.md, verify agent config parity, and update repo docs"
+prompt = """
+Read and follow `.agents/skills/repo-updater/SKILL.md`.
+Run `pnpm run index:sync && pnpm run index:check`, run `pnpm run agents:check`, and update `README.md` or `ROADMAP.md` if needed.
+Scope: {{args}}
+"""

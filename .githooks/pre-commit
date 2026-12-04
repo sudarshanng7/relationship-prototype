@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Blocks accidental direct commits to protected branches (`main` and `dev`).
+# Override only for intentional owner merges via: ALLOW_PROTECTED_COMMIT=1 git commit ...
+set -euo pipefail
+
+if [ "${ALLOW_PROTECTED_COMMIT:-0}" = "1" ]; then
+  exit 0
+fi
+
+branch="$(git rev-parse --abbrev-ref HEAD)"
+if [ "$branch" = "main" ] || [ "$branch" = "dev" ]; then
+  echo "[pre-commit] ERROR: Direct commits to protected branch '$branch' are forbidden." >&2
+  echo "[pre-commit] Create a feature branch: git checkout -b <type>/<scope>-<slug>" >&2
+  exit 1
+fi

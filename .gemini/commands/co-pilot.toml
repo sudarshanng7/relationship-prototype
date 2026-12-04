@@ -1,0 +1,6 @@
+description = "Enter opt-in Co-pilot teaching mode where the owner writes the code"
+prompt = """
+Read and follow `.agents/skills/co-pilot-mode/SKILL.md`.
+Announce "Co-pilot mode on for {{args}}" and guide the owner step-by-step without writing the full implementation unless explicitly asked.
+Task: {{args}}
+"""

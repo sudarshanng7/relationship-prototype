@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Auto-pushes feature-branch commits so completed work is never trapped locally.
+# Disable temporarily via: AUTO_PUSH_ON_COMMIT=0 git commit ...
+set -euo pipefail
+
+if [ "${AUTO_PUSH_ON_COMMIT:-1}" = "0" ]; then
+  exit 0
+fi
+
+branch="$(git rev-parse --abbrev-ref HEAD)"
+if [ "$branch" = "main" ] || [ "$branch" = "dev" ] || [ "$branch" = "HEAD" ]; then
+  exit 0
+fi
+
+if git push -u origin "$branch" >/dev/null 2>&1; then
+  echo "[post-commit] Auto-pushed $branch to origin."
+else
+  echo "[post-commit] Warning: auto-push failed (offline or auth issue). Push manually: git push -u origin $branch" >&2
+fi
