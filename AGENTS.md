@@ -85,3 +85,25 @@ Engineering rules:
 
 For ROS-03C changes, read the current engineering handoff
 and the relevant docs/events/ros-03c-review documents.
+
+---
+
+## Multi-Agent Governance, Skills & Workflow (Gemini / Antigravity + OpenAI Codex)
+
+- **Index-First Discovery**: Read [REPO_INDEX.md](REPO_INDEX.md) **first** before exploring the repo (never run full-repo `find`, `ls -R`, or repo-wide `grep`). Refresh with `node scripts/ci/generate-repo-index.mjs` after adding/removing routes, modules, migrations, or skills.
+- **Multi-Agent Coordination**: Read [.agents/COORDINATION.md](.agents/COORDINATION.md) and GitHub issue labels before starting work. Claim issues with `status:in-progress` + `agent:gemini` or `agent:codex`, and respect disjoint file ownership.
+- **Git & Micro-Atomic Commits**:
+  - Activate hooks once per clone: `git config core.hooksPath .githooks`.
+  - Branch off the active integration branch (`dev` once created, or `main` if `dev` is not yet enabled — confirm with owner). Never commit directly to `main` or `dev`.
+  - Commit **one logical unit per commit** (1 hook/helper, 1 component slice, 1 migration, 1 test block, 1 doc update) using Conventional Commits (`<type>(<scope>): <summary>`). `.githooks/post-commit` auto-pushes feature branches.
+  - Open PRs linked with `Closes #<id>` / `Part of #<id>` and swap `status:in-progress` -> `status:in-review`. Final merge to `main` is strictly owner-only.
+- **Verification Gates** (run before every PR):
+  - `pnpm run check:config`
+  - `pnpm run lint` (`expo lint`)
+  - `pnpm run typecheck` (`tsc --noEmit`)
+  - `pnpm test` (`node --test tests/*.test.cjs`)
+  - `node scripts/ci/generate-repo-index.mjs --check`
+  - `node scripts/ci/sync-agent-config.mjs --check`
+- **Inline Documentation**: Document every exported TS/TSX type, interface, hook, function, and component with TSDoc/JSDoc ([`code-doc-generator`](.agents/skills/code-doc-generator/SKILL.md)).
+- **Co-pilot Mode (Opt-In)**: Normal mode (agent implements) is the default. Co-pilot mode ([`co-pilot-mode`](.agents/skills/co-pilot-mode/SKILL.md)) turns ON only when the owner says `"co-pilot mode"`, runs `/co-pilot <task>`, or the issue carries `mode:co-pilot`.
+- **Skills Discovery**: All shared skills live in `.agents/skills/*/SKILL.md` and are discovered on demand.

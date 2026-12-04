@@ -1,0 +1,6 @@
+# OpenAI Codex project configuration
+# Codex automatically reads AGENTS.md and discovers skills in .agents/skills/.
+
+[mcp_servers.context7]
+command = "npx"
+args = ["-y", "@upstash/context7-mcp"]
