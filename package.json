@@ -47,6 +47,7 @@
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.cjs",
+    "test:acceptance:static": "python3 -B scripts/ros03c_acceptance.py --json && python3 -B -m unittest tests/test_ros03c_acceptance.py",
     "check:config": "node scripts/check-pnpm-config.cjs",
     "index:sync": "node scripts/ci/generate-repo-index.mjs",
     "index:check": "node scripts/ci/generate-repo-index.mjs --check",
