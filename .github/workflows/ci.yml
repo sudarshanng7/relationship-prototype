@@ -36,6 +36,9 @@ jobs:
       - name: Run Node unit & harness tests
         run: pnpm test
 
+      - name: Run static ROS-03C Python acceptance checks
+        run: pnpm run test:acceptance:static
+
       - name: Check REPO_INDEX and agent config parity
         run: |
           pnpm run index:check
