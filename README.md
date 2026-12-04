@@ -170,3 +170,28 @@ runtime/storage isolation. Finding 5's runtime-preservation incident remains
 unresolved; no existing development stack should be reused or inspected as a
 shortcut. See the current [engineering handoff](docs/engineering/ROS-03C-handoff.md)
 and the [Finding 12 report](docs/events/ros-03c-review/ROS-03C-finding12-implementation.md).
+
+## Scripts, Git Hooks & Multi-Agent Workflow
+
+Activate the repository's git hooks once per local clone (blocks accidental direct commits to `main`/`dev`, enforces Conventional Commits, and auto-pushes feature branches):
+
+```sh
+git config core.hooksPath .githooks
+```
+
+Key `package.json` verification scripts:
+
+- `pnpm run lint` — ESLint 9 flat config (`expo lint`)
+- `pnpm run typecheck` — strict TypeScript check (`tsc --noEmit`)
+- `pnpm test` — Node unit & harness test suite (`node --test tests/*.test.cjs`)
+- `pnpm run test:acceptance:static` — offline ROS-03C manifest & Python unit tests
+- `pnpm run index:sync` / `pnpm run index:check` — regenerate or verify [REPO_INDEX.md](REPO_INDEX.md)
+- `pnpm run agents:check` — verify Gemini, Codex, Claude, and shared `.agents/skills/` parity
+- `pnpm run ci:check` — full local pre-PR verification gate
+
+Project rules, shared agent skills, coordination ledger, and feature/architecture plans live in:
+
+- [AGENTS.md](AGENTS.md) — product guardrails, Expo rules, and multi-agent workflow
+- [REPO_INDEX.md](REPO_INDEX.md) — auto-generated index of routes, modules, migrations, tests, and skills
+- [ROADMAP.md](ROADMAP.md) — architecture decoupling (`ts-supabase`, `rn-paper`) and `TestBranch` re-integration plan
+- [.agents/COORDINATION.md](.agents/COORDINATION.md) — active multi-agent claim ledger
