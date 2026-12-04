@@ -45,7 +45,13 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "check:config": "node scripts/check-pnpm-config.cjs"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.cjs",
+    "check:config": "node scripts/check-pnpm-config.cjs",
+    "index:sync": "node scripts/ci/generate-repo-index.mjs",
+    "index:check": "node scripts/ci/generate-repo-index.mjs --check",
+    "agents:check": "node scripts/ci/sync-agent-config.mjs --check",
+    "ci:check": "pnpm run check:config && pnpm run lint && pnpm run typecheck && pnpm test && pnpm run index:check && pnpm run agents:check"
   },
   "private": true,
   "packageManager": "pnpm@12.5.1"
