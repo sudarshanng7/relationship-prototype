@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Enforces Conventional Commit headers: <type>(<scope>): <imperative summary>
+set -euo pipefail
+
+msg_file="${1:-}"
+if [ -z "$msg_file" ] || [ ! -f "$msg_file" ]; then
+  exit 0
+fi
+
+first_line="$(head -n 1 "$msg_file" | tr -d '\r')"
+
+if [[ "$first_line" =~ ^(Merge|Revert)[[:space:]] ]]; then
+  exit 0
+fi
+
+pattern='^(feat|fix|refactor|test|docs|perf|style|build|ci|chore|release)\([a-z0-9,._/-]+\)!?: .{3,100}$'
+if [[ ! "$first_line" =~ $pattern ]]; then
+  echo "[commit-msg] ERROR: Commit message must follow Conventional Commits with an explicit scope:" >&2
+  echo "  <type>(<scope>): <imperative summary>" >&2
+  echo "  Received: $first_line" >&2
+  echo "  Allowed types: feat, fix, refactor, test, docs, perf, style, build, ci, chore, release" >&2
+  exit 1
+fi
