@@ -11,6 +11,7 @@ import { WhatHelpedBefore } from "@/components/WhatHelpedBefore";
 import { HelpfulnessQuestion } from "@/components/HelpfulnessQuestion";
 import { ThemeColors, useTheme } from "@/context/ThemeContext";
 import { useUserIdentity } from "@/context/UserIdentityContext";
+import { useCoupleMembershipGuard } from "@/hooks/useCoupleMembershipGuard";
 import { supabase } from "@/lib/supabase";
 import { formatCategory, getCanonicalEventHeading } from "@/lib/event-heading";
 import {
@@ -35,7 +36,7 @@ import {
 } from "@/lib/repair-memory";
 import { resolveEventBackNavigation } from "@/lib/spaces-summary";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -98,7 +99,18 @@ export default function EventDetailScreen() {
   const [statusMessage, setStatusMessage] = useState("Loading...");
   const [showRepairMethods, setShowRepairMethods] = useState(false);
 
-  const { displayName, partnerName, partnerRef } = useUserIdentity();
+  const { displayName, partnerName, partnerRef, coupleId } = useUserIdentity();
+
+  const handleEventMembershipRevoked = useCallback(() => {
+    setEvent(null);
+    setStatusMessage("This shared moment is no longer available.");
+  }, []);
+
+  useCoupleMembershipGuard({
+    expectedCoupleId: coupleId,
+    onMembershipRevoked: handleEventMembershipRevoked,
+    enabled: Boolean(event && coupleId),
+  });
 
   const [showSharingControls, setShowSharingControls] = useState(false);
   const [sharedTopicInput, setSharedTopicInput] = useState("");
@@ -130,7 +142,6 @@ export default function EventDetailScreen() {
   const [showWhatHelpedBefore, setShowWhatHelpedBefore] = useState(false);
   const [showHelpfulnessQuestion, setShowHelpfulnessQuestion] = useState(false);
   const [repairMemoryDismissed, setRepairMemoryDismissed] = useState(false);
-  const { coupleId } = useUserIdentity();
 
   useEffect(() => {
     loadEvent();
@@ -1334,12 +1345,17 @@ export default function EventDetailScreen() {
                         {!repairWorkflow.mySettlement ||
                         isEditingSettlement ? (
                           <View style={{ gap: 10 }}>
-                            <View style={styles.checkInChoicesStack}>
+                            <View
+                              style={styles.checkInChoicesStack}
+                              accessibilityRole="radiogroup"
+                              accessibilityLabel="Where are you with this moment?"
+                            >
                               <CouplyChoiceCard
                                 title="🌿 I feel ready to leave this here"
                                 description="Ready to gently set this moment down"
                                 selected={draftSettlementCode === "ready"}
                                 onPress={() => setDraftSettlementCode("ready")}
+                                accessibilityRole="radio"
                                 accessibilityLabel="I feel ready to leave this here: Ready to gently set this moment down"
                               />
                               <CouplyChoiceCard
@@ -1351,6 +1367,7 @@ export default function EventDetailScreen() {
                                 onPress={() =>
                                   setDraftSettlementCode("reconnecting")
                                 }
+                                accessibilityRole="radio"
                                 accessibilityLabel="The issue feels settled, but I’m still reconnecting"
                               />
                               <CouplyChoiceCard
@@ -1360,6 +1377,7 @@ export default function EventDetailScreen() {
                                 onPress={() =>
                                   setDraftSettlementCode("need_time")
                                 }
+                                accessibilityRole="radio"
                                 accessibilityLabel="I need more time: More space or care is needed before closing this"
                               />
                             </View>
@@ -1590,6 +1608,19 @@ export default function EventDetailScreen() {
                                     {takeawayNote.length} / 500
                                   </Text>
                                 </View>
+
+                                {repairWorkflow.actionError ? (
+                                  <View style={styles.statusBanner}>
+                                    <Text
+                                      style={[
+                                        styles.statusBannerText,
+                                        { color: tokens.colors.dangerText },
+                                      ]}
+                                    >
+                                      {repairWorkflow.actionError}
+                                    </Text>
+                                  </View>
+                                ) : null}
 
                                 <View style={styles.takeawayActionsRow}>
                                   <CouplyPrimaryButton

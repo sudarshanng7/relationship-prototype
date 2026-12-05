@@ -470,7 +470,12 @@ export function CouplyChoiceCard({
         accessibilityLabel ||
         (description ? `${title}: ${description}` : title)
       }
-      accessibilityState={{ selected, disabled }}
+      accessibilityState={
+        accessibilityRole === "radio"
+          ? { checked: selected, selected, disabled }
+          : { selected, disabled }
+      }
+      aria-checked={accessibilityRole === "radio" ? selected : undefined}
       disabled={disabled}
     >
       <View style={styles.choiceCardContent}>

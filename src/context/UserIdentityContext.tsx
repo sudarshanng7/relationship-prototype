@@ -1,3 +1,4 @@
+import { useCoupleMembershipGuard } from "@/hooks/useCoupleMembershipGuard";
 import { supabase } from "@/lib/supabase";
 import React, {
   createContext,
@@ -140,6 +141,18 @@ export function UserIdentityProvider({ children }: { children: ReactNode }) {
       subscription.unsubscribe();
     };
   }, [fetchIdentity]);
+
+  const handleMembershipRevoked = useCallback(() => {
+    setCoupleId(null);
+    setPartnerConnected(false);
+    setPartnerName(null);
+  }, []);
+
+  useCoupleMembershipGuard({
+    expectedCoupleId: coupleId,
+    onMembershipRevoked: handleMembershipRevoked,
+    enabled: Boolean(userId && coupleId),
+  });
 
   const greetingName = displayName || "there";
   const partnerRef = partnerName || "your partner";

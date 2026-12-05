@@ -207,7 +207,7 @@ export function RepairMemorySuggestion({
             style={[styles.sharedTopicText, { color: theme.secondaryText }]}
             numberOfLines={2}
           >
-            "{primary.sharedTopic}"
+            &ldquo;{primary.sharedTopic}&rdquo;
           </Text>
         ) : null}
       </View>

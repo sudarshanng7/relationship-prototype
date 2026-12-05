@@ -254,7 +254,7 @@ export function WhatHelpedBefore({
               <Text
                 style={[styles.reflectionText, { color: theme.primaryText }]}
               >
-                "{privateReflection}"
+                &ldquo;{privateReflection}&rdquo;
               </Text>
             </View>
           ) : null}
@@ -292,7 +292,7 @@ export function WhatHelpedBefore({
                     { color: theme.primaryText },
                   ]}
                 >
-                  "{sharedTakeaway.takeawayNote}"
+                  &ldquo;{sharedTakeaway.takeawayNote}&rdquo;
                 </Text>
               ) : null}
             </View>

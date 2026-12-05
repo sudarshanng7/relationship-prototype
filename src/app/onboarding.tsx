@@ -794,7 +794,7 @@ export default function OnboardingScreen() {
                     </Text>
                   </View>
                   <Text style={styles.helperText}>
-                    What helps when you're overwhelmed, tired, or quiet.
+                    What helps when you&rsquo;re overwhelmed, tired, or quiet.
                   </Text>
                   <TextInput
                     style={styles.textArea}

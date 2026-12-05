@@ -312,8 +312,12 @@ export function useRepairWorkflow({
   useEffect(() => {
     isMountedRef.current = true;
     if (eventId && currentUserId) {
-      setLoading(true);
-      refetchRepairData();
+      void Promise.resolve().then(() => {
+        if (isMountedRef.current) {
+          setLoading(true);
+          void refetchRepairData();
+        }
+      });
     }
     return () => {
       isMountedRef.current = false;

@@ -11,6 +11,7 @@ import {
 import { ThemeColors, useTheme } from "@/context/ThemeContext";
 import { useRepairPreview } from "@/context/RepairPreviewContext";
 import { useUserIdentity } from "@/context/UserIdentityContext";
+import { useCoupleMembershipGuard } from "@/hooks/useCoupleMembershipGuard";
 import { supabase } from "@/lib/supabase";
 import {
   fetchCanonicalMineReflections,
@@ -66,7 +67,9 @@ export default function EventsScreen() {
 
   const mountedRef = useRef(true);
   const coupleIdRef = useRef<string | null>(null);
-  coupleIdRef.current = coupleId;
+  useEffect(() => {
+    coupleIdRef.current = coupleId;
+  }, [coupleId]);
   const hasLoadedOnceRef = useRef(false);
   const isFetchingEventsRef = useRef(false);
   const pendingRefetchRef = useRef(false);
@@ -199,7 +202,25 @@ export default function EventsScreen() {
   );
 
   const loadEventsRef = useRef(loadEvents);
-  loadEventsRef.current = loadEvents;
+  useEffect(() => {
+    loadEventsRef.current = loadEvents;
+  }, [loadEvents]);
+
+  const handleMembershipRevoked = useCallback(() => {
+    if (!mountedRef.current) return;
+    setCoupleId(null);
+    setEvents([]);
+    if (channelRef.current) {
+      void supabase.removeChannel(channelRef.current);
+      channelRef.current = null;
+    }
+  }, []);
+
+  useCoupleMembershipGuard({
+    expectedCoupleId: coupleId,
+    onMembershipRevoked: handleMembershipRevoked,
+    enabled: Boolean(coupleId),
+  });
 
   const loadMineReflections = useCallback(async (userId: string) => {
     const { data, error } = await fetchCanonicalMineReflections(
@@ -211,7 +232,9 @@ export default function EventsScreen() {
     }
   }, []);
   const loadMineReflectionsRef = useRef(loadMineReflections);
-  loadMineReflectionsRef.current = loadMineReflections;
+  useEffect(() => {
+    loadMineReflectionsRef.current = loadMineReflections;
+  }, [loadMineReflections]);
 
   const loadPage = useCallback(async (silent = false) => {
     if (!silent && mountedRef.current) {
