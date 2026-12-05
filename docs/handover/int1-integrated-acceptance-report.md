@@ -59,3 +59,29 @@
 The working tree on `feature/annoyance-gif-partner-lifecycle` is clean of secrets and temporary build/test artifacts (`.env.local`, `dist/`, `test-results/` are gitignored) and ready for structured commit staging upon explicit product-owner approval:
 - Full file-by-file staging inventory is documented in [docs/handover/git-integration-status.md](file:///home/kaivlya/projects/relationship-prototype/docs/handover/git-integration-status.md) (Section 5).
 - Full feature-by-feature acceptance matrix is documented in [docs/handover/integrated-feature-acceptance-matrix.md](file:///home/kaivlya/projects/relationship-prototype/docs/handover/integrated-feature-acceptance-matrix.md).
+
+---
+
+## 5. INT.2 Synchronization & Authoritative Branch Record (2026-12-05)
+
+- **Authoritative Remote Branch URL:** https://github.com/sudarshanng7/relationship-prototype/tree/feature/annoyance-gif-partner-lifecycle
+- **Base Commit Prior to INT.2:** `06bd64fa73ab7ae9d9afc937a02f44f6c2754e1e`
+- **Structured Commits Created & Pushed (Normal Non-Force Push):**
+  1. `1505c62` — `feat(db): add GIF, Garden discovery, and D.1-D.3 security hardening migrations` *(8 additive migrations; 39-migration chain)*
+  2. `4d4712b` — `feat(garden): complete oak lifecycle, parallel ecology, auto-discovery, and important-date integration` *(16 files)*
+  3. `03d7efe` — `feat(gif): integrate authenticated KLIPY Edge Function proxy and real-GIF partner challenge lifecycle` *(11 files)*
+  4. `dc5b32d` — `fix(privacy,a11y,ts): add membership-loss revalidation, accessible repair radios, and zero-error TypeScript stabilization` *(12 files)*
+  5. `6371bbf` — `ci(verify): add offline GitHub Actions CI, PR/issue templates, health check, and regression updates` *(9 files)*
+  6. `3372875` — `docs(handover): add database audit, 37-branch genealogy, selective integration plan, and INT.1 acceptance reports` *(9 files)*
+- **Annotated Integration-Candidate Checkpoint Tag:** `pg-integration-candidate-v1` (created after verification and pushed to `origin`).
+- **Verification of Committed Tree:**
+  - `NODE_OPTIONS=--max-old-space-size=4096 npx tsc --noEmit`: **0 errors**
+  - Stabilized ESLint gate: **0 errors**
+  - `node scripts/check-pnpm-config.cjs`: **PASS**
+  - Garden World & Challenge Lifecycle regression suites: **176 / 176 PASS**
+  - Isolated `git archive HEAD` verification: **39** migrations, `klipy-gif-proxy`, `knowledge/mvp-coverage/categories.json` present; `.env.local` and `dist/` excluded.
+- **GitHub Actions CI Note:** `gh` CLI is not installed in the local workspace; `.github/workflows/ci.yml` is configured for PRs targeting `main` and `feature/annoyance-gif-partner-lifecycle` (and pushes to `main`), and all CI-equivalent commands passed locally with 0 errors.
+- **Remaining Remote Prerequisites (Requires Explicit Approval):**
+  - Rotate historical KLIPY API key and set server-side `KLIPY_API_KEY` secret in remote Supabase.
+  - Apply all 39 migrations to remote Supabase (`supabase db push`) and deploy `supabase functions deploy klipy-gif-proxy`.
+  - Complete physical iOS/Android EAS build acceptance before creating the final release freeze tag.
