@@ -87,6 +87,8 @@ export type HomeActivityKind =
   | "reflection"
   | "empty";
 
+import { MOCK_GIFS } from "./gif-discovery";
+
 export interface HomeActivityCandidate {
   key: string;
   kind: HomeActivityKind;
@@ -94,6 +96,14 @@ export interface HomeActivityCandidate {
   targetEventId?: string;
   coupleId: string;
   actorId: string | null;
+  gif?: {
+    id: string;
+    title: string;
+    mediaUrl?: string;
+    previewUrl?: string;
+    emoji: string;
+    color: string;
+  } | null;
   occurredAt: string;
   priority: number;
   actionable: boolean;
@@ -162,6 +172,10 @@ export interface HomeSharedChallenge {
   challenge_participant?: "me" | "partner" | "both" | null;
   challenge_timeframe?: string | null;
   challenge_reward?: string | null;
+  gif_id?: string | null;
+  gif_media_url?: string | null;
+  gif_preview_url?: string | null;
+  gif_title?: string | null;
   reframe_tone?: string | null;
   reframe_text?: string | null;
   include_reframe_with_partner?: boolean | null;
@@ -942,11 +956,27 @@ export function deriveWhatMattersNowActivity(
         actionable: true,
         attentionMode: "actionable",
         route: destinationRoute,
-        overline: "🌱 SOMETHING TOGETHER",
-        title: `${partnerLabel} shared a challenge with you`,
+        overline: "A LITTLE CHALLENGE",
+        title: "Your partner sent a little challenge",
         body: bodyText,
         actionLabel: "Take a look",
-        icon: "🌱",
+        icon: "✨",
+        gif:
+          ch.gif_id || ch.gif_media_url || ch.gif_preview_url
+            ? (() => {
+                const mockMatch = ch.gif_id
+                  ? MOCK_GIFS.find((g) => g.id === ch.gif_id)
+                  : undefined;
+                return {
+                  id: ch.gif_id || ch.id,
+                  title: ch.gif_title || mockMatch?.title || "Selected GIF",
+                  mediaUrl: ch.gif_media_url || undefined,
+                  previewUrl: ch.gif_preview_url || undefined,
+                  color: mockMatch?.color || "#E8D5FF",
+                  emoji: mockMatch?.emoji || "🎞️",
+                };
+              })()
+            : null,
       });
     }
   }
@@ -1014,11 +1044,27 @@ export function deriveWhatMattersNowActivity(
         actionable: true,
         attentionMode: "actionable",
         route: destinationRoute,
-        overline: "🌿 SOMETHING MOVED FORWARD",
+        overline: "SOMETHING MOVED FORWARD",
         title: `${partnerLabel} is in`,
         body: bodyText,
         actionLabel: "See the challenge",
         icon: "🌿",
+        gif:
+          ch.gif_id || ch.gif_media_url || ch.gif_preview_url
+            ? (() => {
+                const mockMatch = ch.gif_id
+                  ? MOCK_GIFS.find((g) => g.id === ch.gif_id)
+                  : undefined;
+                return {
+                  id: ch.gif_id || ch.id,
+                  title: ch.gif_title || mockMatch?.title || "Selected GIF",
+                  mediaUrl: ch.gif_media_url || undefined,
+                  previewUrl: ch.gif_preview_url || undefined,
+                  color: mockMatch?.color || "#E8D5FF",
+                  emoji: mockMatch?.emoji || "🎞️",
+                };
+              })()
+            : null,
       });
     }
   }

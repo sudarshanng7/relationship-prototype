@@ -12,13 +12,17 @@ import { useChallengePreview } from "@/context/ChallengePreviewContext";
 import { useUserIdentity } from "@/context/UserIdentityContext";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect, useMemo, useState } from "react";
+import { useCoupleMembershipGuard } from "@/hooks/useCoupleMembershipGuard";
 import { supabase } from "@/lib/supabase";
 import {
   completeAnnoyanceChallenge,
   resolveChallengeOutcome,
   fetchChallengeMemories,
+  fetchSharedAnnoyanceChallengeById,
+  respondToAnnoyanceChallenge,
   type ChallengeMemoryRow,
 } from "@/lib/annoyance-reframe";
+import { MOCK_GIFS } from "@/lib/gif-discovery";
 import {
   Image,
   Pressable,
@@ -134,8 +138,14 @@ export default function ChallengeLifecyclePreviewScreen() {
       ? activeInvitation.partnerName || partnerRef || "your partner"
       : partnerRef;
 
+  const [persistedIdea, setPersistedIdea] = useState<string>("");
+  const [persistedParticipant, setPersistedParticipant] = useState<"me" | "partner" | "both" | null>(null);
+  const [persistedReward, setPersistedReward] = useState<string>("");
+
   const passedIdea =
-    shouldUseActiveInvitation && activeInvitation
+    persistedIdea.trim().length > 0
+      ? persistedIdea.trim()
+      : shouldUseActiveInvitation && activeInvitation
       ? activeInvitation.idea.trim()
       : typeof params.idea === "string"
       ? params.idea.trim()
@@ -147,7 +157,9 @@ export default function ChallengeLifecyclePreviewScreen() {
     : "A warm pause together";
 
   const displayParticipant =
-    shouldUseActiveInvitation && activeInvitation
+    persistedParticipant
+      ? persistedParticipant
+      : shouldUseActiveInvitation && activeInvitation
       ? activeInvitation.participant
       : params.participant === "both"
       ? "both"
@@ -168,8 +180,9 @@ export default function ChallengeLifecyclePreviewScreen() {
       ? params.reward
       : "";
 
+  const effectiveRewardText = persistedReward.trim() || rawReward.trim();
   const displayReward =
-    rawReward.trim().length > 0 ? rawReward : "No reward — just the moment";
+    effectiveRewardText.length > 0 ? effectiveRewardText : "No reward — just the moment";
 
   const rawFallback =
     shouldUseActiveInvitation && activeInvitation
@@ -178,8 +191,22 @@ export default function ChallengeLifecyclePreviewScreen() {
       ? params.fallbackReward
       : "";
 
+  const [isResponding, setIsResponding] = useState(false);
+  const [responseError, setResponseError] = useState<string | null>(null);
   const [persistedFallbackReward, setPersistedFallbackReward] = useState<string>(rawFallback || "");
   const effectiveFallbackReward = persistedFallbackReward || rawFallback || "";
+  const [persistedGif, setPersistedGif] = useState<{
+    id: string;
+    title: string;
+    mediaUrl?: string;
+    previewUrl?: string;
+    color: string;
+    emoji: string;
+  } | null>(null);
+  const effectiveGif =
+    shouldUseActiveInvitation && activeInvitation?.gif
+      ? activeInvitation.gif
+      : persistedGif;
 
   const displayIcon = passedIdea ? getDisplayIcon(passedIdea) : "☕";
 
@@ -230,6 +257,23 @@ export default function ChallengeLifecyclePreviewScreen() {
   const [customMemoryNote, setCustomMemoryNote] = useState<string>("");
   const [persistedMemories, setPersistedMemories] = useState<ChallengeMemoryRow[]>([]);
   const [isSubmittingCompletion, setIsSubmittingCompletion] = useState(false);
+  const [gifLoadFailed, setGifLoadFailed] = useState(false);
+  const [persistedCoupleId, setPersistedCoupleId] = useState<string | null>(null);
+  const [accessUnavailable, setAccessUnavailable] = useState(false);
+
+  function handleChallengeAccessRevoked() {
+    setAccessUnavailable(true);
+    setPersistedIdea("");
+    setPersistedGif(null);
+    setPersistedMemories([]);
+    setPersistedCoupleId(null);
+  }
+
+  useCoupleMembershipGuard({
+    expectedCoupleId: persistedCoupleId,
+    onMembershipRevoked: handleChallengeAccessRevoked,
+    enabled: Boolean(params.id && persistedCoupleId),
+  });
 
   // If viewing a real persisted challenge, fetch its real status, outcome and existing memories
   useEffect(() => {
@@ -240,24 +284,78 @@ export default function ChallengeLifecyclePreviewScreen() {
       try {
         const { data: reframe } = await supabase
           .from("annoyance_reframes")
-          .select("id, status, fallback_reward, challenge_outcome, completed_at, completed_by")
+          .select("id, couple_id, author_id, status, challenge_idea, challenge_participant, challenge_timeframe, challenge_reward, reframe_text, reframe_tone, include_reframe_with_partner, fallback_reward, challenge_outcome, completed_at, completed_by, gif_provider, gif_id, gif_slug, gif_media_url, gif_preview_url, gif_title")
           .eq("id", params.id)
           .maybeSingle();
 
-        if (reframe && isMounted) {
-          if (reframe.fallback_reward) {
-            setPersistedFallbackReward(reframe.fallback_reward);
+        let resolvedReframe: any = reframe;
+        if (!resolvedReframe && params.id) {
+          const { data: sharedReframe } = await fetchSharedAnnoyanceChallengeById(
+            supabase,
+            params.id as string,
+          );
+          resolvedReframe = sharedReframe;
+        }
+
+        if (!resolvedReframe && isMounted) {
+          handleChallengeAccessRevoked();
+          return;
+        }
+
+        if (resolvedReframe && isMounted) {
+          setAccessUnavailable(false);
+          if (resolvedReframe.couple_id) {
+            setPersistedCoupleId(resolvedReframe.couple_id);
           }
-          if (reframe.challenge_outcome === "not_this_time") {
+          const {
+            data: { user: authUser },
+          } = await supabase.auth.getUser();
+          if (resolvedReframe.author_id && authUser?.id) {
+            setPerspective(
+              resolvedReframe.author_id === authUser.id
+                ? "creator"
+                : "recipient",
+            );
+          }
+          if (resolvedReframe.challenge_idea) {
+            setPersistedIdea(resolvedReframe.challenge_idea);
+          }
+          if (resolvedReframe.challenge_participant) {
+            setPersistedParticipant(resolvedReframe.challenge_participant);
+          }
+          if (resolvedReframe.challenge_reward) {
+            setPersistedReward(resolvedReframe.challenge_reward);
+          }
+          if (resolvedReframe.fallback_reward) {
+            setPersistedFallbackReward(resolvedReframe.fallback_reward);
+          }
+          if (
+            resolvedReframe.gif_id ||
+            resolvedReframe.gif_media_url ||
+            resolvedReframe.gif_preview_url
+          ) {
+            const mockMatch = resolvedReframe.gif_id
+              ? MOCK_GIFS.find((g) => g.id === resolvedReframe.gif_id)
+              : undefined;
+            setPersistedGif({
+              id: resolvedReframe.gif_id || resolvedReframe.id,
+              title: resolvedReframe.gif_title || mockMatch?.title || "Selected GIF",
+              mediaUrl: resolvedReframe.gif_media_url || undefined,
+              previewUrl: resolvedReframe.gif_preview_url || undefined,
+              color: mockMatch?.color || "#E8D5FF",
+              emoji: mockMatch?.emoji || "🎞️",
+            });
+          }
+          if (resolvedReframe.challenge_outcome === "not_this_time") {
             setIsNotThisTime(true);
             setIsCompleted(false);
-          } else if (reframe.completed_at || reframe.challenge_outcome === "completed") {
+          } else if (resolvedReframe.completed_at || resolvedReframe.challenge_outcome === "completed") {
             setIsCompleted(true);
             setIsNotThisTime(false);
             setResponseState("in");
-          } else if (reframe.status === "resolved") {
+          } else if (resolvedReframe.status === "resolved") {
             setResponseState("in");
-          } else if (reframe.status === "dismissed") {
+          } else if (resolvedReframe.status === "dismissed") {
             setResponseState("not_today");
           }
         }
@@ -297,7 +395,22 @@ export default function ChallengeLifecyclePreviewScreen() {
     }
   }
 
-  function handleAccept() {
+  async function handleAccept() {
+    if (isResponding) return;
+    setResponseError(null);
+    if (params.id) {
+      setIsResponding(true);
+      const { success, error } = await respondToAnnoyanceChallenge(
+        supabase,
+        params.id as string,
+        "accept",
+      );
+      setIsResponding(false);
+      if (!success) {
+        setResponseError(error?.message || "Could not accept challenge. Please try again.");
+        return;
+      }
+    }
     setResponseState("in");
     if (shouldUseActiveInvitation) {
       updateInvitationStatus("accepted");
@@ -318,7 +431,22 @@ export default function ChallengeLifecyclePreviewScreen() {
     }
   }
 
-  function handleDecline() {
+  async function handleDecline() {
+    if (isResponding) return;
+    setResponseError(null);
+    if (params.id) {
+      setIsResponding(true);
+      const { success, error } = await respondToAnnoyanceChallenge(
+        supabase,
+        params.id as string,
+        "dismiss",
+      );
+      setIsResponding(false);
+      if (!success) {
+        setResponseError(error?.message || "Could not decline challenge. Please try again.");
+        return;
+      }
+    }
     setResponseState("not_today");
     if (shouldUseActiveInvitation) {
       updateInvitationStatus("declined");
@@ -432,7 +560,21 @@ export default function ChallengeLifecyclePreviewScreen() {
           />
 
           {/* Purpose notice (Preview only) */}
-          {!isSharedChallenge && (
+          {accessUnavailable && Boolean(params.id) ? (
+            <CouplySectionCard variant="muted" style={styles.purposeCard}>
+              <Text style={styles.purposeOverline}>CHALLENGE UNAVAILABLE</Text>
+              <Text style={styles.purposeBody}>
+                This shared challenge is no longer available to your account.
+              </Text>
+              <CouplyQuietButton
+                label="Return to Home"
+                variant="soft"
+                onPress={() => router.replace("/home")}
+              />
+            </CouplySectionCard>
+          ) : null}
+
+          {!accessUnavailable && !isSharedChallenge && (
             <CouplySectionCard variant="muted" style={styles.purposeCard}>
               <Text style={styles.purposeOverline}>
                 INVITATION EXPERIENCE PREVIEW
@@ -484,7 +626,7 @@ export default function ChallengeLifecyclePreviewScreen() {
 
           {/* Invitation Context Card */}
           <CouplySectionCard style={styles.invitationCard}>
-            {!(shouldUseActiveInvitation && activeInvitation?.gif) && (
+            {!effectiveGif && (
               <View style={styles.invitationHeader}>
                 <Text style={styles.invitationIcon}>{displayIcon}</Text>
                 <View style={styles.invitationHeaderTextGroup}>
@@ -497,22 +639,25 @@ export default function ChallengeLifecyclePreviewScreen() {
               </View>
             )}
 
-            {shouldUseActiveInvitation && activeInvitation?.gif && (
+            {effectiveGif && (
               <View
                 style={styles.invitationGifCard}
-                accessibilityLabel={activeInvitation.gif.title}
+                accessibilityLabel={effectiveGif.title}
               >
-                {activeInvitation.gif.previewUrl || activeInvitation.gif.mediaUrl ? (
+                {(effectiveGif.previewUrl || effectiveGif.mediaUrl) && !gifLoadFailed ? (
                   <Image
-                    source={{ uri: activeInvitation.gif.previewUrl || activeInvitation.gif.mediaUrl }}
+                    source={{ uri: effectiveGif.previewUrl || effectiveGif.mediaUrl }}
                     style={styles.invitationGifVisual}
                     resizeMode="cover"
-                    accessibilityLabel={activeInvitation.gif.title}
+                    accessibilityLabel={effectiveGif.title}
+                    onError={() => setGifLoadFailed(true)}
                   />
                 ) : (
-                  <View style={[styles.invitationGifVisual, { backgroundColor: activeInvitation.gif.color }]}>
-                    <Text style={styles.invitationGifEmoji}>{activeInvitation.gif.emoji}</Text>
-                    <Text style={styles.invitationGifLabel}>MOCK GIF</Text>
+                  <View style={[styles.invitationGifVisual, { backgroundColor: effectiveGif.color }]}>
+                    <Text style={styles.invitationGifEmoji}>{effectiveGif.emoji}</Text>
+                    <Text style={styles.invitationGifLabel}>
+                      {gifLoadFailed ? "GIF UNAVAILABLE" : "MOCK GIF"}
+                    </Text>
                   </View>
                 )}
                 <View style={{ flex: 1, gap: 2 }}>
@@ -537,7 +682,7 @@ export default function ChallengeLifecyclePreviewScreen() {
                   )}
                 </View>
                 <Text style={styles.lighterThoughtText}>
-                  "{displayReframeText}"
+                  &ldquo;{displayReframeText}&rdquo;
                 </Text>
                 <Text style={styles.lighterThoughtSupport}>
                   A warm angle shared with this invitation — not a criticism.
@@ -548,7 +693,13 @@ export default function ChallengeLifecyclePreviewScreen() {
             <View style={styles.pillsRow}>
               <CouplyStatusPill label={displayTimeframe} variant="neutral" />
               <CouplyStatusPill
-                label={displayParticipant === "both" ? "Both of us" : `For ${recipientCapitalized}`}
+                label={
+                  displayParticipant === "both"
+                    ? "Both of us"
+                    : perspective === "recipient"
+                    ? "For you"
+                    : `For ${recipientCapitalized}`
+                }
                 variant="neutral"
               />
             </View>
@@ -595,7 +746,7 @@ export default function ChallengeLifecyclePreviewScreen() {
                 <View style={styles.outcomeTitleGroup}>
                   <Text style={styles.outcomeOverline}>🌿 NOT THIS TIME</Text>
                   <Text style={styles.outcomeHeading}>
-                    This one didn't happen — and that's okay.
+                    This one didn&rsquo;t happen — and that&rsquo;s okay.
                   </Text>
                 </View>
               </View>
@@ -763,7 +914,13 @@ export default function ChallengeLifecyclePreviewScreen() {
               <View style={styles.actionsStack}>
                 <CouplyPrimaryButton
                   label="🌱 See what grew"
-                  onPress={() => router.push("/garden")}
+                  onPress={() =>
+                    router.push(
+                      params.id
+                        ? (`/garden?highlightEventId=${encodeURIComponent(params.id)}` as any)
+                        : "/garden",
+                    )
+                  }
                   style={styles.actionButton}
                 />
                 <CouplyQuietButton
@@ -832,16 +989,88 @@ export default function ChallengeLifecyclePreviewScreen() {
                 <CouplySectionCard variant="lilac" style={styles.outcomeCard}>
                   <View style={styles.outcomeHeaderRow}>
                     <Text style={styles.outcomeEmoji}>🤝</Text>
-                    <Text style={styles.outcomeHeading}>You’re in.</Text>
+                    <Text style={styles.outcomeHeading}>You’re in!</Text>
                   </View>
                   <Text style={styles.outcomeBody}>
-                    Enjoy this little reset together whenever it feels right.
+                    Your partner knows you&rsquo;re open to the idea.
                   </Text>
-                  <View style={styles.truthfulBox}>
-                    <Text style={styles.truthfulText}>
-                      In this preview, {creatorLabel} would see that you are
-                      open to the idea. This response only updates the current
-                      browser session.
+                  {!params.id && (
+                    <View style={styles.truthfulBox}>
+                      <Text style={styles.truthfulText}>
+                        In this preview, {creatorLabel} would see that you are
+                        open to the idea. This response only updates the current
+                        browser session.
+                      </Text>
+                    </View>
+                  )}
+                  <View style={styles.memoryBox}>
+                    <Text style={styles.memoryLabel}>
+                      A little memory (optional)
+                    </Text>
+                    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                      {MEMORY_REACTIONS.map((reaction) => {
+                        const isSelected = selectedReaction === reaction;
+                        const emojiMap: Record<string, string> = {
+                          "That felt good": "🥰",
+                          "We should do this again": "😊",
+                          "It surprised me": "😮",
+                          "A small thing, but meaningful": "💜",
+                        };
+                        return (
+                          <Pressable
+                            key={reaction}
+                            style={[
+                              styles.reactionChip,
+                              {
+                                width: "48%",
+                                borderRadius: 12,
+                                paddingVertical: 12,
+                                paddingHorizontal: 10,
+                                alignItems: "center",
+                                justifyContent: "center",
+                                gap: 4,
+                              },
+                              isSelected && styles.reactionChipSelected,
+                            ]}
+                            onPress={() =>
+                              setSelectedReaction(isSelected ? null : reaction)
+                            }
+                            accessibilityRole="button"
+                          >
+                            <Text style={{ fontSize: 22 }}>
+                              {emojiMap[reaction] || "✨"}
+                            </Text>
+                            <Text
+                              style={[
+                                styles.reactionChipText,
+                                { textAlign: "center" },
+                              ]}
+                            >
+                              {reaction}
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                    <TextInput
+                      style={[
+                        styles.memoryInput,
+                        {
+                          borderRadius: 12,
+                          borderWidth: 1,
+                          borderColor: theme.border,
+                          padding: 12,
+                          minHeight: 72,
+                        },
+                      ]}
+                      value={customMemoryNote}
+                      onChangeText={setCustomMemoryNote}
+                      placeholder="Anything worth remembering?"
+                      placeholderTextColor={tokens.colors.textSecondary}
+                      multiline
+                    />
+                    <Text style={styles.memoryCaption}>
+                      Shared with {creatorLabel} when completed.
                     </Text>
                   </View>
                   <View style={styles.actionsStack}>
@@ -915,6 +1144,76 @@ export default function ChallengeLifecyclePreviewScreen() {
                       );
                     })}
                   </View>
+                  <View style={styles.memoryBox}>
+                    <Text style={styles.memoryLabel}>
+                      A little memory (optional)
+                    </Text>
+                    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                      {MEMORY_REACTIONS.map((reaction) => {
+                        const isSelected = selectedReaction === reaction;
+                        const emojiMap: Record<string, string> = {
+                          "That felt good": "🥰",
+                          "We should do this again": "😊",
+                          "It surprised me": "😮",
+                          "A small thing, but meaningful": "💜",
+                        };
+                        return (
+                          <Pressable
+                            key={reaction}
+                            style={[
+                              styles.reactionChip,
+                              {
+                                width: "48%",
+                                borderRadius: 12,
+                                paddingVertical: 12,
+                                paddingHorizontal: 10,
+                                alignItems: "center",
+                                justifyContent: "center",
+                                gap: 4,
+                              },
+                              isSelected && styles.reactionChipSelected,
+                            ]}
+                            onPress={() =>
+                              setSelectedReaction(isSelected ? null : reaction)
+                            }
+                            accessibilityRole="button"
+                          >
+                            <Text style={{ fontSize: 22 }}>
+                              {emojiMap[reaction] || "✨"}
+                            </Text>
+                            <Text
+                              style={[
+                                styles.reactionChipText,
+                                { textAlign: "center" },
+                              ]}
+                            >
+                              {reaction}
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                    <TextInput
+                      style={[
+                        styles.memoryInput,
+                        {
+                          borderRadius: 12,
+                          borderWidth: 1,
+                          borderColor: theme.border,
+                          padding: 12,
+                          minHeight: 72,
+                        },
+                      ]}
+                      value={customMemoryNote}
+                      onChangeText={setCustomMemoryNote}
+                      placeholder="Anything worth remembering?"
+                      placeholderTextColor={tokens.colors.textSecondary}
+                      multiline
+                    />
+                    <Text style={styles.memoryCaption}>
+                      Shared with {creatorLabel} when completed.
+                    </Text>
+                  </View>
                   <View style={styles.actionsStack}>
                     <CouplyPrimaryButton
                       label="Share this suggestion in preview"
@@ -958,6 +1257,76 @@ export default function ChallengeLifecyclePreviewScreen() {
                       browser session. Nothing has been shared or saved.
                     </Text>
                   </View>
+                  <View style={styles.memoryBox}>
+                    <Text style={styles.memoryLabel}>
+                      A little memory (optional)
+                    </Text>
+                    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                      {MEMORY_REACTIONS.map((reaction) => {
+                        const isSelected = selectedReaction === reaction;
+                        const emojiMap: Record<string, string> = {
+                          "That felt good": "🥰",
+                          "We should do this again": "😊",
+                          "It surprised me": "😮",
+                          "A small thing, but meaningful": "💜",
+                        };
+                        return (
+                          <Pressable
+                            key={reaction}
+                            style={[
+                              styles.reactionChip,
+                              {
+                                width: "48%",
+                                borderRadius: 12,
+                                paddingVertical: 12,
+                                paddingHorizontal: 10,
+                                alignItems: "center",
+                                justifyContent: "center",
+                                gap: 4,
+                              },
+                              isSelected && styles.reactionChipSelected,
+                            ]}
+                            onPress={() =>
+                              setSelectedReaction(isSelected ? null : reaction)
+                            }
+                            accessibilityRole="button"
+                          >
+                            <Text style={{ fontSize: 22 }}>
+                              {emojiMap[reaction] || "✨"}
+                            </Text>
+                            <Text
+                              style={[
+                                styles.reactionChipText,
+                                { textAlign: "center" },
+                              ]}
+                            >
+                              {reaction}
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                    <TextInput
+                      style={[
+                        styles.memoryInput,
+                        {
+                          borderRadius: 12,
+                          borderWidth: 1,
+                          borderColor: theme.border,
+                          padding: 12,
+                          minHeight: 72,
+                        },
+                      ]}
+                      value={customMemoryNote}
+                      onChangeText={setCustomMemoryNote}
+                      placeholder="Anything worth remembering?"
+                      placeholderTextColor={tokens.colors.textSecondary}
+                      multiline
+                    />
+                    <Text style={styles.memoryCaption}>
+                      Shared with {creatorLabel} when completed.
+                    </Text>
+                  </View>
                   <View style={styles.actionsStack}>
                     <CouplyPrimaryButton
                       label={`View as ${creatorLabel}`}
@@ -989,6 +1358,76 @@ export default function ChallengeLifecyclePreviewScreen() {
                       In this preview, {creatorLabel} sees this as a gentle
                       pass. This response only updates the current browser
                       session. Nothing has been sent or saved.
+                    </Text>
+                  </View>
+                  <View style={styles.memoryBox}>
+                    <Text style={styles.memoryLabel}>
+                      A little memory (optional)
+                    </Text>
+                    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                      {MEMORY_REACTIONS.map((reaction) => {
+                        const isSelected = selectedReaction === reaction;
+                        const emojiMap: Record<string, string> = {
+                          "That felt good": "🥰",
+                          "We should do this again": "😊",
+                          "It surprised me": "😮",
+                          "A small thing, but meaningful": "💜",
+                        };
+                        return (
+                          <Pressable
+                            key={reaction}
+                            style={[
+                              styles.reactionChip,
+                              {
+                                width: "48%",
+                                borderRadius: 12,
+                                paddingVertical: 12,
+                                paddingHorizontal: 10,
+                                alignItems: "center",
+                                justifyContent: "center",
+                                gap: 4,
+                              },
+                              isSelected && styles.reactionChipSelected,
+                            ]}
+                            onPress={() =>
+                              setSelectedReaction(isSelected ? null : reaction)
+                            }
+                            accessibilityRole="button"
+                          >
+                            <Text style={{ fontSize: 22 }}>
+                              {emojiMap[reaction] || "✨"}
+                            </Text>
+                            <Text
+                              style={[
+                                styles.reactionChipText,
+                                { textAlign: "center" },
+                              ]}
+                            >
+                              {reaction}
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                    <TextInput
+                      style={[
+                        styles.memoryInput,
+                        {
+                          borderRadius: 12,
+                          borderWidth: 1,
+                          borderColor: theme.border,
+                          padding: 12,
+                          minHeight: 72,
+                        },
+                      ]}
+                      value={customMemoryNote}
+                      onChangeText={setCustomMemoryNote}
+                      placeholder="Anything worth remembering?"
+                      placeholderTextColor={tokens.colors.textSecondary}
+                      multiline
+                    />
+                    <Text style={styles.memoryCaption}>
+                      Shared with {creatorLabel} when completed.
                     </Text>
                   </View>
                   <View style={styles.actionsStack}>
@@ -1026,6 +1465,76 @@ export default function ChallengeLifecyclePreviewScreen() {
                       No reminders, deadlines, or countdown timers are sent.
                     </Text>
                   </View>
+                  <View style={styles.memoryBox}>
+                    <Text style={styles.memoryLabel}>
+                      A little memory (optional)
+                    </Text>
+                    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                      {MEMORY_REACTIONS.map((reaction) => {
+                        const isSelected = selectedReaction === reaction;
+                        const emojiMap: Record<string, string> = {
+                          "That felt good": "🥰",
+                          "We should do this again": "😊",
+                          "It surprised me": "😮",
+                          "A small thing, but meaningful": "💜",
+                        };
+                        return (
+                          <Pressable
+                            key={reaction}
+                            style={[
+                              styles.reactionChip,
+                              {
+                                width: "48%",
+                                borderRadius: 12,
+                                paddingVertical: 12,
+                                paddingHorizontal: 10,
+                                alignItems: "center",
+                                justifyContent: "center",
+                                gap: 4,
+                              },
+                              isSelected && styles.reactionChipSelected,
+                            ]}
+                            onPress={() =>
+                              setSelectedReaction(isSelected ? null : reaction)
+                            }
+                            accessibilityRole="button"
+                          >
+                            <Text style={{ fontSize: 22 }}>
+                              {emojiMap[reaction] || "✨"}
+                            </Text>
+                            <Text
+                              style={[
+                                styles.reactionChipText,
+                                { textAlign: "center" },
+                              ]}
+                            >
+                              {reaction}
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                    <TextInput
+                      style={[
+                        styles.memoryInput,
+                        {
+                          borderRadius: 12,
+                          borderWidth: 1,
+                          borderColor: theme.border,
+                          padding: 12,
+                          minHeight: 72,
+                        },
+                      ]}
+                      value={customMemoryNote}
+                      onChangeText={setCustomMemoryNote}
+                      placeholder="Anything worth remembering?"
+                      placeholderTextColor={tokens.colors.textSecondary}
+                      multiline
+                    />
+                    <Text style={styles.memoryCaption}>
+                      Shared with {recipientLabel} when completed.
+                    </Text>
+                  </View>
                   <View style={styles.actionsStack}>
                     <CouplyQuietButton
                       label="Preview time passing quietly"
@@ -1061,6 +1570,76 @@ export default function ChallengeLifecyclePreviewScreen() {
                       This is only a local preview.
                     </Text>
                   </View>
+                  <View style={styles.memoryBox}>
+                    <Text style={styles.memoryLabel}>
+                      A little memory (optional)
+                    </Text>
+                    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                      {MEMORY_REACTIONS.map((reaction) => {
+                        const isSelected = selectedReaction === reaction;
+                        const emojiMap: Record<string, string> = {
+                          "That felt good": "🥰",
+                          "We should do this again": "😊",
+                          "It surprised me": "😮",
+                          "A small thing, but meaningful": "💜",
+                        };
+                        return (
+                          <Pressable
+                            key={reaction}
+                            style={[
+                              styles.reactionChip,
+                              {
+                                width: "48%",
+                                borderRadius: 12,
+                                paddingVertical: 12,
+                                paddingHorizontal: 10,
+                                alignItems: "center",
+                                justifyContent: "center",
+                                gap: 4,
+                              },
+                              isSelected && styles.reactionChipSelected,
+                            ]}
+                            onPress={() =>
+                              setSelectedReaction(isSelected ? null : reaction)
+                            }
+                            accessibilityRole="button"
+                          >
+                            <Text style={{ fontSize: 22 }}>
+                              {emojiMap[reaction] || "✨"}
+                            </Text>
+                            <Text
+                              style={[
+                                styles.reactionChipText,
+                                { textAlign: "center" },
+                              ]}
+                            >
+                              {reaction}
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                    <TextInput
+                      style={[
+                        styles.memoryInput,
+                        {
+                          borderRadius: 12,
+                          borderWidth: 1,
+                          borderColor: theme.border,
+                          padding: 12,
+                          minHeight: 72,
+                        },
+                      ]}
+                      value={customMemoryNote}
+                      onChangeText={setCustomMemoryNote}
+                      placeholder="Anything worth remembering?"
+                      placeholderTextColor={tokens.colors.textSecondary}
+                      multiline
+                    />
+                    <Text style={styles.memoryCaption}>
+                      Shared with {recipientLabel} when completed.
+                    </Text>
+                  </View>
                   <View style={styles.actionsStack}>
                     <CouplyQuietButton
                       label="Start this preview again"
@@ -1089,6 +1668,76 @@ export default function ChallengeLifecyclePreviewScreen() {
                       In this preview, this response only updates the current
                       browser session. Shared moments feel lightest when both
                       feel free to choose them.
+                    </Text>
+                  </View>
+                  <View style={styles.memoryBox}>
+                    <Text style={styles.memoryLabel}>
+                      A little memory (optional)
+                    </Text>
+                    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                      {MEMORY_REACTIONS.map((reaction) => {
+                        const isSelected = selectedReaction === reaction;
+                        const emojiMap: Record<string, string> = {
+                          "That felt good": "🥰",
+                          "We should do this again": "😊",
+                          "It surprised me": "😮",
+                          "A small thing, but meaningful": "💜",
+                        };
+                        return (
+                          <Pressable
+                            key={reaction}
+                            style={[
+                              styles.reactionChip,
+                              {
+                                width: "48%",
+                                borderRadius: 12,
+                                paddingVertical: 12,
+                                paddingHorizontal: 10,
+                                alignItems: "center",
+                                justifyContent: "center",
+                                gap: 4,
+                              },
+                              isSelected && styles.reactionChipSelected,
+                            ]}
+                            onPress={() =>
+                              setSelectedReaction(isSelected ? null : reaction)
+                            }
+                            accessibilityRole="button"
+                          >
+                            <Text style={{ fontSize: 22 }}>
+                              {emojiMap[reaction] || "✨"}
+                            </Text>
+                            <Text
+                              style={[
+                                styles.reactionChipText,
+                                { textAlign: "center" },
+                              ]}
+                            >
+                              {reaction}
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                    <TextInput
+                      style={[
+                        styles.memoryInput,
+                        {
+                          borderRadius: 12,
+                          borderWidth: 1,
+                          borderColor: theme.border,
+                          padding: 12,
+                          minHeight: 72,
+                        },
+                      ]}
+                      value={customMemoryNote}
+                      onChangeText={setCustomMemoryNote}
+                      placeholder="Anything worth remembering?"
+                      placeholderTextColor={tokens.colors.textSecondary}
+                      multiline
+                    />
+                    <Text style={styles.memoryCaption}>
+                      Shared with {recipientLabel} when completed.
                     </Text>
                   </View>
                   <View style={styles.actionsStack}>
@@ -1133,6 +1782,76 @@ export default function ChallengeLifecyclePreviewScreen() {
                       right.
                     </Text>
                   </View>
+                  <View style={styles.memoryBox}>
+                    <Text style={styles.memoryLabel}>
+                      A little memory (optional)
+                    </Text>
+                    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                      {MEMORY_REACTIONS.map((reaction) => {
+                        const isSelected = selectedReaction === reaction;
+                        const emojiMap: Record<string, string> = {
+                          "That felt good": "🥰",
+                          "We should do this again": "😊",
+                          "It surprised me": "😮",
+                          "A small thing, but meaningful": "💜",
+                        };
+                        return (
+                          <Pressable
+                            key={reaction}
+                            style={[
+                              styles.reactionChip,
+                              {
+                                width: "48%",
+                                borderRadius: 12,
+                                paddingVertical: 12,
+                                paddingHorizontal: 10,
+                                alignItems: "center",
+                                justifyContent: "center",
+                                gap: 4,
+                              },
+                              isSelected && styles.reactionChipSelected,
+                            ]}
+                            onPress={() =>
+                              setSelectedReaction(isSelected ? null : reaction)
+                            }
+                            accessibilityRole="button"
+                          >
+                            <Text style={{ fontSize: 22 }}>
+                              {emojiMap[reaction] || "✨"}
+                            </Text>
+                            <Text
+                              style={[
+                                styles.reactionChipText,
+                                { textAlign: "center" },
+                              ]}
+                            >
+                              {reaction}
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                    <TextInput
+                      style={[
+                        styles.memoryInput,
+                        {
+                          borderRadius: 12,
+                          borderWidth: 1,
+                          borderColor: theme.border,
+                          padding: 12,
+                          minHeight: 72,
+                        },
+                      ]}
+                      value={customMemoryNote}
+                      onChangeText={setCustomMemoryNote}
+                      placeholder="Anything worth remembering?"
+                      placeholderTextColor={tokens.colors.textSecondary}
+                      multiline
+                    />
+                    <Text style={styles.memoryCaption}>
+                      Shared with {recipientLabel} when completed.
+                    </Text>
+                  </View>
                   <View style={styles.actionsStack}>
                     <CouplyQuietButton
                       label="Start this preview again"
@@ -1162,6 +1881,76 @@ export default function ChallengeLifecyclePreviewScreen() {
                       In this preview, this response only updates the current
                       browser session. Declining easily is what keeps invitations
                       safe to receive.
+                    </Text>
+                  </View>
+                  <View style={styles.memoryBox}>
+                    <Text style={styles.memoryLabel}>
+                      A little memory (optional)
+                    </Text>
+                    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                      {MEMORY_REACTIONS.map((reaction) => {
+                        const isSelected = selectedReaction === reaction;
+                        const emojiMap: Record<string, string> = {
+                          "That felt good": "🥰",
+                          "We should do this again": "😊",
+                          "It surprised me": "😮",
+                          "A small thing, but meaningful": "💜",
+                        };
+                        return (
+                          <Pressable
+                            key={reaction}
+                            style={[
+                              styles.reactionChip,
+                              {
+                                width: "48%",
+                                borderRadius: 12,
+                                paddingVertical: 12,
+                                paddingHorizontal: 10,
+                                alignItems: "center",
+                                justifyContent: "center",
+                                gap: 4,
+                              },
+                              isSelected && styles.reactionChipSelected,
+                            ]}
+                            onPress={() =>
+                              setSelectedReaction(isSelected ? null : reaction)
+                            }
+                            accessibilityRole="button"
+                          >
+                            <Text style={{ fontSize: 22 }}>
+                              {emojiMap[reaction] || "✨"}
+                            </Text>
+                            <Text
+                              style={[
+                                styles.reactionChipText,
+                                { textAlign: "center" },
+                              ]}
+                            >
+                              {reaction}
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                    <TextInput
+                      style={[
+                        styles.memoryInput,
+                        {
+                          borderRadius: 12,
+                          borderWidth: 1,
+                          borderColor: theme.border,
+                          padding: 12,
+                          minHeight: 72,
+                        },
+                      ]}
+                      value={customMemoryNote}
+                      onChangeText={setCustomMemoryNote}
+                      placeholder="Anything worth remembering?"
+                      placeholderTextColor={tokens.colors.textSecondary}
+                      multiline
+                    />
+                    <Text style={styles.memoryCaption}>
+                      Shared with {recipientLabel} when completed.
                     </Text>
                   </View>
                   <View style={styles.actionsStack}>
@@ -1670,6 +2459,31 @@ const createStyles = (theme: ThemeColors) => {
     fontSize: tokens.typeScale.overline,
     color: tokens.colors.textMuted,
     lineHeight: 15,
+  },
+  memoryBox: {
+    marginTop: 4,
+    padding: tokens.spacing.md,
+    borderRadius: tokens.radii.card,
+    backgroundColor: tokens.colors.surface,
+    borderWidth: 1,
+    borderColor: tokens.colors.borderSoft,
+    gap: 10,
+  },
+  memoryLabel: {
+    fontSize: tokens.typeScale.caption,
+    fontWeight: "600",
+    color: tokens.colors.text,
+  },
+  memoryInput: {
+    fontSize: tokens.typeScale.body,
+    color: tokens.colors.text,
+    backgroundColor: tokens.colors.surfaceMuted,
+    textAlignVertical: "top",
+  },
+  memoryCaption: {
+    fontSize: tokens.typeScale.overline,
+    color: tokens.colors.textMuted,
+    lineHeight: 16,
   },
 });
 };

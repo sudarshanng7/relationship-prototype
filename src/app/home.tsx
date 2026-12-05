@@ -358,13 +358,19 @@ export default function HomeScreen() {
   const [personalCoverSignedUrl, setPersonalCoverSignedUrl] = useState<string | null>(null);
   const [isPersonalCoverUploading, setIsPersonalCoverUploading] = useState<boolean>(false);
   const personalCoverPathRef = useRef<string | null>(null);
-  personalCoverPathRef.current = personalCoverPath;
 
   const [coupleImagePath, setCoupleImagePath] = useState<string | null>(null);
   const [coupleImageSignedUrl, setCoupleImageSignedUrl] = useState<string | null>(null);
   const [isCoupleImageUploading, setIsCoupleImageUploading] = useState<boolean>(false);
   const coupleImagePathRef = useRef<string | null>(null);
-  coupleImagePathRef.current = coupleImagePath;
+
+  useEffect(() => {
+    personalCoverPathRef.current = personalCoverPath;
+  }, [personalCoverPath]);
+
+  useEffect(() => {
+    coupleImagePathRef.current = coupleImagePath;
+  }, [coupleImagePath]);
 
   const [imageSheetTarget, setImageSheetTarget] = useState<"personal" | "couples" | null>(null);
   const identity = useUserIdentity();
@@ -454,9 +460,10 @@ export default function HomeScreen() {
     return `${creator} shared a tiny invitation`;
   }, [activeInvitation, effectiveDisplayName]);
 
-  const screenInstanceIdRef = useRef<string>(
-    `home_${Math.random().toString(36).slice(2, 10)}_${Date.now().toString(36)}`,
+  const [screenInstanceId] = useState<string>(
+    () => `home_${Math.random().toString(36).slice(2, 10)}_${Date.now().toString(36)}`,
   );
+  const screenInstanceIdRef = useRef<string>(screenInstanceId);
   const subscriptionSeqRef = useRef<number>(0);
   const requestSeqRef = useRef<number>(0);
   const isRefreshingRef = useRef<boolean>(false);
@@ -677,7 +684,7 @@ export default function HomeScreen() {
           fetchActivePartnerAnnoyanceChallenges(supabase, activeCoupleId),
           supabase
             .from("annoyance_reframes")
-            .select("id, couple_id, author_id, challenge_idea, challenge_participant, challenge_timeframe, challenge_reward, reframe_tone, reframe_text, include_reframe_with_partner, status, shared_with_partner, created_at, updated_at")
+            .select("id, couple_id, author_id, challenge_idea, challenge_participant, challenge_timeframe, challenge_reward, reframe_tone, reframe_text, include_reframe_with_partner, status, shared_with_partner, gif_provider, gif_id, gif_slug, gif_media_url, gif_preview_url, gif_title, created_at, updated_at")
             .eq("couple_id", activeCoupleId)
             .eq("author_id", user.id)
             .order("updated_at", { ascending: false }),
@@ -1616,16 +1623,44 @@ export default function HomeScreen() {
                     {whatMattersNow.overline || "A SHARED MOMENT"}
                   </Text>
                 </View>
-                <Text style={styles.incomingMomentHeading}>
-                  {whatMattersNow.title}
-                </Text>
-                <Text
-                  style={styles.incomingMomentBody}
-                  numberOfLines={2}
-                  ellipsizeMode="tail"
-                >
-                  {whatMattersNow.body}
-                </Text>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+                  {whatMattersNow.gif ? (
+                    whatMattersNow.gif.previewUrl || whatMattersNow.gif.mediaUrl ? (
+                      <Image
+                        source={{ uri: whatMattersNow.gif.previewUrl || whatMattersNow.gif.mediaUrl }}
+                        style={{ width: 68, height: 68, borderRadius: 12 }}
+                        resizeMode="cover"
+                        accessibilityLabel={whatMattersNow.gif.title}
+                      />
+                    ) : (
+                      <View
+                        style={{
+                          width: 68,
+                          height: 68,
+                          borderRadius: 12,
+                          backgroundColor: whatMattersNow.gif.color,
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                        accessibilityLabel={whatMattersNow.gif.title}
+                      >
+                        <Text style={{ fontSize: 28 }}>{whatMattersNow.gif.emoji}</Text>
+                      </View>
+                    )
+                  ) : null}
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.incomingMomentHeading}>
+                      {whatMattersNow.title}
+                    </Text>
+                    <Text
+                      style={styles.incomingMomentBody}
+                      numberOfLines={2}
+                      ellipsizeMode="tail"
+                    >
+                      {whatMattersNow.body}
+                    </Text>
+                  </View>
+                </View>
                 <View style={styles.incomingMomentActionRow}>
                   <View style={styles.incomingMomentActionBtn}>
                     <Text style={styles.incomingMomentActionText}>

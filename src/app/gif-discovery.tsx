@@ -122,12 +122,14 @@ export default function GifDiscoveryScreen() {
       ? await searchKlipyGifs(trimmed, {
           page: targetPage,
           perPage: 12,
+          isManual: true,
           customerId,
           signal: controller.signal,
         })
       : await fetchKlipyTrendingGifs({
           page: targetPage,
           perPage: 12,
+          isManual: true,
           customerId,
           signal: controller.signal,
         });

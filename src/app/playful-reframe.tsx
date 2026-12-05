@@ -148,7 +148,7 @@ export default function PlayfulReframeScreen() {
     setGifDiscoveryDraft({
       expression: submittedExpression,
       challengeIdea: idea,
-      topicKey: isCustomActive ? "other" : selectedSampleKey,
+      topicKey: isCustomActive ? "other" : (selectedSampleKey ?? "other"),
       customTopicLabel: isCustomActive ? customText.trim().slice(0, 60) : undefined,
     });
     router.push({
@@ -158,7 +158,7 @@ export default function PlayfulReframeScreen() {
         participant: "partner",
         source: "gif-discovery",
         origin: "playful-reframe",
-        topicKey: isCustomActive ? "other" : selectedSampleKey,
+        topicKey: isCustomActive ? "other" : (selectedSampleKey ?? "other"),
         customTopicLabel: isCustomActive ? customText.trim().slice(0, 60) : undefined,
       },
     } as any);
@@ -370,7 +370,7 @@ export default function PlayfulReframeScreen() {
                       setGifDiscoveryDraft({
                         expression: submittedExpression,
                         challengeIdea: getStarterIdea(),
-                        topicKey: isCustomActive ? "other" : selectedSampleKey,
+                        topicKey: isCustomActive ? "other" : (selectedSampleKey ?? "other"),
                         customTopicLabel: isCustomActive
                           ? customText.trim().slice(0, 60)
                           : undefined,

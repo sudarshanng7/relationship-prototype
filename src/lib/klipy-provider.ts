@@ -1,3 +1,5 @@
+import { supabase } from "@/lib/supabase";
+
 export type GifProviderMode = "mock" | "klipy";
 
 export interface KlipyGifItem {
@@ -17,24 +19,19 @@ export interface KlipySearchResult {
   hasNext?: boolean;
 }
 
-const KLIPY_BASE = "https://api.klipy.com/api/v1";
 const REQUEST_TIMEOUT_MS = 10000;
 
-function isDevEnvironment(): boolean {
-  return typeof __DEV__ !== "undefined" ? __DEV__ : process.env.NODE_ENV !== "production";
-}
-
-export function getKlipyApiKey(): string {
-  if (!isDevEnvironment()) return "";
-  return (process.env.EXPO_PUBLIC_KLIPY_API_KEY || "").trim();
-}
-
+/**
+ * Live KLIPY retrieval via the authenticated Supabase Edge Function is the
+ * default in both development and production. Mock mode is strictly opt-in
+ * for isolated testing via EXPO_PUBLIC_GIF_PROVIDER=mock.
+ */
 export function getGifProviderMode(): GifProviderMode {
-  if (!isDevEnvironment()) return "mock";
-  const configured = (process.env.EXPO_PUBLIC_GIF_PROVIDER || "").trim().toLowerCase();
+  const configured = (process.env.EXPO_PUBLIC_GIF_PROVIDER || "")
+    .trim()
+    .toLowerCase();
   if (configured === "mock") return "mock";
-  if (configured === "klipy" && getKlipyApiKey().length > 0) return "klipy";
-  return getKlipyApiKey().length > 0 ? "klipy" : "mock";
+  return "klipy";
 }
 
 /**
@@ -50,37 +47,178 @@ export function buildPseudonymousCustomerId(rawId?: string | null): string {
   return `pg_${(hash >>> 0).toString(16)}`;
 }
 
-function extractKlipyMediaUrl(item: any): { mediaUrl: string; previewUrl: string } {
-  const file = item?.file || {};
-  const hdGif = file?.hd?.gif?.url || file?.hd?.webp?.url || "";
-  const mdGif = file?.md?.gif?.url || file?.md?.webp?.url || "";
-  const smGif = file?.sm?.gif?.url || file?.sm?.webp?.url || "";
-  const direct = typeof item?.media_url === "string" ? item.media_url : "";
-  const mediaUrl = mdGif || hdGif || smGif || direct;
-  const previewUrl = smGif || mdGif || hdGif || direct;
-  return { mediaUrl, previewUrl };
+function getKlipyProxyUrl(): string {
+  const baseUrl = (process.env.EXPO_PUBLIC_SUPABASE_URL || "")
+    .trim()
+    .replace(/\/+$/, "");
+  if (!baseUrl) return "";
+  return `${baseUrl}/functions/v1/klipy-gif-proxy`;
 }
 
-function parseKlipyRows(data: any, limit: number): KlipyGifItem[] {
-  const rows = data?.data?.data || data?.data || [];
-  if (!Array.isArray(rows)) return [];
-  return rows
+async function getAccessToken(override?: string): Promise<string> {
+  if (override !== undefined) return override.trim();
+  try {
+    const { data } = await supabase.auth.getSession();
+    return (data.session?.access_token || "").trim();
+  } catch {
+    return "";
+  }
+}
+
+function sanitizeItems(rawItems: unknown, limit: number): KlipyGifItem[] {
+  if (!Array.isArray(rawItems)) return [];
+  return rawItems
     .slice(0, limit)
     .map((item: any): KlipyGifItem | null => {
-      const { mediaUrl, previewUrl } = extractKlipyMediaUrl(item);
+      const mediaUrl =
+        typeof item?.mediaUrl === "string" && item.mediaUrl.startsWith("https://")
+          ? item.mediaUrl
+          : "";
       if (!mediaUrl) return null;
+      const previewUrl =
+        typeof item?.previewUrl === "string" &&
+        item.previewUrl.startsWith("https://")
+          ? item.previewUrl
+          : mediaUrl;
       const slug = String(item?.slug || item?.id || "");
       return {
-        id: slug || mediaUrl,
+        id: String(item?.id || slug || mediaUrl),
         slug,
-        title: String(item?.title || item?.slug || "GIF").slice(0, 120),
+        title: String(item?.title || slug || "GIF").slice(0, 120),
         mediaUrl,
-        previewUrl: previewUrl || mediaUrl,
-        pageUrl: typeof item?.url === "string" && item.url.startsWith("https://") ? item.url : "",
+        previewUrl,
+        pageUrl:
+          typeof item?.pageUrl === "string" && item.pageUrl.startsWith("https://")
+            ? item.pageUrl
+            : "",
         source: "klipy",
       };
     })
     .filter((x): x is KlipyGifItem => x !== null);
+}
+
+async function invokeKlipyProxy(
+  body: Record<string, unknown>,
+  options: {
+    limit: number;
+    signal?: AbortSignal;
+    accessTokenOverride?: string;
+    proxyUrlOverride?: string;
+    fetchImpl?: typeof fetch;
+  },
+): Promise<KlipySearchResult> {
+  const proxyUrl = (options.proxyUrlOverride ?? getKlipyProxyUrl()).trim();
+  if (!proxyUrl) {
+    return {
+      items: [],
+      error: "GIF service endpoint is not configured. You can continue without a GIF.",
+      rateLimited: false,
+    };
+  }
+
+  const accessToken = await getAccessToken(options.accessTokenOverride);
+  if (!accessToken) {
+    return {
+      items: [],
+      error: "Please sign in to load GIFs. You can continue without a GIF.",
+      rateLimited: false,
+    };
+  }
+
+  const fetchFn = options.fetchImpl ?? fetch;
+  const timeoutSignal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+  const signal = options.signal
+    ? AbortSignal.any([options.signal, timeoutSignal])
+    : timeoutSignal;
+
+  const headers: Record<string, string> = {
+    "content-type": "application/json",
+    accept: "application/json",
+    authorization: `Bearer ${accessToken}`,
+  };
+  const anonKey = (process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "").trim();
+  if (anonKey) {
+    headers.apikey = anonKey;
+  }
+
+  try {
+    const response = await fetchFn(proxyUrl, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body),
+      signal,
+    });
+
+    let data: any = null;
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+
+    const serverError =
+      typeof data?.error === "string" && data.error.trim().length > 0
+        ? data.error.trim()
+        : null;
+
+    if (response.status === 401) {
+      return {
+        items: [],
+        error: "Please sign in to load GIFs. You can continue without a GIF.",
+        rateLimited: false,
+      };
+    }
+
+    if (response.status === 429) {
+      return {
+        items: [],
+        error:
+          serverError ??
+          "GIF search is temporarily rate-limited. Please try again in a moment or continue without a GIF.",
+        rateLimited: true,
+      };
+    }
+
+    if (response.status === 503) {
+      return {
+        items: [],
+        error:
+          serverError ??
+          "GIF provider is not configured on the server. You can continue without a GIF.",
+        rateLimited: false,
+      };
+    }
+
+    if (!response.ok) {
+      return {
+        items: [],
+        error:
+          serverError ??
+          `Could not load GIFs right now (HTTP ${response.status}). You can continue without a GIF.`,
+        rateLimited: false,
+      };
+    }
+
+    const items = sanitizeItems(data?.items, options.limit);
+    const hasNext = Boolean(data?.hasNext);
+    return { items, error: null, rateLimited: false, hasNext };
+  } catch (err: any) {
+    if (err?.name === "AbortError" && options.signal?.aborted) {
+      return { items: [], error: null, rateLimited: false };
+    }
+    if (err?.name === "TimeoutError" || err?.name === "AbortError") {
+      return {
+        items: [],
+        error: "GIF search timed out. You can retry or continue without a GIF.",
+        rateLimited: false,
+      };
+    }
+    return {
+      items: [],
+      error: "Could not reach GIF service right now. You can retry or continue without a GIF.",
+      rateLimited: false,
+    };
+  }
 }
 
 export async function searchKlipyGifs(
@@ -88,140 +226,72 @@ export async function searchKlipyGifs(
   options: {
     page?: number;
     perPage?: number;
+    isManual?: boolean;
     customerId?: string;
     signal?: AbortSignal;
-    apiKeyOverride?: string;
+    accessTokenOverride?: string;
+    proxyUrlOverride?: string;
     fetchImpl?: typeof fetch;
   } = {},
 ): Promise<KlipySearchResult> {
-  const apiKey = (options.apiKeyOverride ?? getKlipyApiKey()).trim();
   const cleanQuery = query.trim();
-  if (!apiKey) {
-    return { items: [], error: "KLIPY API key is not configured.", rateLimited: false };
-  }
   if (!cleanQuery) {
     return { items: [], error: null, rateLimited: false };
   }
 
   const page = Math.max(1, options.page ?? 1);
-  const perPage = Math.min(20, Math.max(1, options.perPage ?? 5));
-  const endpoint = new URL(`${KLIPY_BASE}/${encodeURIComponent(apiKey)}/gifs/search`);
-  endpoint.searchParams.set("q", cleanQuery);
-  endpoint.searchParams.set("page", String(page));
-  endpoint.searchParams.set("per_page", String(perPage));
-  endpoint.searchParams.set("content_filter", "high");
-  endpoint.searchParams.set("format_filter", "gif,webp");
-  if (options.customerId) {
-    endpoint.searchParams.set("customer_id", options.customerId);
-  }
+  const maxPerPage = options.isManual ? 12 : 5;
+  const perPage = Math.min(maxPerPage, Math.max(1, options.perPage ?? 5));
 
-  const fetchFn = options.fetchImpl ?? fetch;
-  const timeoutSignal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
-  const signal = options.signal
-    ? AbortSignal.any([options.signal, timeoutSignal])
-    : timeoutSignal;
-
-  try {
-    const response = await fetchFn(endpoint.toString(), {
-      method: "GET",
-      headers: { accept: "application/json" },
-      signal,
-    });
-    if (response.status === 429) {
-      return {
-        items: [],
-        error: "GIF search is temporarily rate-limited. Please try again in a moment or continue without a GIF.",
-        rateLimited: true,
-      };
-    }
-    if (!response.ok) {
-      return {
-        items: [],
-        error: `Could not load GIFs from KLIPY (HTTP ${response.status}). You can continue without a GIF.`,
-        rateLimited: false,
-      };
-    }
-    const data = await response.json();
-    const items = parseKlipyRows(data, perPage);
-    const hasNext = Boolean(data?.data?.has_next) || items.length >= perPage;
-    return { items, error: null, rateLimited: false, hasNext };
-  } catch (err: any) {
-    if (err?.name === "AbortError") {
-      return { items: [], error: null, rateLimited: false };
-    }
-    return {
-      items: [],
-      error: "Could not reach KLIPY right now. You can retry or continue without a GIF.",
-      rateLimited: false,
-    };
-  }
+  return invokeKlipyProxy(
+    {
+      action: "search",
+      q: cleanQuery,
+      page,
+      perPage,
+      isManual: Boolean(options.isManual),
+    },
+    {
+      limit: perPage,
+      signal: options.signal,
+      accessTokenOverride: options.accessTokenOverride,
+      proxyUrlOverride: options.proxyUrlOverride,
+      fetchImpl: options.fetchImpl,
+    },
+  );
 }
 
 export async function fetchKlipyTrendingGifs(
   options: {
     page?: number;
     perPage?: number;
+    isManual?: boolean;
     customerId?: string;
     signal?: AbortSignal;
-    apiKeyOverride?: string;
+    accessTokenOverride?: string;
+    proxyUrlOverride?: string;
     fetchImpl?: typeof fetch;
   } = {},
 ): Promise<KlipySearchResult> {
-  const apiKey = (options.apiKeyOverride ?? getKlipyApiKey()).trim();
-  if (!apiKey) {
-    return { items: [], error: "KLIPY API key is not configured.", rateLimited: false };
-  }
   const page = Math.max(1, options.page ?? 1);
-  const perPage = Math.min(20, Math.max(1, options.perPage ?? 5));
-  const endpoint = new URL(`${KLIPY_BASE}/${encodeURIComponent(apiKey)}/gifs/trending`);
-  endpoint.searchParams.set("page", String(page));
-  endpoint.searchParams.set("per_page", String(perPage));
-  endpoint.searchParams.set("content_filter", "high");
-  endpoint.searchParams.set("format_filter", "gif,webp");
-  if (options.customerId) {
-    endpoint.searchParams.set("customer_id", options.customerId);
-  }
+  const maxPerPage = options.isManual ? 12 : 5;
+  const perPage = Math.min(maxPerPage, Math.max(1, options.perPage ?? 5));
 
-  const fetchFn = options.fetchImpl ?? fetch;
-  const timeoutSignal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
-  const signal = options.signal
-    ? AbortSignal.any([options.signal, timeoutSignal])
-    : timeoutSignal;
-
-  try {
-    const response = await fetchFn(endpoint.toString(), {
-      method: "GET",
-      headers: { accept: "application/json" },
-      signal,
-    });
-    if (response.status === 429) {
-      return {
-        items: [],
-        error: "GIF browsing is temporarily rate-limited. Please try again in a moment.",
-        rateLimited: true,
-      };
-    }
-    if (!response.ok) {
-      return {
-        items: [],
-        error: `Could not load general GIFs from KLIPY (HTTP ${response.status}).`,
-        rateLimited: false,
-      };
-    }
-    const data = await response.json();
-    const items = parseKlipyRows(data, perPage);
-    const hasNext = Boolean(data?.data?.has_next) || items.length >= perPage;
-    return { items, error: null, rateLimited: false, hasNext };
-  } catch (err: any) {
-    if (err?.name === "AbortError") {
-      return { items: [], error: null, rateLimited: false };
-    }
-    return {
-      items: [],
-      error: "Could not reach KLIPY right now. You can retry or continue without a GIF.",
-      rateLimited: false,
-    };
-  }
+  return invokeKlipyProxy(
+    {
+      action: "trending",
+      page,
+      perPage,
+      isManual: Boolean(options.isManual),
+    },
+    {
+      limit: perPage,
+      signal: options.signal,
+      accessTokenOverride: options.accessTokenOverride,
+      proxyUrlOverride: options.proxyUrlOverride,
+      fetchImpl: options.fetchImpl,
+    },
+  );
 }
 
 export async function reportKlipyShare(
@@ -229,22 +299,38 @@ export async function reportKlipyShare(
   options: {
     query?: string;
     customerId?: string;
-    apiKeyOverride?: string;
+    accessTokenOverride?: string;
+    proxyUrlOverride?: string;
     fetchImpl?: typeof fetch;
   } = {},
 ): Promise<boolean> {
-  const apiKey = (options.apiKeyOverride ?? getKlipyApiKey()).trim();
   const cleanSlug = slug.trim();
-  if (!apiKey || !cleanSlug) return false;
+  if (!cleanSlug) return false;
 
-  const endpoint = `${KLIPY_BASE}/${encodeURIComponent(apiKey)}/gifs/share/${encodeURIComponent(cleanSlug)}`;
+  const proxyUrl = (options.proxyUrlOverride ?? getKlipyProxyUrl()).trim();
+  if (!proxyUrl) return false;
+
+  const accessToken = await getAccessToken(options.accessTokenOverride);
+  if (!accessToken) return false;
+
   const fetchFn = options.fetchImpl ?? fetch;
+  const headers: Record<string, string> = {
+    "content-type": "application/json",
+    accept: "application/json",
+    authorization: `Bearer ${accessToken}`,
+  };
+  const anonKey = (process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "").trim();
+  if (anonKey) {
+    headers.apikey = anonKey;
+  }
+
   try {
-    const response = await fetchFn(endpoint, {
+    const response = await fetchFn(proxyUrl, {
       method: "POST",
-      headers: { "content-type": "application/json", accept: "application/json" },
+      headers,
       body: JSON.stringify({
-        customer_id: options.customerId || buildPseudonymousCustomerId(),
+        action: "share",
+        slug: cleanSlug,
         q: options.query || undefined,
       }),
       signal: AbortSignal.timeout(5000),

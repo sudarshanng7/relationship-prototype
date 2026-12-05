@@ -27,6 +27,13 @@ export interface AnnoyanceReframeRow {
   outcome_recorded_by?: string | null;
   completed_at?: string | null;
   completed_by?: string | null;
+  gif_provider?: string | null;
+  gif_id?: string | null;
+  gif_slug?: string | null;
+  gif_media_url?: string | null;
+  gif_preview_url?: string | null;
+  gif_title?: string | null;
+  client_request_id?: string | null;
   created_at: string;
   updated_at: string;
   // Author-only joined field
@@ -82,6 +89,13 @@ export interface SaveAnnoyanceReframeInput {
   challengeTimeframe?: string | null;
   challengeReward?: string | null;
   fallbackReward?: string | null;
+  gifProvider?: string | null;
+  gifId?: string | null;
+  gifSlug?: string | null;
+  gifMediaUrl?: string | null;
+  gifPreviewUrl?: string | null;
+  gifTitle?: string | null;
+  clientRequestId?: string | null;
   clearReframeText?: boolean;
   clearPrivateNote?: boolean;
 }
@@ -160,6 +174,13 @@ export async function saveAnnoyanceReframe(
         p_clear_reframe_text: Boolean(input.clearReframeText),
         p_clear_private_note: Boolean(input.clearPrivateNote),
         p_fallback_reward: input.fallbackReward || null,
+        p_gif_provider: input.gifProvider || null,
+        p_gif_id: input.gifId || null,
+        p_gif_slug: input.gifSlug || null,
+        p_gif_media_url: input.gifMediaUrl || null,
+        p_gif_preview_url: input.gifPreviewUrl || null,
+        p_gif_title: input.gifTitle || null,
+        p_client_request_id: input.clientRequestId || null,
       },
     );
 
@@ -396,3 +417,29 @@ export async function fetchChallengeMemories(
   }
 }
 
+
+/**
+ * Fetches a single shared challenge by ID via SECURITY DEFINER RPC.
+ * Returns active, resolved, and dismissed shared challenges for authorized couple members.
+ */
+export async function fetchSharedAnnoyanceChallengeById(
+  supabase: SupabaseClient,
+  reframeId: string,
+): Promise<{ data: AnnoyanceReframeRow | null; error: Error | null }> {
+  try {
+    const { data, error } = await supabase.rpc(
+      "get_shared_annoyance_challenge_by_id",
+      { p_reframe_id: reframeId },
+    );
+    if (error) {
+      return { data: null, error: new Error(error.message) };
+    }
+    const rows = (data || []) as AnnoyanceReframeRow[];
+    return { data: rows[0] ?? null, error: null };
+  } catch (err: any) {
+    return {
+      data: null,
+      error: err instanceof Error ? err : new Error(String(err)),
+    };
+  }
+}

@@ -25,6 +25,7 @@ import {
 import { useUserIdentity } from "@/context/UserIdentityContext";
 import {
   buildPseudonymousCustomerId,
+  fetchKlipyTrendingGifs,
   getGifProviderMode,
   searchKlipyGifs,
   type KlipyGifItem,
@@ -150,13 +151,23 @@ export function GifRecommendationPanel({
       ? manualResults
       : null;
 
-  const toSelectableGif = (item: KlipyGifItem, searchQuery?: string): NonNullable<ChallengeInvitationPreview["gif"]> => ({
+  const toSelectableGif = (
+    item: KlipyGifItem,
+    searchQuery?: string
+  ): MockGif & {
+    slug?: string;
+    mediaUrl?: string;
+    previewUrl?: string;
+    source?: "mock" | "klipy";
+    searchQuery?: string;
+  } => ({
     id: item.id,
     slug: item.slug,
     title: item.title,
     emoji: "🎞️",
     caption: "",
     color: "#EADCF2",
+    tags: [],
     mediaUrl: item.mediaUrl,
     previewUrl: item.previewUrl,
     source: "klipy",
@@ -169,7 +180,7 @@ export function GifRecommendationPanel({
   const mockResults = (
     (manualResults?.expression === expression ? manualResults.gifs : discovery.gifs) ?? []
   ).slice(0, 5);
-  const results: (MockGif | NonNullable<ChallengeInvitationPreview["gif"]>)[] =
+  const results: MockGif[] =
     providerMode === "klipy" ? klipyResults : mockResults;
 
   function runKlipySearch(searchText: string, isManual: boolean) {
@@ -192,6 +203,7 @@ export function GifRecommendationPanel({
 
     void searchKlipyGifs(trimmed, {
       perPage: 5,
+      isManual,
       customerId,
       signal: controller.signal,
     }).then((res) => {
@@ -494,7 +506,9 @@ export function GifRecommendationPanel({
         {previewGif && (
           <View style={styles.modalScrim}>
             <View style={styles.modalCard}>
-              <Text style={styles.modalOverline}>LOCAL MOCK PREVIEW</Text>
+              <Text style={styles.modalOverline}>
+                {providerMode === "klipy" ? "KLIPY PREVIEW" : "LOCAL MOCK PREVIEW"}
+              </Text>
               <MockVisual gif={previewGif} styles={styles} large />
               <Text style={styles.modalTitle}>{previewGif.title}</Text>
               <Text style={styles.body}>{previewGif.caption}</Text>
@@ -597,8 +611,10 @@ export function MockVisual({
   large?: boolean;
   grid?: boolean;
 }) {
+  const [failedUri, setFailedUri] = useState<string | null>(null);
   const uri = large ? gif.mediaUrl || gif.previewUrl : gif.previewUrl || gif.mediaUrl;
-  if (uri) {
+  const mediaFailed = Boolean(uri && failedUri === uri);
+  if (uri && !mediaFailed) {
     return (
       <Image
         source={{ uri }}
@@ -608,6 +624,7 @@ export function MockVisual({
           large && styles.mockVisualLarge,
         ]}
         resizeMode="cover"
+        onError={() => setFailedUri(uri)}
       />
     );
   }
@@ -623,7 +640,9 @@ export function MockVisual({
       <Text style={[styles.mockEmoji, large && styles.mockEmojiLarge]}>
         {gif.emoji}
       </Text>
-      <Text style={styles.mockLabel}>MOCK GIF</Text>
+      <Text style={styles.mockLabel}>
+        {mediaFailed ? "GIF UNAVAILABLE" : "MOCK GIF"}
+      </Text>
     </View>
   );
 }

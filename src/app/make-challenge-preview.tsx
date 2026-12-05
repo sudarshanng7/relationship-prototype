@@ -127,6 +127,7 @@ export default function MakeChallengePreviewScreen() {
     idea?: string;
     participant?: string;
     source?: string;
+    devPreview?: string;
     origin?: string;
     reframeTone?: string;
     reframeText?: string;
@@ -146,7 +147,8 @@ export default function MakeChallengePreviewScreen() {
     typeof params.reframeTone === "string" ? params.reframeTone : "";
   const hasReframeText = incomingReframeText.trim().length > 0;
   const isFromReframe = params.source === "reframe" && hasReframeText;
-  const isGifDiscoveryPreview = params.source === "gif-discovery";
+  const isGifOrigin = params.source === "gif-discovery";
+  const isLocalDevPreview = params.devPreview === "1";
   const initialShareReframe = params.shareReframe === "true";
 
   const [challengeText, setChallengeText] = useState(initialIdea);
@@ -178,26 +180,30 @@ export default function MakeChallengePreviewScreen() {
   React.useEffect(() => {
     let isMounted = true;
     if (params.reframeId && userId) {
-      setIsLoadingExistingReframe(true);
-      setLoadError(null);
-      void fetchAnnoyanceReframe(supabase, params.reframeId, userId)
-        .then(({ data, error }) => {
-          if (!isMounted) return;
-          if (error) {
-            setLoadError(error.message || "Could not load existing reframe.");
-          } else if (data) {
-            setExistingReframe(data);
-          }
-        })
-        .catch((err: any) => {
-          if (!isMounted) return;
-          setLoadError(err?.message || "Could not load existing reframe.");
-        })
-        .finally(() => {
-          if (isMounted) {
-            setIsLoadingExistingReframe(false);
-          }
-        });
+      const targetReframeId = params.reframeId;
+      void Promise.resolve().then(() => {
+        if (!isMounted) return;
+        setIsLoadingExistingReframe(true);
+        setLoadError(null);
+        return fetchAnnoyanceReframe(supabase, targetReframeId, userId)
+          .then(({ data, error }) => {
+            if (!isMounted) return;
+            if (error) {
+              setLoadError(error.message || "Could not load existing reframe.");
+            } else if (data) {
+              setExistingReframe(data);
+            }
+          })
+          .catch((err: any) => {
+            if (!isMounted) return;
+            setLoadError(err?.message || "Could not load existing reframe.");
+          })
+          .finally(() => {
+            if (isMounted) {
+              setIsLoadingExistingReframe(false);
+            }
+          });
+      });
     } else {
       setIsLoadingExistingReframe(false);
     }
@@ -217,35 +223,6 @@ export default function MakeChallengePreviewScreen() {
     const trimmed = challengeText.trim();
     if (!trimmed) {
       setValidationError("Please enter an idea first, or pick a suggestion above.");
-      return;
-    }
-    if (isGifDiscoveryPreview) {
-      setValidationError(null);
-      setSaveError(null);
-      const localInvitationId = createdInvitationId || `local-${Date.now()}`;
-      shareInvitation({
-        id: localInvitationId,
-        idea: trimmed,
-        participant: participantChoice,
-        timeframe: "Whenever",
-        reward: effectiveReward,
-        fallbackReward: effectiveFallbackReward,
-        creatorName: displayName?.trim() || "You",
-        partnerName: partnerName?.trim() || undefined,
-        reframeTone: undefined,
-        reframeText: undefined,
-        shareReframe: false,
-        gif: selectedGif ?? null,
-        status: "pending",
-      });
-      setCreatedInvitationId(localInvitationId);
-      setShowSharedConfirmation(true);
-      if (selectedGif?.source === "klipy" && selectedGif.slug) {
-        void reportKlipyShare(selectedGif.slug, {
-          query: selectedGif.searchQuery,
-          customerId: buildPseudonymousCustomerId(userId),
-        });
-      }
       return;
     }
     if (!coupleId || !userId) {
@@ -288,6 +265,19 @@ export default function MakeChallengePreviewScreen() {
       challengeTimeframe: "Whenever",
       challengeReward: finalCompletionReward,
       fallbackReward: finalFallbackReward,
+      gifProvider:
+        selectedGif?.source ??
+        (selectedGif?.mediaUrl || selectedGif?.previewUrl
+          ? "klipy"
+          : selectedGif
+          ? "mock"
+          : null),
+      gifId: selectedGif?.id ?? null,
+      gifSlug: selectedGif?.slug ?? null,
+      gifMediaUrl: selectedGif?.mediaUrl ?? null,
+      gifPreviewUrl: selectedGif?.previewUrl ?? null,
+      gifTitle: selectedGif?.title ?? null,
+      clientRequestId: `challenge-${userId}-${coupleId}-${trimmed}-${selectedGif?.id || "none"}`,
       status: "active",
       sharedWithPartner: true,
       reframeTone,
@@ -301,7 +291,7 @@ export default function MakeChallengePreviewScreen() {
       return;
     }
 
-    const invitationId = createdInvitationId || Date.now().toString();
+    const invitationId = savedData.id;
     shareInvitation({
       id: invitationId,
       idea: trimmed,
@@ -321,6 +311,12 @@ export default function MakeChallengePreviewScreen() {
     setCreatedInvitationId(invitationId);
     setShowSharedConfirmation(true);
     setIsSaving(false);
+    if (selectedGif?.source === "klipy" && selectedGif.slug) {
+      void reportKlipyShare(selectedGif.slug, {
+        query: selectedGif.searchQuery,
+        customerId: buildPseudonymousCustomerId(userId),
+      });
+    }
   }
 
   function handleReset() {
@@ -354,7 +350,7 @@ export default function MakeChallengePreviewScreen() {
       router.back();
     } else if (params.origin === "gif-discovery") {
       router.replace("/gif-discovery" as any);
-    } else if (params.origin === "playful-reframe" || isGifDiscoveryPreview) {
+    } else if (params.origin === "playful-reframe" || isGifOrigin) {
       router.replace("/playful-reframe" as any);
     } else {
       router.replace("/home");
@@ -403,7 +399,7 @@ export default function MakeChallengePreviewScreen() {
                   </Text>
                 </View>
                 <Text style={styles.reframeBannerBody} numberOfLines={3}>
-                  "{incomingReframeText.trim()}"
+                  &ldquo;{incomingReframeText.trim()}&rdquo;
                 </Text>
                 <Text style={styles.lighterThoughtPrivacyNote}>
                   Private inspiration for this challenge. Your partner only receives the challenge details below.
@@ -411,7 +407,7 @@ export default function MakeChallengePreviewScreen() {
               </CouplySectionCard>
             )}
 
-            {isGifDiscoveryPreview && selectedGif && (
+            {isGifOrigin && selectedGif && (
               <CouplySectionCard variant="lilac" style={styles.gifPreviewCard}>
                 <View style={[styles.gifPreviewVisual, { backgroundColor: selectedGif.color }]}><Text style={styles.gifPreviewEmoji}>{selectedGif.emoji}</Text><Text style={styles.gifPreviewLabel}>LOCAL MOCK GIF</Text></View>
                 <View style={styles.gifPreviewCopy}><Text style={styles.gifPreviewTitle}>{selectedGif.title}</Text><Text style={styles.sectionHelper}>{selectedGif.caption}</Text></View>
@@ -748,14 +744,14 @@ export default function MakeChallengePreviewScreen() {
               {/* Finish Action */}
               <View style={styles.shareActionContainer}>
                 <CouplyPrimaryButton
-                  label={isGifDiscoveryPreview ? "Create local challenge preview" : "Send challenge"}
+                  label={isLocalDevPreview ? "Create local challenge preview" : "Send challenge"}
                   onPress={handleShareInvitation}
                   disabled={isSaving || isLoadingExistingReframe || Boolean(loadError)}
                   loading={isSaving || isLoadingExistingReframe}
                   style={styles.finishButton}
                 />
                 <Text style={styles.prototypeNoticeText}>
-                  {isGifDiscoveryPreview
+                  {isLocalDevPreview
                     ? "Local only — this preview is not saved or sent."
                     : participantChoice === "both"
                     ? "Shared with your partner in your shared space."
@@ -770,14 +766,14 @@ export default function MakeChallengePreviewScreen() {
                     CHALLENGE READY
                   </Text>
                   <Text style={styles.confirmationTitle}>
-                      {isGifDiscoveryPreview ? "Local challenge preview ready" : "Challenge sent to your space"}
+                      {isLocalDevPreview ? "Local challenge preview ready" : "Challenge sent to your space"}
                   </Text>
                   <Text style={styles.confirmationBody}>
-                      {isGifDiscoveryPreview ? "Nothing was saved or sent. Continue to the recipient preview to test acceptance and completion." : `This playful invitation is now live. ${realPartnerName} will see it when they open Couply.`}
+                      {isLocalDevPreview ? "Nothing was saved or sent. Continue to the recipient preview to test acceptance and completion." : `This playful invitation is now live. ${realPartnerName} will see it when they open Couply.`}
                   </Text>
                   <View style={styles.truthfulBox}>
                     <Text style={styles.truthfulText}>
-                      {isGifDiscoveryPreview ? "Mock GIF selection stays in this local preview." : "Saved with completion reward and fallback reward."}
+                      {isLocalDevPreview ? "Mock GIF selection stays in this local preview." : "Saved with completion reward and fallback reward."}
                     </Text>
                   </View>
                   <View style={styles.confirmationActionsGroup}>
