@@ -54,7 +54,7 @@ Core product principles enforced across architecture, database RLS, and UI:
 ### 2.1 Repository Reference Summary (Verified at GIT.1 / INT.2)
 - **Unique Logical Branches Audited**: **37** (union of 21 local `refs/heads/*`, 31 remote `refs/remotes/origin/*`, and 5 historical `refs/remotes/bundle/*` refs).
 - **Annotated Tags**:
-  - `pg-intelligence-v1.2-mvp-freeze` (`f88966b` → `2b57bdb`)
+  - `pg-intelligence-v1.2-mvp-freeze` (tag `f88966b` → commit `1472ab279bb8e441ea0a3114300195af4a993495`)
   - `pg-annoyance-gif-mvp-checkpoint-v1` (`73185b5` → `06bd64f`)
   - `pg-integration-candidate-v1` (`de48ef4` → `ad19496`, created and pushed during INT.2)
 - **Major Architectural Divergence Point**: Commit `8d54809` (PR #4, 2026-10-16 — local `main` and `current`):
@@ -79,7 +79,7 @@ flowchart TD
   PGD["dd4c1a0\ncheckpoint/purple-garden-after-d392c08 (Superseded)"]
   PGF["def605e\ncheckpoint/purple-garden-mvp-foundation-final"]
   ND["ce1d7cf -> 29b7f49\nRepair Memory, Branding, Home, Images, Weekly Refl."]
-  REL["c201aa6 -> 7dfbae1 -> 2b57bdb\nAndroid Alpha v0.1.0 -> v0.1.1 -> v0.1.2 (tag v1.2-freeze)"]
+  REL["c201aa6 -> 7dfbae1 -> 2b57bdb\nAndroid Alpha v0.1.0 -> v0.1.1 -> v0.1.2\n(tag pg-intelligence-v1.2-mvp-freeze -> 1472ab2)"]
   GIF["06bd64f\nexperiment/symbolic-intelligence-consolidation\nfeature/annoyance-gif-partner-lifecycle (tag gif-mvp-v1)"]
   INT2["ad19496 (INT.2 — 7 commits)\nfeature/annoyance-gif-partner-lifecycle\n[TAG: pg-integration-candidate-v1]"]
 
@@ -130,7 +130,7 @@ Every logical branch across local, `origin`, and `bundle` remotes is documented 
 | 23 | `integration/mvp-customer-journey` | `local` + `origin` | #20 (`2fed673`) | `157e08f` → `29b7f49` | 2026-11-20 | MVP customer journey integration point *(shares tip `29b7f49`)* | Full MVP screen set | **Integrated** (Cat A — Ancestor) |
 | 24 | `release/android-alpha-v0.1.0` | `local` + `origin` | #23 (`29b7f49`) | `3a27a82` → `c201aa6` | 2026-11-20 | First EAS Android preview APK (`versionCode: 1`), EAS project link, image extension fixes | `app.json`, `eas.json`, `assets/` | **Integrated** (Cat A — Ancestor) |
 | 25 | `fix/mobile-alpha-stability-v0.1.1` | `local` + `origin` | #24 (`c201aa6`) | `6f41b58` → `7dfbae1` | 2026-11-22 | Annoyance reframes, private notes, push tokens, 8-arg moment save, Firebase Android config (`versionCode: 2`) | `annoyance-reframe.ts`, `notifications.ts`, `app.config.js`, `20261122145230`, `20261122174000` | **Integrated & Improved** (Cat A — Ancestor) |
-| 26 | `develop/post-alpha-feedback-v0.1.2` | `local` + `origin` | #25 (`7dfbae1`) | `125e0ef` → `2b57bdb` | 2026-11-29 | Challenge completion/memories/rewards, frozen symbolic intelligence `v1.2` (`pg-intelligence-v1.2-mvp-freeze`) | `reframe-generator.ts`, `knowledge/`, `challenge-lifecycle-preview.tsx`, `20261124213000`–`20261126230000` | **Integrated & Improved** (Cat A — Ancestor) |
+| 26 | `develop/post-alpha-feedback-v0.1.2` | `local` + `origin` | #25 (`7dfbae1`) | `125e0ef` → `2b57bdb` | 2026-11-29 | Challenge completion/memories/rewards, frozen symbolic intelligence `v1.2` (tag `pg-intelligence-v1.2-mvp-freeze` → `1472ab2`) | `reframe-generator.ts`, `knowledge/`, `challenge-lifecycle-preview.tsx`, `20261124213000`–`20261126230000` | **Integrated & Improved** (Cat A — Ancestor) |
 | 27 | `experiment/symbolic-intelligence-consolidation` | `local` + `origin` | #26 (`2b57bdb`) | `5ffa9e6` → `06bd64f` | 2026-12-04 | Annoyance GIF MVP, PG-HKB consolidation, challenge preview UX *(tip `06bd64f`)* | `src/lib/gif-recommendations/*`, `knowledge/`, `playful-reframe.tsx` | **Integrated** (Cat A — Ancestor of `ad19496`) |
 | 28 | `feature/annoyance-gif-partner-lifecycle` | `local` + `origin` | #26 (`2b57bdb`) | `5ffa9e6` → `ad19496` | 2026-12-05 | **AUTHORITATIVE BRANCH**: Full oak lifecycle, auto-discovery, future dates, live KLIPY Edge Function, D.1–D.5 security/a11y, E.1–E.3 CI, INT.1–INT.3c | `supabase/functions/klipy-gif-proxy/`, migrations `20261204100000`–`20261205004000`, `useCoupleMembershipGuard.ts`, `RepairRadioGroup*`, `.github/workflows/ci.yml` | **AUTHORITATIVE HEAD** (`pg-integration-candidate-v1`) |
 | 29 | `feature/ros-03b-independent-perspectives` | `origin` | #4 (`8d54809`) | `81563c4` → `35ca8af` | 2026-10-20 | Independent partner perspectives DB (`event_perspectives`) + UI (`0451c37`) | `20261016100826`–`20261020180334`, `event/[id].tsx` | **DB Equivalent (Cat B) / UI Deferred (Cat C.1)** |
@@ -153,7 +153,7 @@ Every logical branch across local, `origin`, and `bundle` remotes is documented 
    - *Lineage B (`origin/main`)* explored ROS-03B Independent Perspectives (`35ca8af`) and an alternative `event_repair_states` repair model (`4eb6407`–`2c062f5`), alongside strong security/privacy/a11y/CI practices later recovered in GIT.2b.
 3. **Phase 3 — Purple Garden Foundation (2026-11-15 → 2026-11-16)**: 2.5D Garden lifecycle, Home activity receipts, attention states, branching foliage, 3-stage MVP ceiling, deterministic couple DNA (`couple-dna.ts`), and frozen Garden foundation (`def605e`) with `scripts/test-garden-world.mjs`.
 4. **Phase 4 — Repair Memory, Branding, Media & Weekly Reflections (2026-11-16 → 2026-11-20)**: Private same-category Repair Memory (`ce1d7cf`, `5d686b0`, `164c990`), Purple Garden visual branding (`3214c95`), persistent personal cover & couple avatar uploads (`86c7dda`), Mine/Ours count consistency (`2fed673`), and Weekly Reflections + privilege hardening (`29b7f49`).
-5. **Phase 5 — Android Alpha Releases & Symbolic Intelligence Freeze (2026-11-20 → 2026-12-04)**: EAS Android preview APKs `v0.1.0` (`c201aa6`) and `v0.1.1` (`7dfbae1`, adding `annoyance_reframes`, push tokens, Firebase config), challenge memories & rewards (`2b57bdb`, tag `pg-intelligence-v1.2-mvp-freeze`), and Annoyance GIF MVP (`06bd64f`, tag `pg-annoyance-gif-mvp-checkpoint-v1`).
+5. **Phase 5 — Android Alpha Releases & Symbolic Intelligence Freeze (2026-11-20 → 2026-12-04)**: EAS Android preview APKs `v0.1.0` (`c201aa6`) and `v0.1.1` (`7dfbae1`, adding `annoyance_reframes`, push tokens, Firebase config), challenge memories & rewards (`2b57bdb`; tag `pg-intelligence-v1.2-mvp-freeze` → `1472ab2`), and Annoyance GIF MVP (`06bd64f`, tag `pg-annoyance-gif-mvp-checkpoint-v1`).
 6. **Phase 6 — Integrated MVP Completion, Selective Security Recovery & Remote Synchronization (2026-12-04 → 2026-12-05)**:
    - **G.5e–G.5g.3**: Full 8-stage painterly oak lifecycle, parallel woodland ecology, automatic independent new-growth discovery (`20261204194500`), future important-date Garden eligibility (`20261204220000`), and multi-viewport visual QA.
    - **GIF.1–GIF.2**: Live authenticated `klipy-gif-proxy` Edge Function (`verify_jwt: true`, server-only `KLIPY_API_KEY`), GIF metadata migrations (`20261204100000`, `20261204101500`), and `get_challenge_memories` `42702` ambiguity fix (`20261204235500`).
@@ -180,7 +180,7 @@ flowchart LR
   subgraph Client["Expo / React Native Client (Web / Android / iOS)"]
     UI["Expo Router Screens\n(src/app/*)"]
     CTX["Contexts & Guards\nUserIdentityContext\nuseCoupleMembershipGuard"]
-    SYM["Local Symbolic Intelligence\nreframe-generator.ts\ncompiled-knowledge-data.ts\n(Zero LLM / Offline)"]
+    SYM["Local Symbolic Intelligence\ngif-discovery.ts + gif-recommendations/*\ncompiled-knowledge-data.{ts,mjs}\n(Zero LLM / Offline)"]
     GRD["Garden World Engine\nbuild-garden-world.ts\nPainterlyGardenRenderer"]
     KPR["klipy-provider.ts\n(Short keywords only)"]
   end
@@ -217,7 +217,7 @@ flowchart LR
 | **Moments** | Moment recording, visibility transitions, private reflections | `src/app/record-moment.tsx`, `src/app/event/[id].tsx` | `src/lib/draft-reflection-store.ts`, `src/lib/event-heading.ts` | `relationship_events`, `event_private_reflections`, `create_relationship_moment`, `set_moment_visibility` | **VERIFIED** (Local + Remote) |
 | **Repair** | Arrival/settlement responses, reconnection, a11y radios, Repair Memory | `src/app/event/[id].tsx`, `src/app/repair-memory-qa.tsx` | `src/lib/use-repair-workflow.ts`, `src/lib/repair-memory.ts`, `src/components/RepairRadioGroup.tsx`/`.web.tsx`, `WhatHelpedBefore.tsx`, `RepairMemorySuggestion.tsx` | `relationship_event_repair_responses`, `relationship_event_repair_outcomes`, `friction_moment_relations`, `friction_repair_memory_suppressions`, `submit_repair_response`, `complete_repair_reconnection` | **VERIFIED** (Local + Remote + Keyboard A11y) |
 | **Reflections** | Weekly reflection | `src/app/weekly-reflection.tsx` | `src/lib/weekly-reflection.ts` | `weekly_reflections`, `weekly_reflections_validate` | **VERIFIED** (Local + Unit) |
-| **Annoyance & GIF** | Frozen symbolic Playful Reframe + KLIPY recommendations & manual search | `src/app/playful-reframe.tsx`, `src/app/gif-discovery.tsx` | `src/lib/reframe-generator.ts`, `src/lib/klipy-provider.ts`, `src/lib/gif-recommendations/*`, `src/components/GifRecommendationPanel.tsx` | Local symbolic engine; `klipy-gif-proxy` Edge Function | **VERIFIED** (Local + Remote KLIPY) |
+| **Annoyance & GIF** | Active GIF-based playful intelligence + safety gate + KLIPY recommendations & manual search *(text-humor `reframe-generator.ts` frozen/dormant)* | `src/app/playful-reframe.tsx`, `src/app/gif-discovery.tsx` | `src/lib/gif-discovery.ts`, `src/lib/knowledge-resolver.ts`, `src/lib/gif-recommendations/*`, `src/lib/klipy-provider.ts`, `src/components/GifRecommendationPanel.tsx` | Local compiled KB (`1.1 MB` + `2.8 MB`); `klipy-gif-proxy` Edge Function | **VERIFIED** (Local + Remote KLIPY) |
 | **Challenges** | Challenge builder, sharing, acceptance, completion, memories | `src/app/make-challenge-preview.tsx`, `src/app/challenge-lifecycle-preview.tsx` | `src/lib/annoyance-reframe.ts`, `src/context/ChallengePreviewContext.tsx` | `annoyance_reframes`, `annoyance_private_notes`, `challenge_memories`, `save_annoyance_reframe`, `get_active_partner_annoyance_challenges`, `get_shared_annoyance_challenge_by_id`, `respond_to_annoyance_challenge`, `complete_annoyance_challenge`, `resolve_challenge_outcome`, `get_challenge_memories` | **VERIFIED** (Local + Remote) |
 | **Shared Garden** | 8-stage oak, parallel ecology, auto-discovery, future important dates | `src/app/garden.tsx`, `src/app/profile.tsx` | `src/lib/use-garden-data.ts`, `src/lib/garden/*`, `src/components/garden/*` | `garden_growth_acknowledgements`, `couple_important_dates`, `acknowledge_garden_growth`, `get_garden_discovery_rollout_at` | **VERIFIED** (176/176 Regressions + Local + Remote) |
 | **Privacy Guard** | Foreground membership-loss revalidation | All couple-scoped routes | `src/hooks/useCoupleMembershipGuard.ts` | Authoritative `couple_members` RLS | **VERIFIED** (Local + Remote Live Revocation) |
@@ -368,16 +368,34 @@ flowchart LR
 
 ## Chapter 10 — Annoyance Intelligence, Symbolic Knowledge Base and Frozen Architecture
 
-### 10.1 Frozen Baseline Policy
-Per `AGENTS.md` and `docs/intelligence/frozen-mvp.md` (tagged `pg-intelligence-v1.2-mvp-freeze` at `2b57bdb`), **further algorithm work is paused** while finishing MVP delivery. Reopening the algorithm requires explicit product-owner authorization.
+### 10.1 Active GIF-Based Production Intelligence vs. Dormant Symbolic Text-Humor Baseline (`FINAL.KB`)
+Static import-graph analysis from all production screens (`src/app/playful-reframe.tsx`, `gif-discovery.tsx`, `make-challenge-preview.tsx`, `challenge-lifecycle-preview.tsx`, `GifRecommendationPanel.tsx`) establishes a clear distinction between two preserved intelligence layers:
 
-### 10.2 Production Pipeline (`local_only`, Zero Runtime LLMs)
-1. `src/app/playful-reframe.tsx` calls `generateLighterAnglesHybrid` in `src/lib/reframe-generator.ts` (`local_only`; zero external inference calls).
-2. `interpretReframeSemantics` runs `src/lib/knowledge-resolver.ts` with mandatory safety/sensitivity gates (`bindSituation`) **before** `src/lib/semantic-parser.ts`. Serious/sensitive, clarification, and unavailable outcomes bypass humor composers completely.
-3. Eligible text feeds `src/lib/gtvh/factual_contract_types.ts`, `systemic_semantic_parser.ts`, and `relationship-experiment.ts` (production relationship planner despite its historical filename), alongside factual GTVH composition (`symbolic_gtvh_generator.ts`), candidate integrity checks, and `src/lib/reframe-quality-guard.ts`.
-4. **Compiled Knowledge Packaging**: Runtime imports `src/lib/compiled-knowledge-data.ts` (`1.1 MB`) and `src/lib/gif-recommendations/compiled-knowledge-data.mjs` (`2.8 MB`) covering **24 categories, 65 families, 11,708 concepts, 25,434 lexical forms, 4,768 relationships, 40 frames, 36 mechanisms, 34 metaphor families, and 221 constructions**. The `95 MB` raw `knowledge/` source corpus and `scripts/knowledge/` evaluation harnesses are NOT imported into mobile bundles.
+1. **Active Production Intelligence (17 `src/lib/` Modules — Invoked at Runtime)**:
+   - **Mandatory Safety & Sensitivity Gate**: `src/app/playful-reframe.tsx` → `assessGifDiscoverySafety` (`src/lib/gif-discovery.ts`) → `src/lib/knowledge-resolver.ts`, `knowledge-graph-service.ts`, `semantic-normalizer.ts`, `semantic-parser.ts`, and compiled bundle `src/lib/compiled-knowledge-data.ts` (`1.1 MB`, SHA-256 `f4e8ba68...`). Serious, sensitive, or protected inputs bypass playful GIF recommendations completely.
+   - **Symbolic GIF Recommendation & Matching**: `GifRecommendationPanel.tsx` → `src/lib/gif-recommendations/{runtime,gif-recommendation-plan,direct-retriever,compiled-lookup,compiled-knowledge-data,raw-intelligence}.mjs` (`2.8 MB` compiled bundle, SHA-256 `7eb8252f...`, `sourceFingerprint: ad132f55...`) + `lightweight-gif-planner.mjs`, `gif-search-planner-core.mjs`, `gif-search-phrase-refiner.mjs`.
+   - **Live Retrieval & Persistence**: `src/lib/klipy-provider.ts` (calls `supabase/functions/klipy-gif-proxy/index.ts`) and `src/lib/annoyance-reframe.ts`.
+   - **Zero Runtime LLMs**: Zero references to Qwen3, BGE, SetFit, ERG/ACE, OpenAI, Anthropic, Gemini, or `generate-lighter-angles` anywhere in `src/` or runtime `dependencies`.
 
-### 10.3 Measured Frozen Capability & Known Guard Limitations (`docs/intelligence/frozen-mvp.md`)
+2. **Frozen but Dormant Symbolic Text-Humor Intelligence (12 `src/lib/` Modules — Preserved for Future Development)**:
+   - `src/lib/reframe-generator.ts`, `reframe-quality-guard.ts`, `gtvh/{factual_contract_types,relationship-experiment,symbolic_gtvh_generator,systemic_semantic_parser}.ts`, `pg-hkb-composer.ts`, `humor-strategies.ts`, `tone-composer.ts`, `semantic-classifier.ts`, `semantic-topics.ts`, and `situation-interpreter.ts`.
+   - **Zero imports from `src/app/`, `src/components/`, `src/context/`, or `src/hooks/`** following the pivot to the GIF-driven Annoyance MVP (`pg-annoyance-gif-mvp-checkpoint-v1`). Retained intact and exercised by `scripts/knowledge/test-production-gtvh-routing.mjs` and `eval-symbolic-mvp-gate-a.mjs`. Further algorithm work remains frozen per `docs/intelligence/frozen-mvp.md` (`pg-intelligence-v1.2-mvp-freeze`) until product-owner authorization.
+
+### 10.2 Knowledge-Base Completeness & Reproducibility Resources
+- Both compiled bundles (`compiled-knowledge-data.ts` `1.1 MB` + `compiled-knowledge-data.mjs` `2.8 MB`) and all authored `knowledge/` directories retain the exact frozen baseline: **24 categories** (15 prioritized + all 9 non-prioritized preserved), **65 situation families** (65 answer-bearing mappings, 43 shared records), **11,708 concepts**, **11,229 word senses**, **25,434 indexed lexical forms** (30,823 search-ready phrases), **4,768 relationships**, **40 frames**, **36 mechanisms**, **34 metaphor families**, **221 constructions**, and **8 VerbNet classes / 755 verbs**.
+- **Build-Time & Reproducibility Resources**: `scripts/knowledge/compile_knowledge.py`, `knowledge/{concepts,lexical,mvp-coverage,relationships,compiled,humor,semantic-frames,domains,ontology,modifiers,emotions,contexts,behaviors,sensitivity,licenses,manifest.json,PROVENANCE.md}` (~15.4 MB), plus raw upstream corpora (`knowledge/sources/`, 79 MB) and benchmarks (`knowledge/benchmarks/`, 1.1 MB).
+
+### 10.3 FINAL.KB Resource Classification & Historical Recovery Locations (`FINAL.KB.2`)
+
+| Category | Resources | Current Status & Recovery Reference |
+|---|---|---|
+| **A — Required Production Runtime** | 17 active `src/lib/` modules, both compiled bundles (`1.1 MB` + `2.8 MB`), `supabase/functions/klipy-gif-proxy/`, `assets/` (`18 MB`) | **Retained unchanged** (checksum-verified). |
+| **B — Build-Time / Reproducibility** | Authored `knowledge/` directories, `PROVENANCE.md`, `licenses/`, `scripts/knowledge/compile_knowledge.py` & validators | **Retained unchanged**. |
+| **C — Evaluation / Dev Resources** | 12 dormant symbolic text-humor modules (`reframe-generator.ts`, `gtvh/*`), `knowledge/{sources,benchmarks}`, `scripts/knowledge/` eval/test suites | **Retained unchanged** for frozen baseline verification. |
+| **D — Historical Recovery Only** | 329 historical `test-results/` files (`81 MB`: `symbolic-intelligence-consolidated/`, `erg-15-category-rollout-recovery.tar.gz` 33 MB, `functional-intelligence-scaling-pilot-recovery.tar.gz`, `reference-guided-semantic-foundation-recovery.tar.gz`) | **Untracked from Git index (`git rm --cached`)**; local copies preserved on disk under gitignored `test-results/`; permanently recoverable from commits `1f89e74`, `ad19496` (`pg-integration-candidate-v1`), and `06bd64f`. Archive scan found `0` remote secrets (`BASELINE-SOURCE.tar.gz` contained only local Supabase CLI demo JWTs in historical E2E scripts). |
+| **E — Redundant / Unintentionally Retained** | `checkpoints/checkpoint-130/` (382 MB untracked BGE/SetFit `BertModel`); `pg-matcher-review.zip` (2.7 MB); unused `supabase/functions/generate-lighter-angles/` (12 KB) | `checkpoints/` added to `.gitignore`; `pg-matcher-review.zip` and `generate-lighter-angles/` removed from tracked tree with checksummed recovery copies at `/home/kaivlya/purple-garden-snapshots/final-kb2-recovery-20261205/` and Git commits `1f89e74` / `ad19496`. |
+
+### 10.4 Measured Frozen Text-Humor Capability & Known Guard Limitations (`docs/intelligence/frozen-mvp.md`)
 - Historical controls: **325/325**; additional safety probes: **12/12**; observed external inference calls: **0**; desktop Node p95: **3.88 ms** (full-scope run; **27.42 ms** under concurrent replay; native mobile device p95 is **UNVERIFIED**).
 - Full frozen development corpus displayed humor: **61/650**; paired qualitative review: factual/polarity accuracy **77/89**, complete semantic understanding **31/89**, satisfactory humor **4/89**.
 - Known limitation: Rule-based extraction and lexical validation can miss clause context or event status; keep automatic free-text humor gated and follow `docs/intelligence/constraint-based-roadmap.md` only when reopened.
@@ -560,7 +578,7 @@ on:
 ### 18.1 Android Readiness (`com.purplegarden.alpha`)
 - **Historical EAS Builds**: `v0.1.0` (`versionCode: 1`, `a9c5d2df`) and `v0.1.1` (`versionCode: 2`, `ee27909a`, **119.27 MB** universal APK) built cleanly via `npx eas-cli@27.11.0 build --platform android --profile preview` under `kaivlya1993s-team/purple-garden-alpha` (`projectId: 6fe9f272-713b-46f1-957d-51f6bb0fd0f7`).
 - **Pre-Build Safeguards Required When Native Phase Resumes**:
-  1. Add `.easignore` excluding `checkpoints/` (`382 MB`), `knowledge/` (`95 MB`), `test-results/`, `docs/`, `scratch/`, `pg-matcher-review.zip`, `dist/`, and `.env.local`.
+  1. Add a **surgical `.easignore`** excluding `checkpoints/` (`382 MB` experimental model weights), `test-results/` (`632 MB` local recovery archives), `knowledge/sources/` (`79 MB` raw upstream corpora), `knowledge/benchmarks/` (`1.1 MB`), `docs/`, `scratch/`, `dist/`, and `.env.local` — while **retaining** `knowledge/PROVENANCE.md`, `knowledge/licenses/`, `knowledge/manifest.json`, and `knowledge/mvp-coverage/` (do not blindly exclude the entire `knowledge/` directory).
   2. Bump `app.json` `android.versionCode` from `2` → `3` (and `version` to `"0.1.2"` or `"0.2.0-rc.1"`) for in-place upgrade compatibility over `v0.1.1`.
   3. Run `npx eas-cli@27.11.0 build --platform android --profile preview` (internal APK only) and measure actual installed size on physical hardware (**target ≤ 300 MB**; estimated **~150–220 MB**).
 
@@ -615,7 +633,11 @@ on:
    - **Restore Command (to clean PostgreSQL 17 target)**: `psql -v ON_ERROR_STOP=1 -f remote_schema.sql && psql -v ON_ERROR_STOP=1 -f remote_data.sql`.
 3. **G.6.2 Working-Tree Snapshot (Ignored Local)**: `test-results/snapshots/g62-working-tree-snapshot-20261205/` (`46` files, `SHA256SUMS.txt` verified `OK`).
 
-### 21.2 Common Troubleshooting
+### 21.2 Outstanding Direct WSL PostgreSQL Connectivity Limitation
+- **Docker Desktop WSL2 Host-Port Reset (`127.0.0.1:54322`)**: Direct host-level PostgreSQL client commands (`psql postgresql://postgres:postgres@127.0.0.1:54322/postgres` and `npx supabase db lint --local`) intermittently fail in WSL2 with `ECONNRESET` across the Docker Desktop port-forwarder.
+- **Verified Workaround**: Execute direct local PostgreSQL catalog, replay, backup, and lint SQL checks inside the running database container via `docker exec -i supabase_db_relationship-prototype psql -U postgres ...`. HTTP-based Supabase endpoints on `127.0.0.1:54321` (PostgREST, Auth, Storage, Edge Functions) are unaffected.
+
+### 21.3 Common Troubleshooting
 - **Metro loads `127.0.0.1:54321` when building for remote**: Pass `EXPO_NO_DOTENV=1` and `--clear` so `.env.local` does not override explicit env vars.
 - **Local `klipy-gif-proxy` times out on first request**: Deno Edge Runtime isolate cold start under heavy CPU load (~4 s); retry once warm or verify via `./scripts/dev-health-check.sh`.
 - **Android AAPT2 `gradlew` failure on assets**: Run a magic-byte vs extension check across `assets/` (all 38 current images verified clean).

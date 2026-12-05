@@ -1,2 +1,0 @@
-Strict set-level definition: every displayed perspective in a multi-perspective set works independently and uses a meaningfully distinct angle.
-Automatic 89: 3/19 (D18.1, D24.1, D56.1). Verified 65: 0/16 under the strict rubric. Synonymous crews, corrections, or space-application images can survive lexically distinct grouping, and generic siblings fail. A subset of the perspectives in a mixed set can still be genuinely complementary.

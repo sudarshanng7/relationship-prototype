@@ -64,3 +64,6 @@ playwright/.auth/
 
 # Local intelligence freeze evidence archives
 /.local-evidence/
+
+# Experimental local AI model checkpoints
+checkpoints/
