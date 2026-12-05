@@ -85,6 +85,10 @@ import {
   findMemoryIndexByNodeId,
   getNextMemory,
   getPreviousMemory,
+  NEW_GROWTH_HIGHLIGHT_DURATION_MS,
+  resolveNewGrowthHighlightTarget,
+  resolveEventIntroductionTimestampMs,
+  resolveUnseenNewGrowthEvents,
   focusFeatureBounds,
   resolveGardenRenderPlan,
   createCameraFromFitStrategy,
@@ -103,6 +107,9 @@ import {
   resolveTreePresentationTransform,
   resolveFeaturePresentationGeometry,
   resolveGardenWorldPresentation,
+  resolveEarlyLifeRasterRect,
+  resolveStructuralOakPresentationGeometry,
+  resolvePlantInspectionCamera,
   PAINTERLY_OAK_FOLIAGE_CLUSTER_V1,
   resolveLifecycleVisualPhase,
   LIFECYCLE_STAGE_TO_ART_MAPPING,
@@ -7180,4 +7187,373 @@ test("42. Hit-testing consistency with strip open vs closed", () => {
 
   const hit = resolveNodeAtScreenCoordinate(screenPos, world, cam, viewport);
   assert.equal(hit?.id, earnedNode.id, "Tapping node within safe viewport hits correctly");
+});
+
+test("43. Structural oak acorn geometry, screen-space selection, and cover zoom invariants (G.4b.7)", () => {
+  const events = [
+    createMockEvent("ch-1", "completed_challenge", "2026-03-01T10:00:00Z"),
+    createMockEvent("care-1", "positive_moment", "2026-03-02T10:00:00Z"),
+    createMockEvent("rec-1", "reconnection", "2026-03-03T10:00:00Z"),
+  ];
+  const coupleDNA = derivePainterlyCoupleDNA(COUPLE_A);
+  const scene = generateGardenSVGScene(COUPLE_A, 3, 3, false, undefined, "light", events);
+  const rawWorld = buildGardenWorld(scene, {
+    coupleId: COUPLE_A,
+    seedString: COUPLE_A,
+    totalGrowthUnits: 3,
+    careGrowthUnits: 3,
+    timeGrowthUnits: 0,
+    careEvents: events,
+  });
+
+  const presWorld = resolveGardenWorldPresentation(rawWorld, {
+    cropPreset: "middle_distance",
+    coupleDNA,
+    mvpFoundationMemories: true,
+    careEvents: events,
+    totalGrowthUnits: 3,
+    careGrowthUnits: 3,
+    timeGrowthUnits: 0,
+  });
+
+  const foundation = resolveMvpFoundationPresentation(3, 3, 0);
+  const raster = resolveEarlyLifeRasterRect(foundation.subphaseKey, foundation.levelProgress);
+  assert.ok(raster, "Planted acorn early-life raster rect must resolve");
+  const slot = EARLY_LIFE_PREVIEW_TARGET_SLOTS[foundation.subphaseKey];
+  const ab = slot.meaningfulAlphaBounds;
+  const cal = slot.calibrationTransform;
+  const transform = resolveTreePresentationTransform({ cropPreset: "middle_distance", coupleDNA });
+
+  // Exact rendered center computed independently from pixel alpha bounds + contact point + presentation transform
+  const renderedLocalCenter = {
+    x:
+      (390.4 - (slot.sourceContactPoint.x - ab.minX) * cal.scale * raster.growthScale +
+        390.4 +
+        (ab.maxX - slot.sourceContactPoint.x) * cal.scale * raster.growthScale) /
+      2,
+    y:
+      (441.0 - (slot.sourceContactPoint.y - ab.minY) * cal.scale * raster.growthScale +
+        441.0 +
+        (ab.maxY - slot.sourceContactPoint.y) * cal.scale * raster.growthScale) /
+      2,
+  };
+  const renderedWorldCenter = {
+    x: transform.offsetX + renderedLocalCenter.x * transform.totalScale,
+    y: transform.offsetY + renderedLocalCenter.y * transform.totalScale,
+  };
+
+  const trunkNode = presWorld.nodes["tree-trunk"];
+  assert.ok(trunkNode, "Structural trunk/acorn node must exist");
+  assert.equal(trunkNode.depthLayer, 0, "Trunk depthLayer must remain natural without arbitrary depth boosting");
+  assert.ok(
+    Math.abs(trunkNode.anchorPoint.x - renderedWorldCenter.x) <= 0.15 &&
+      Math.abs(trunkNode.anchorPoint.y - renderedWorldCenter.y) <= 0.15,
+    "Structural acorn selectable anchor must align to rendered pixel center within 0.15 world units"
+  );
+
+  const viewport = { width: 390, height: 844 };
+  const limits = calculateZoomBounds(CANONICAL_SCENE_BOUNDS, viewport, 0, "viewport_cover");
+  const camDefault = createCameraFromFitStrategy(CANONICAL_SCENE_BOUNDS, viewport, "viewport_cover");
+  const camZoomed = zoomCameraAroundPoint(
+    panCamera(camDefault, -18, 28, CANONICAL_SCENE_BOUNDS),
+    1.8,
+    { x: viewport.width / 2, y: viewport.height / 2 },
+    CANONICAL_SCENE_BOUNDS,
+    limits.minZoom,
+    limits.maxZoom
+  );
+
+  for (const [label, cam] of [
+    ["default viewport_cover", camDefault],
+    ["panned + 1.8x zoomed", camZoomed],
+  ]) {
+    const renderedScreen = worldToScreen(renderedWorldCenter, cam, viewport);
+    const selectableScreen = worldToScreen(trunkNode.anchorPoint, cam, viewport);
+    assert.ok(
+      Math.hypot(selectableScreen.x - renderedScreen.x, selectableScreen.y - renderedScreen.y) <= 0.5,
+      `Screen centers must match within 0.5px under ${label}`
+    );
+
+    const hit = resolveNodeAtScreenCoordinate(renderedScreen, presWorld, cam, viewport, {
+      inputMode: "mouse",
+    });
+    assert.equal(hit?.id, "tree-trunk", `Direct tap at rendered acorn center must select tree-trunk under ${label}`);
+  }
+
+  // Clicking empty sky above the legacy stem height must NOT hit a ghost procedural stem
+  const skyAboveScreen = worldToScreen({ x: 396, y: 200 }, camDefault, viewport);
+  const skyHit = resolveNodeAtScreenCoordinate(skyAboveScreen, presWorld, camDefault, viewport, {
+    inputMode: "mouse",
+  });
+  assert.notEqual(skyHit?.role, "trunk", "Empty sky above planted acorn must not hit legacy stem geometry");
+  assert.notEqual(skyHit?.role, "foliage", "Empty sky above planted acorn must not hit hidden legacy foliage");
+
+  // Preserve completed challenge memory identity & selection
+  const mems = getExplorableMemories(presWorld, events);
+  const completedMem = mems.find((m) => m.memoryType === "Completed Challenge");
+  assert.ok(completedMem, "Completed Challenge explorable memory must remain preserved");
+  const memScreen = worldToScreen(completedMem.anchor, camDefault, viewport);
+  const memHit = resolveNodeAtScreenCoordinate(memScreen, presWorld, camDefault, viewport, {
+    inputMode: "mouse",
+  });
+  assert.equal(memHit?.id, completedMem.nodeId, "Memory marker hit test must resolve its associated node");
+
+  // Verify Focus Plant & Reset cameras enforce cover zoom and eliminate blank canvas margins
+  const inspect = resolvePlantInspectionCamera(
+    foundation.subphaseKey,
+    viewport,
+    limits.minZoom,
+    limits.maxZoom
+  );
+  const coverZoom = Math.min(limits.maxZoom, Math.max(limits.minZoom, inspect.zoom));
+  const clampedFocusTarget = clampCameraTarget(
+    { x: inspect.targetX, y: inspect.targetY },
+    CANONICAL_SCENE_BOUNDS,
+    { target: { x: inspect.targetX, y: inspect.targetY }, zoom: coverZoom },
+    viewport
+  );
+  const focusCam = {
+    targetX: clampedFocusTarget.x,
+    targetY: clampedFocusTarget.y,
+    zoom: coverZoom,
+    viewportWidth: viewport.width,
+    viewportHeight: viewport.height,
+  };
+  const topLeft = worldToScreen({ x: 0, y: 0 }, focusCam, viewport);
+  const botRight = worldToScreen({ x: 800, y: 500 }, focusCam, viewport);
+  assert.ok(
+    topLeft.x <= 0.1 && topLeft.y <= 0.1 && botRight.x >= viewport.width - 0.1 && botRight.y >= viewport.height - 0.1,
+    "Clamped Focus Plant camera must cover 100% of the viewport without blank margins"
+  );
+});
+
+test("44. G.5a 20-couple uniqueness, botanical distribution, perspective sizing, and non-relocation stability", () => {
+  const events10 = Array.from({ length: 10 }, (_, i) =>
+    createMockEvent(
+      `g5a-ev-${i + 1}`,
+      i % 3 === 0 ? "completed_challenge" : i % 2 === 0 ? "reconnection" : "positive_moment",
+      `2026-04-${String((i % 28) + 1).padStart(2, "0")}T10:00:00Z`
+    )
+  );
+  const events25 = Array.from({ length: 25 }, (_, i) =>
+    createMockEvent(
+      `g5a-25-${i + 1}`,
+      i % 4 === 0
+        ? "completed_challenge"
+        : i % 3 === 0
+        ? "reconnection"
+        : i % 2 === 0
+        ? "important_date"
+        : "positive_moment",
+      `2026-05-${String((i % 28) + 1).padStart(2, "0")}T10:00:00Z`
+    )
+  );
+
+  const coupleSeeds = Array.from(
+    { length: 20 },
+    (_, i) => `synthetic-couple-g5a-${String(i + 1).padStart(2, "0")}`
+  );
+  const markerSignatures = new Set();
+  const laterStageSignatures = new Set();
+
+  for (const seed of coupleSeeds) {
+    const dna1 = derivePainterlyCoupleDNA(seed);
+    const dna2 = derivePainterlyCoupleDNA(seed);
+    assert.deepEqual(dna1, dna2, `Couple DNA repeat determinism for ${seed}`);
+
+    const m10A = resolveMvpFoundationMemoryMarkers(events10, seed, 64);
+    const m10B = resolveMvpFoundationMemoryMarkers(events10, seed, 64);
+    assert.deepEqual(m10A, m10B, `Partner parity within couple ${seed}`);
+
+    // Adding new memory preserves every existing element's identity, kind, position, and scale
+    const mPlus = resolveMvpFoundationMemoryMarkers(
+      [...events10, createMockEvent("g5a-added", "positive_moment", "2026-06-01T10:00:00Z")],
+      seed,
+      66
+    );
+    for (const orig of m10A) {
+      const retained = mPlus.find((m) => m.sourceId === orig.sourceId);
+      assert.ok(retained);
+      assert.equal(retained.x, orig.x);
+      assert.equal(retained.y, orig.y);
+      assert.equal(retained.visualKind, orig.visualKind);
+      assert.equal(retained.scale, orig.scale);
+    }
+
+    markerSignatures.add(
+      m10A.map((m) => `${m.visualKind}@${m.x},${m.y}:${m.scale}`).join("|")
+    );
+    laterStageSignatures.add(
+      JSON.stringify({
+        arch: dna1.environmentArchetype,
+        sun: dna1.atmosphere.sunbeamAngleDeg,
+        shaft: dna1.atmosphere.lightShaftIntensity,
+        mist: dna1.atmosphere.mistDensity,
+        sScale: dna1.structuralVariation.scaleMultiplier,
+        sShift: dna1.structuralVariation.verticalShiftPx,
+        moss0: [
+          dna1.ecologicalComposition.mossCushions[0].x,
+          dna1.ecologicalComposition.mossCushions[0].y,
+        ],
+      })
+    );
+
+    const m25 = resolveMvpFoundationMemoryMarkers(events25, seed, 64);
+    for (const m of m25) {
+      if (m.attachment === "ground") {
+        assert.ok(m.y >= 324 && m.y <= 422, `Ground marker y=${m.y} must stay below horizon and above bottom nav`);
+        assert.ok(m.x >= 248 && m.x <= 536, `Ground marker x=${m.x} must stay in clearing`);
+        assert.ok(
+          !(Math.abs(m.x - 390.4) < 22 && m.y < 336),
+          `Ground marker (${m.x},${m.y}) must not sit on top of center oak anchor`
+        );
+      } else if (m.attachment === "air") {
+        assert.ok(m.y >= 256 && m.y <= 326, `Light mote y=${m.y} must float in sunlit clearing air`);
+      }
+    }
+  }
+
+  assert.equal(markerSignatures.size, 20, "All 20 synthetic couples must produce unique marker constellations");
+  assert.equal(laterStageSignatures.size, 20, "All 20 synthetic couples must maintain unique visual attributes in later stages");
+
+  // Verify foreground markers naturally scale larger than distant horizon markers and propagate to hit bounds
+  const m25First = resolveMvpFoundationMemoryMarkers(events25, coupleSeeds[0], 64).filter(
+    (m) => m.attachment === "ground"
+  );
+  const fg = m25First.filter((m) => m.y >= 388);
+  const mid = m25First.filter((m) => m.y < 358);
+  if (fg.length > 0 && mid.length > 0) {
+    const fgAvg = fg.reduce((s, m) => s + m.scale, 0) / fg.length;
+    const midAvg = mid.reduce((s, m) => s + m.scale, 0) / mid.length;
+    assert.ok(fgAvg > midAvg, `Foreground avg scale (${fgAvg}) must exceed mid-distance (${midAvg})`);
+  }
+
+  // Verify direct hit-testing on resized/repositioned markers at default & zoomed cameras
+  const scene = generateGardenSVGScene(coupleSeeds[0], 64, 44, false, undefined, "light", events10);
+  const rawWorld = buildGardenWorld(scene, {
+    coupleId: coupleSeeds[0],
+    seedString: coupleSeeds[0],
+    totalGrowthUnits: 64,
+    careGrowthUnits: 44,
+    timeGrowthUnits: 20,
+    careEvents: events10,
+  });
+  const presWorld = resolveGardenWorldPresentation(rawWorld, {
+    cropPreset: "middle_distance",
+    coupleDNA: derivePainterlyCoupleDNA(coupleSeeds[0]),
+    mvpFoundationMemories: true,
+    careEvents: events10,
+    totalGrowthUnits: 64,
+    careGrowthUnits: 44,
+    timeGrowthUnits: 20,
+  });
+  const vp = { width: 390, height: 844 };
+  const limits = calculateZoomBounds(CANONICAL_SCENE_BOUNDS, vp, 0, "viewport_cover");
+  const camDefault = createCameraFromFitStrategy(CANONICAL_SCENE_BOUNDS, vp, "viewport_cover");
+  const camZoomed = zoomCameraAroundPoint(
+    panCamera(camDefault, 15, -20, CANONICAL_SCENE_BOUNDS),
+    1.6,
+    { x: vp.width / 2, y: vp.height / 2 },
+    CANONICAL_SCENE_BOUNDS,
+    limits.minZoom,
+    limits.maxZoom
+  );
+  const m10 = resolveMvpFoundationMemoryMarkers(events10, coupleSeeds[0], 64);
+  for (const m of m10) {
+    const node = Object.values(presWorld.nodes).find((n) => n.sourceEvent?.id === m.sourceId);
+    assert.ok(node, `Node must exist for marker ${m.sourceId}`);
+    for (const cam of [camDefault, camZoomed]) {
+      const centerWorld = {
+        x: (node.worldBounds.minX + node.worldBounds.maxX) / 2,
+        y: (node.worldBounds.minY + node.worldBounds.maxY) / 2,
+      };
+      const pt = worldToScreen(centerWorld, cam, vp);
+      const hit = resolveNodeAtScreenCoordinate(pt, presWorld, cam, vp, { inputMode: "mouse" });
+      assert.equal(hit?.id, node.id, `Resized marker ${m.visualKind} must select directly under mouse hit testing`);
+    }
+  }
+});
+
+test("45. G.5d.1 Event-specific new-growth highlighting resolution & future-date safety", () => {
+  assert.equal(NEW_GROWTH_HIGHLIGHT_DURATION_MS, 8000);
+
+  const seed = "couple-g5d1-highlight";
+  const events = [
+    { id: "ev-pos-1", kind: "positive_moment", occurredAt: "2026-04-01T10:00:00Z", category: "quality_time", displayTitle: "Quality Time" },
+    { id: "ev-rec-1", kind: "reconnection", occurredAt: "2026-04-05T14:00:00Z", category: "communication", displayTitle: "Communication" },
+    { id: "ev-date-1", kind: "important_date", occurredAt: "2026-04-10T00:00:00Z", displayTitle: "Anniversary" },
+    { id: "ev-chal-1", kind: "completed_challenge", occurredAt: "2026-04-15T18:00:00Z", displayTitle: "Morning tea ritual" },
+  ];
+  const calc = calculateAuthoritativeFoundation(events, "2026-03-01T00:00:00Z", "2026-04-20T00:00:00Z");
+  const scene = generateGardenSVGScene(seed, calc.totalFoundationProgress, false, false, { positiveMoments: 2, reconnections: 1, importantDates: 1 }, events);
+  const world = buildGardenWorld(scene, { coupleId: seed, seedString: seed, totalGrowthUnits: calc.totalFoundationProgress, careGrowthUnits: calc.rawCareContribution, timeGrowthUnits: calc.supportingTimeContribution, careEvents: events });
+  const pres = resolveGardenWorldPresentation(world, {
+    stageKey: scene.stage.stage,
+    structuralAssetKey: null,
+    subphaseKey: calc.subphaseKey,
+    totalGrowthUnits: calc.totalFoundationProgress,
+    careGrowthUnits: calc.rawCareContribution,
+    timeGrowthUnits: calc.supportingTimeContribution,
+    careEvents: events,
+    mvpFoundationMemories: true,
+    coupleSeed: seed,
+  });
+  const memories = getExplorableMemories(pres, events);
+  assert.equal(memories.length, 4);
+
+  // Each of the 4 supported event types resolves to its exact marker (never arbitrary newest)
+  for (const ev of events) {
+    const target = resolveNewGrowthHighlightTarget(ev.id, events, memories);
+    assert.ok(target, `Must resolve highlight target for ${ev.kind}`);
+    assert.equal(target.eventId, ev.id);
+    assert.equal(target.memory.source.sourceId, ev.id);
+    assert.ok(target.bannerTitle.includes(target.botanicalName));
+    assert.ok(target.bannerSubtitle.includes(target.eventTitle));
+  }
+
+  // Canonical node ID and legacy feature ID also resolve accurately
+  const byNode = resolveNewGrowthHighlightTarget("earned:reconnection:ev-rec-1", events, memories);
+  assert.equal(byNode?.eventId, "ev-rec-1");
+  const byLegacy = resolveNewGrowthHighlightTarget(getCareFeatureId("completed_challenge", "ev-chal-1"), events, memories);
+  assert.equal(byLegacy?.eventId, "ev-chal-1");
+
+  // Unknown, ineligible, or future important-date IDs never fabricate or fall back to newest
+  assert.equal(resolveNewGrowthHighlightTarget("future-date-2027", events, memories), null);
+  assert.equal(resolveNewGrowthHighlightTarget("", events, memories), null);
+  assert.equal(resolveNewGrowthHighlightTarget(null, events, memories), null);
+});
+
+test("46. G.5d.2 Independent new-growth discovery queue, shared rollout cutoff, and private-to-shared timestamps", () => {
+  const rolloutAt = "2026-05-01T00:00:00.000Z";
+  const events = [
+    // Historical pre-rollout event (must NOT surface on rollout)
+    { id: "hist-1", kind: "positive_moment", occurredAt: "2026-04-10T10:00:00Z", createdAt: "2026-04-10T10:00:00Z", introducedAt: "2026-04-10T10:00:00Z" },
+    // Previously private moment created pre-rollout, shared post-rollout -> MUST surface
+    { id: "shared-later-1", kind: "positive_moment", occurredAt: "2026-04-15T10:00:00Z", createdAt: "2026-04-15T10:00:00Z", introducedAt: "2026-05-02T09:00:00Z" },
+    // Post-rollout completed challenge
+    { id: "chal-post-1", kind: "completed_challenge", occurredAt: "2026-05-03T12:00:00Z", introducedAt: "2026-05-03T12:00:00Z" },
+    // Post-rollout reconnection
+    { id: "rec-post-1", kind: "reconnection", occurredAt: "2026-05-04T15:00:00Z", introducedAt: "2026-05-04T15:00:00Z" },
+    // Historical important date added post-rollout -> introducedAt = createdAt (post-rollout)
+    { id: "date-post-1", kind: "important_date", occurredAt: "2020-06-15T00:00:00Z", createdAt: "2026-05-05T08:00:00Z" },
+  ];
+
+  assert.equal(resolveEventIntroductionTimestampMs(events[4]), new Date("2026-05-05T08:00:00Z").getTime());
+
+  // Neither partner has acknowledged yet -> 4 unseen post-rollout events, 0 historical flood
+  const unseenBothInitial = resolveUnseenNewGrowthEvents(events, rolloutAt, []);
+  assert.deepEqual(
+    unseenBothInitial.map((e) => e.id),
+    ["shared-later-1", "chal-post-1", "rec-post-1", "date-post-1"]
+  );
+
+  // Partner A acknowledges first two -> Partner A has 2 remaining, Partner B still has all 4
+  const partnerAAcks = ["positive_moment:shared-later-1", "completed_challenge:chal-post-1"];
+  const unseenA = resolveUnseenNewGrowthEvents(events, rolloutAt, partnerAAcks);
+  const unseenB = resolveUnseenNewGrowthEvents(events, rolloutAt, []);
+  assert.deepEqual(unseenA.map((e) => e.id), ["rec-post-1", "date-post-1"]);
+  assert.equal(unseenB.length, 4);
+
+  // Missing rollout cutoff safely yields empty list (never floods)
+  assert.equal(resolveUnseenNewGrowthEvents(events, null, []).length, 0);
 });

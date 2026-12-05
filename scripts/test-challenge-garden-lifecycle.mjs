@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getCareFeatureId } from "../src/lib/garden-generator.ts";
+import {
+  calculateAuthoritativeFoundation,
+  mergeSharedCompletedChallenges,
+} from "../src/lib/garden/stage-contracts.ts";
 
 /**
  * Purple Garden - Challenge Completion, Shared Memory & Garden Bloom Lifecycle Tests
@@ -311,4 +315,74 @@ test("CG16: No gamification regression (No streaks, points, score, or decay intr
   assert.equal(gamificationAudit.hasBadges, false);
   assert.equal(gamificationAudit.hasLevels, false);
   assert.equal(gamificationAudit.hasDecay, false);
+});
+
+test("CG17: Cross-partner parity (Partner B merges own and partner RPC challenges identically to Partner A without private leakage)", () => {
+  const authorRowsForA = [
+    {
+      id: "ch-1",
+      shared_with_partner: true,
+      completed_at: "2026-12-04T10:43:36.028Z",
+      created_at: "2026-12-04T09:46:51.667Z",
+      challenge_idea: "A13b Accept Challenge",
+      reframe_text: "Private annoyance expression",
+    },
+    {
+      id: "ch-2",
+      shared_with_partner: true,
+      completed_at: "2026-12-04T12:23:43.381Z",
+      created_at: "2026-12-04T11:29:14.066Z",
+      challenge_idea: "Choose your outfit in five minutes",
+      reframe_text: null,
+    },
+    {
+      id: "ch-3",
+      shared_with_partner: true,
+      completed_at: "2026-12-04T13:00:01.247Z",
+      created_at: "2026-12-04T12:26:38.212Z",
+      challenge_idea: "Make me a coffee tomorrow morning",
+      reframe_text: null,
+    },
+  ];
+  // Partner B sees 0 rows via direct table RLS (author_id = auth.uid()),
+  // and receives masked shared challenges via get_active_partner_annoyance_challenges RPC.
+  const partnerRpcRowsForB = authorRowsForA.map((r) => ({
+    ...r,
+    reframe_text: null,
+  }));
+
+  const mergedA = mergeSharedCompletedChallenges(authorRowsForA, []);
+  const mergedB = mergeSharedCompletedChallenges([], partnerRpcRowsForB);
+
+  assert.deepEqual(mergedA, mergedB, "Both partners must resolve identical completed challenge lists");
+  assert.equal(mergedB.length, 3);
+  for (const row of mergedB) {
+    assert.equal("reframe_text" in row, false, "Private reframe_text must never be included in Garden rows");
+  }
+});
+
+test("CG18: Authoritative foundation rejects incomplete, cancelled, declined, and unshared challenges (G.5b/c)", () => {
+  const ineligible = [
+    { id: "c-active", kind: "completed_challenge", status: "active", shared_with_partner: true, completed_at: null },
+    { id: "c-cancelled", kind: "completed_challenge", status: "cancelled", shared_with_partner: true, completed_at: null },
+    { id: "c-declined", kind: "completed_challenge", status: "declined", shared_with_partner: true, completed_at: "2026-05-01T10:00:00Z" },
+    { id: "c-unshared", kind: "completed_challenge", status: "completed", shared_with_partner: false, completed_at: "2026-05-01T10:00:00Z" },
+  ];
+
+  const calc = calculateAuthoritativeFoundation(ineligible, "2026-05-01T00:00:00Z", "2026-05-01T12:00:00Z");
+  assert.equal(calc.rawCareContribution, 0);
+  assert.equal(calc.totalUniqueEvents, 0);
+  assert.equal(calc.excludedOrIneligibleEvents, 4);
+
+  const merged = mergeSharedCompletedChallenges(ineligible, []);
+  assert.equal(merged.length, 0);
+
+  const valid = [
+    { id: "c-ok", kind: "completed_challenge", status: "completed", shared_with_partner: true, completed_at: "2026-05-01T10:00:00Z", challenge_idea: "Tea walk" },
+    { id: "c-ok", kind: "completed_challenge", status: "completed", shared_with_partner: true, completed_at: "2026-05-01T10:00:00Z", challenge_idea: "Tea walk" },
+  ];
+  const calcValid = calculateAuthoritativeFoundation(valid, "2026-05-01T00:00:00Z", "2026-05-01T12:00:00Z");
+  assert.equal(calcValid.rawCareContribution, 2);
+  assert.equal(calcValid.totalUniqueEvents, 1);
+  assert.equal(calcValid.excludedOrIneligibleEvents, 1);
 });
