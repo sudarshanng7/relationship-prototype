@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main, feature/annoyance-gif-partner-lifecycle]
   push:
-    branches: [main]
+    branches: [main, feature/annoyance-gif-partner-lifecycle]
 
 jobs:
   verify:
