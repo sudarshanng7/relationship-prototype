@@ -1,0 +1,1112 @@
+{
+  "generatedAt": "2026-12-04T23:21:11.496Z",
+  "repository": "sudarshanng7/relationship-prototype",
+  "headBranch": "feature/annoyance-gif-partner-lifecycle",
+  "headSha": "06bd64fa73ab7ae9d9afc937a02f44f6c2754e1e",
+  "counts": {
+    "localBranches": 21,
+    "originRemoteBranches": 31,
+    "bundleRemoteBranches": 5,
+    "uniqueLogicalBranches": 37,
+    "tags": 2,
+    "ancestorsOfHead": 27,
+    "divergentFromHead": 10
+  },
+  "tags": [
+    {
+      "name": "pg-annoyance-gif-mvp-checkpoint-v1",
+      "tagSha": "73185b5",
+      "commitSha": "06bd64fa73ab7ae9d9afc937a02f44f6c2754e1e",
+      "commitShort": "06bd64f",
+      "date": "2026-12-04 00:17:34 +0100",
+      "subject": "Purple Garden Annoyance GIF MVP checkpoint before database-backed partner challenge integration",
+      "ancestorOfHead": true
+    },
+    {
+      "name": "pg-intelligence-v1.2-mvp-freeze",
+      "tagSha": "f88966b",
+      "commitSha": "1472ab279bb8e441ea0a3114300195af4a993495",
+      "commitShort": "1472ab2",
+      "date": "2026-11-29 00:50:35 +0100",
+      "subject": "Purple Garden v1.2 symbolic MVP intelligence freeze",
+      "ancestorOfHead": true
+    }
+  ],
+  "workingTreeCounts": {
+    "total": 43,
+    "modified": 33,
+    "untracked": 10
+  },
+  "branches": [
+    {
+      "name": "feature/ros-01-privacy-audit",
+      "tipSha": "d2ec3a865547b4f3f0ea47b0996b54f34c609419",
+      "tipShort": "d2ec3a8",
+      "tipDate": "2026-10-13 21:51:45 +0200",
+      "tipSubject": "docs(security): document ROS-01 privacy audit results",
+      "hasLocal": false,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": true,
+      "mergeBaseShort": "d2ec3a8",
+      "aheadOfHead": 0,
+      "behindHead": 85,
+      "totalCommits": 5,
+      "verifiedAncestorBranches": [],
+      "firstSpecificCommit": "f544b1e|2026-09-22 10:59:20 +0200|Initial commit",
+      "migrationsAddedSinceParent": [],
+      "diffStatSinceParent": ""
+    },
+    {
+      "name": "feature/ros-02-supabase-migrations",
+      "tipSha": "68ae3b8aec53b785e635dc7e19bf56a15fdcc3a9",
+      "tipShort": "68ae3b8",
+      "tipDate": "2026-10-14 16:33:28 +0200",
+      "tipSubject": "chore(database): establish initial Supabase migration baseline",
+      "hasLocal": false,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": true,
+      "mergeBaseShort": "68ae3b8",
+      "aheadOfHead": 0,
+      "behindHead": 81,
+      "totalCommits": 9,
+      "verifiedAncestorBranches": [
+        {
+          "name": "feature/ros-01-privacy-audit",
+          "sha": "d2ec3a8"
+        }
+      ],
+      "firstSpecificCommit": "7a46329|2026-10-13 21:58:24 +0200|Merge pull request #1 from sudarshanng7/feature/ros-01-privacy-audit",
+      "migrationsAddedSinceParent": [
+        "A\tsupabase/migrations/20261001000000_initial_schema.sql"
+      ],
+      "diffStatSinceParent": "11 files changed, 1823 insertions(+), 4 deletions(-)"
+    },
+    {
+      "name": "feature/ros-03-relationship-event-model",
+      "tipSha": "40f2d55a9c83635a805a68e80772ea7d19ceabda",
+      "tipShort": "40f2d55",
+      "tipDate": "2026-10-16 11:50:06 +0200",
+      "tipSubject": "feat(events): secure Mine Ours visibility transitions",
+      "hasLocal": false,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": true,
+      "mergeBaseShort": "40f2d55",
+      "aheadOfHead": 0,
+      "behindHead": 75,
+      "totalCommits": 15,
+      "verifiedAncestorBranches": [
+        {
+          "name": "feature/ros-02-supabase-migrations",
+          "sha": "68ae3b8"
+        }
+      ],
+      "firstSpecificCommit": "7c6267c|2026-10-14 16:34:40 +0200|Merge pull request #2 from sudarshanng7/feature/ros-02-supabase-migrations",
+      "migrationsAddedSinceParent": [
+        "A\tsupabase/migrations/20261014154911_separate_private_reflections.sql",
+        "A\tsupabase/migrations/20261014155951_create_moment_save_function.sql",
+        "A\tsupabase/migrations/20261014193712_restrict_private_reflection_updates.sql",
+        "A\tsupabase/migrations/20261014204124_secure_event_visibility_transitions.sql"
+      ],
+      "diffStatSinceParent": "10 files changed, 820 insertions(+), 36 deletions(-)"
+    },
+    {
+      "name": "current",
+      "tipSha": "8d54809b36aafe46c44391762d558f445d657bd4",
+      "tipShort": "8d54809",
+      "tipDate": "2026-10-16 12:01:35 +0200",
+      "tipSubject": "Merge pull request #4 from sudarshanng7/feature/ros-03-relationship-event-model",
+      "hasLocal": true,
+      "remotes": [],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": true,
+      "mergeBaseShort": "8d54809",
+      "aheadOfHead": 0,
+      "behindHead": 73,
+      "totalCommits": 17,
+      "verifiedAncestorBranches": [
+        {
+          "name": "feature/ros-03-relationship-event-model",
+          "sha": "40f2d55"
+        }
+      ],
+      "firstSpecificCommit": "4f5e70d|2026-10-14 22:34:49 +0200|Merge pull request #3 from sudarshanng7/feature/ros-03-relationship-event-model",
+      "migrationsAddedSinceParent": [],
+      "diffStatSinceParent": ""
+    },
+    {
+      "name": "feature/ros-03b-independent-perspectives",
+      "tipSha": "35ca8af65172b03900e93a37a019c9b904ec442b",
+      "tipShort": "35ca8af",
+      "tipDate": "2026-10-20 20:10:15 +0200",
+      "tipSubject": "fix(security): restrict former member reflection mutations",
+      "hasLocal": false,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": false,
+      "mergeBaseShort": "8d54809",
+      "aheadOfHead": 5,
+      "behindHead": 73,
+      "totalCommits": 22,
+      "verifiedAncestorBranches": [
+        {
+          "name": "current",
+          "sha": "8d54809"
+        }
+      ],
+      "firstSpecificCommit": "81563c4|2026-10-16 12:06:32 +0200|docs(events): define ROS-03B perspective lifecycle",
+      "migrationsAddedSinceParent": [
+        "A\tsupabase/migrations/20261016100826_create_event_perspectives.sql",
+        "A\tsupabase/migrations/20261016101735_restrict_perspective_updates.sql",
+        "A\tsupabase/migrations/20261016144728_secure_perspective_resubmission.sql",
+        "A\tsupabase/migrations/20261016152107_secure_perspective_withdrawal.sql",
+        "A\tsupabase/migrations/20261016155850_preserve_suspended_perspective_author_access.sql",
+        "A\tsupabase/migrations/20261016193312_require_event_membership_for_reads.sql",
+        "A\tsupabase/migrations/20261020120246_require_membership_for_private_reflections.sql",
+        "A\tsupabase/migrations/20261020180334_restrict_private_reflection_mutations.sql"
+      ],
+      "diffStatSinceParent": "10 files changed, 867 insertions(+), 1 deletion(-)"
+    },
+    {
+      "name": "feature/ros-frontend-integration",
+      "tipSha": "f4154eab0cbc6d3d5a00b638558ab6b2dc539493",
+      "tipShort": "f4154ea",
+      "tipDate": "2026-10-23 09:05:41 +0200",
+      "tipSubject": "docs: record ROS-03B regression and pending security tests",
+      "hasLocal": false,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": false,
+      "mergeBaseShort": "8d54809",
+      "aheadOfHead": 12,
+      "behindHead": 73,
+      "totalCommits": 29,
+      "verifiedAncestorBranches": [
+        {
+          "name": "feature/ros-03b-independent-perspectives",
+          "sha": "35ca8af"
+        }
+      ],
+      "firstSpecificCommit": "d951f60|2026-10-20 20:26:46 +0200|Merge pull request #5 from sudarshanng7/feature/ros-03b-independent-perspectives",
+      "migrationsAddedSinceParent": [],
+      "diffStatSinceParent": "9 files changed, 1639 insertions(+), 644 deletions(-)"
+    },
+    {
+      "name": "TestBranch",
+      "tipSha": "34a7ecf69cdcb4ae1c754c18e7de9ad862b87e69",
+      "tipShort": "34a7ecf",
+      "tipDate": "2026-11-11 17:37:06 +0100",
+      "tipSubject": "feat: add onboarding, repair workflow, and living garden growth",
+      "hasLocal": true,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": true,
+      "mergeBaseShort": "34a7ecf",
+      "aheadOfHead": 0,
+      "behindHead": 46,
+      "totalCommits": 44,
+      "verifiedAncestorBranches": [
+        {
+          "name": "current",
+          "sha": "8d54809"
+        }
+      ],
+      "firstSpecificCommit": "3144ac3|2026-10-17 12:02:16 +0200|learning test",
+      "migrationsAddedSinceParent": [
+        "A\tsupabase/migrations/20261110150712_create_couple_tasks.sql",
+        "A\tsupabase/migrations/20261110163642_20261110162235_create_user_partner_profiles.sql",
+        "A\tsupabase/migrations/20261110163732_20261110162242_create_couple_profiles_and_important_dates.sql",
+        "A\tsupabase/migrations/20261111115327_create_relationship_event_repair_workflow.sql",
+        "A\tsupabase/migrations/20261111120442_fix_private_reflection_author_policies.sql"
+      ],
+      "diffStatSinceParent": "41 files changed, 32252 insertions(+), 1656 deletions(-)"
+    },
+    {
+      "name": "checkpoint/purple-garden-completion",
+      "tipSha": "81bfb3a31c6a44211a6b5215776ffaaa1b49d8e8",
+      "tipShort": "81bfb3a",
+      "tipDate": "2026-11-15 16:44:27 +0100",
+      "tipSubject": "feat(garden): complete early lifecycle foundation",
+      "hasLocal": true,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": true,
+      "mergeBaseShort": "81bfb3a",
+      "aheadOfHead": 0,
+      "behindHead": 38,
+      "totalCommits": 52,
+      "verifiedAncestorBranches": [
+        {
+          "name": "TestBranch",
+          "sha": "34a7ecf"
+        }
+      ],
+      "firstSpecificCommit": "16d8e96|2026-11-13 23:43:04 +0100|feat(home): add shared activity attention and seen states",
+      "migrationsAddedSinceParent": [
+        "A\tsupabase/migrations/20261113182708_create_relationship_event_attention_states.sql",
+        "A\tsupabase/migrations/20261113205152_create_home_activity_receipts.sql"
+      ],
+      "diffStatSinceParent": "52 files changed, 35696 insertions(+), 1582 deletions(-)"
+    },
+    {
+      "name": "bundle/purple-garden-completion",
+      "tipSha": "81bfb3a31c6a44211a6b5215776ffaaa1b49d8e8",
+      "tipShort": "81bfb3a",
+      "tipDate": "2026-11-15 16:44:27 +0100",
+      "tipSubject": "feat(garden): complete early lifecycle foundation",
+      "hasLocal": false,
+      "remotes": [
+        "bundle"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": true,
+      "mergeBaseShort": "81bfb3a",
+      "aheadOfHead": 0,
+      "behindHead": 38,
+      "totalCommits": 52,
+      "verifiedAncestorBranches": [
+        {
+          "name": "TestBranch",
+          "sha": "34a7ecf"
+        }
+      ],
+      "firstSpecificCommit": "16d8e96|2026-11-13 23:43:04 +0100|feat(home): add shared activity attention and seen states",
+      "migrationsAddedSinceParent": [
+        "A\tsupabase/migrations/20261113182708_create_relationship_event_attention_states.sql",
+        "A\tsupabase/migrations/20261113205152_create_home_activity_receipts.sql"
+      ],
+      "diffStatSinceParent": "52 files changed, 35696 insertions(+), 1582 deletions(-)"
+    },
+    {
+      "name": "bundle/garden-aesthetic",
+      "tipSha": "fb8eec449005c2c446751ae1832d074d47cb7f2a",
+      "tipShort": "fb8eec4",
+      "tipDate": "2026-11-15 17:02:48 +0100",
+      "tipSubject": "refactor(garden): soften growth presentation",
+      "hasLocal": false,
+      "remotes": [
+        "bundle"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": true,
+      "mergeBaseShort": "fb8eec4",
+      "aheadOfHead": 0,
+      "behindHead": 37,
+      "totalCommits": 53,
+      "verifiedAncestorBranches": [
+        {
+          "name": "checkpoint/purple-garden-completion",
+          "sha": "81bfb3a"
+        },
+        {
+          "name": "bundle/purple-garden-completion",
+          "sha": "81bfb3a"
+        }
+      ],
+      "firstSpecificCommit": "fb8eec4|2026-11-15 17:02:48 +0100|refactor(garden): soften growth presentation",
+      "migrationsAddedSinceParent": [],
+      "diffStatSinceParent": "2 files changed, 65 insertions(+), 19 deletions(-)"
+    },
+    {
+      "name": "bundle/branching-foliage",
+      "tipSha": "7144c9c23936ad870ff2837422cba0a489a3747c",
+      "tipShort": "7144c9c",
+      "tipDate": "2026-11-15 17:14:40 +0100",
+      "tipSubject": "feat(garden): reveal branching foliage progressively",
+      "hasLocal": false,
+      "remotes": [
+        "bundle"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": true,
+      "mergeBaseShort": "7144c9c",
+      "aheadOfHead": 0,
+      "behindHead": 36,
+      "totalCommits": 54,
+      "verifiedAncestorBranches": [
+        {
+          "name": "bundle/garden-aesthetic",
+          "sha": "fb8eec4"
+        }
+      ],
+      "firstSpecificCommit": "7144c9c|2026-11-15 17:14:40 +0100|feat(garden): reveal branching foliage progressively",
+      "migrationsAddedSinceParent": [],
+      "diffStatSinceParent": "1 file changed, 83 insertions(+), 14 deletions(-)"
+    },
+    {
+      "name": "bundle/mvp-three-stage-journey",
+      "tipSha": "999396be926e1ef6be808e24c994041cd66b510e",
+      "tipShort": "999396b",
+      "tipDate": "2026-11-15 17:29:05 +0100",
+      "tipSubject": "feat(garden): bound MVP to three-stage oak journey",
+      "hasLocal": false,
+      "remotes": [
+        "bundle"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": true,
+      "mergeBaseShort": "999396b",
+      "aheadOfHead": 0,
+      "behindHead": 35,
+      "totalCommits": 55,
+      "verifiedAncestorBranches": [
+        {
+          "name": "bundle/branching-foliage",
+          "sha": "7144c9c"
+        }
+      ],
+      "firstSpecificCommit": "999396b|2026-11-15 17:29:05 +0100|feat(garden): bound MVP to three-stage oak journey",
+      "migrationsAddedSinceParent": [],
+      "diffStatSinceParent": "9 files changed, 189 insertions(+), 18 deletions(-)"
+    },
+    {
+      "name": "bundle/unique-growth",
+      "tipSha": "0314a23f5cd2db80e23c551f9ade34f39104f6e7",
+      "tipShort": "0314a23",
+      "tipDate": "2026-11-15 18:08:56 +0100",
+      "tipSubject": "feat(garden): diversify memories and clarify foundation progress",
+      "hasLocal": false,
+      "remotes": [
+        "bundle"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": true,
+      "mergeBaseShort": "0314a23",
+      "aheadOfHead": 0,
+      "behindHead": 33,
+      "totalCommits": 57,
+      "verifiedAncestorBranches": [
+        {
+          "name": "bundle/mvp-three-stage-journey",
+          "sha": "999396b"
+        }
+      ],
+      "firstSpecificCommit": "433a30a|2026-11-15 17:47:11 +0100|feat(garden): unify foundation growth memories and story",
+      "migrationsAddedSinceParent": [],
+      "diffStatSinceParent": "13 files changed, 618 insertions(+), 76 deletions(-)"
+    },
+    {
+      "name": "checkpoint/purple-garden-after-d392c08",
+      "tipSha": "dd4c1a0c2b2cf7ee605feab784126d13b28f1deb",
+      "tipShort": "dd4c1a0",
+      "tipDate": "2026-11-15 19:34:33 +0100",
+      "tipSubject": "checkpoint(garden): preserve post-verification refinements",
+      "hasLocal": true,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": false,
+      "mergeBaseShort": "d392c08",
+      "aheadOfHead": 1,
+      "behindHead": 32,
+      "totalCommits": 59,
+      "verifiedAncestorBranches": [
+        {
+          "name": "bundle/unique-growth",
+          "sha": "0314a23"
+        }
+      ],
+      "firstSpecificCommit": "d392c08|2026-11-15 19:21:47 +0100|feat(garden): refine 100-unit growth and memory foliage",
+      "migrationsAddedSinceParent": [],
+      "diffStatSinceParent": "11 files changed, 1322 insertions(+), 304 deletions(-)"
+    },
+    {
+      "name": "checkpoint/purple-garden-mvp-foundation-final",
+      "tipSha": "def605e86c9f61f31f39e7d3216561735b454453",
+      "tipShort": "def605e",
+      "tipDate": "2026-11-16 01:04:42 +0100",
+      "tipSubject": "feat(garden): finalize truthful growth and precise exploration",
+      "hasLocal": true,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": true,
+      "mergeBaseShort": "def605e",
+      "aheadOfHead": 0,
+      "behindHead": 30,
+      "totalCommits": 60,
+      "verifiedAncestorBranches": [
+        {
+          "name": "bundle/unique-growth",
+          "sha": "0314a23"
+        }
+      ],
+      "firstSpecificCommit": "d392c08|2026-11-15 19:21:47 +0100|feat(garden): refine 100-unit growth and memory foliage",
+      "migrationsAddedSinceParent": [],
+      "diffStatSinceParent": "17 files changed, 3688 insertions(+), 593 deletions(-)"
+    },
+    {
+      "name": "feature/next-development",
+      "tipSha": "ce1d7cf4ed209d379d809ffb65de74e8e47bfef9",
+      "tipShort": "ce1d7cf",
+      "tipDate": "2026-11-16 18:03:42 +0100",
+      "tipSubject": "feat(repair): add private repair memory guidance",
+      "hasLocal": true,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": true,
+      "mergeBaseShort": "ce1d7cf",
+      "aheadOfHead": 0,
+      "behindHead": 28,
+      "totalCommits": 62,
+      "verifiedAncestorBranches": [
+        {
+          "name": "checkpoint/purple-garden-mvp-foundation-final",
+          "sha": "def605e"
+        }
+      ],
+      "firstSpecificCommit": "39e2e6d|2026-11-16 14:55:58 +0100|test(garden): verify downward progress recalculation",
+      "migrationsAddedSinceParent": [
+        "A\tsupabase/migrations/20261116155443_create_friction_moment_relations.sql"
+      ],
+      "diffStatSinceParent": "11 files changed, 5418 insertions(+), 1 deletion(-)"
+    },
+    {
+      "name": "feature/purple-garden-branding",
+      "tipSha": "3214c95bf0a03286f131ed92fa5209abcfa3aa86",
+      "tipShort": "3214c95",
+      "tipDate": "2026-11-17 00:26:07 +0100",
+      "tipSubject": "chore(brand): normalize source asset permissions",
+      "hasLocal": true,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": true,
+      "mergeBaseShort": "3214c95",
+      "aheadOfHead": 0,
+      "behindHead": 26,
+      "totalCommits": 64,
+      "verifiedAncestorBranches": [
+        {
+          "name": "feature/next-development",
+          "sha": "ce1d7cf"
+        }
+      ],
+      "firstSpecificCommit": "cd58479|2026-11-17 00:24:07 +0100|feat(brand): integrate Purple Garden visual identity",
+      "migrationsAddedSinceParent": [],
+      "diffStatSinceParent": "17 files changed, 39 insertions(+), 52 deletions(-)"
+    },
+    {
+      "name": "feature/repair-memory-mvp-integration",
+      "tipSha": "5d686b09f50467150ea582620b32c91037fada16",
+      "tipShort": "5d686b0",
+      "tipDate": "2026-11-17 02:40:12 +0100",
+      "tipSubject": "feat(repair): complete repair memory MVP integration",
+      "hasLocal": true,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": true,
+      "mergeBaseShort": "5d686b0",
+      "aheadOfHead": 0,
+      "behindHead": 25,
+      "totalCommits": 65,
+      "verifiedAncestorBranches": [
+        {
+          "name": "feature/purple-garden-branding",
+          "sha": "3214c95"
+        }
+      ],
+      "firstSpecificCommit": "5d686b0|2026-11-17 02:40:12 +0100|feat(repair): complete repair memory MVP integration",
+      "migrationsAddedSinceParent": [],
+      "diffStatSinceParent": "8 files changed, 1602 insertions(+), 124 deletions(-)"
+    },
+    {
+      "name": "fix/repair-memory-category-matching",
+      "tipSha": "164c990e7e7402fe06cf98f3ebdf19bc3f3ba16d",
+      "tipShort": "164c990",
+      "tipDate": "2026-11-17 05:07:15 +0100",
+      "tipSubject": "fix(repair): enforce strict category matching",
+      "hasLocal": true,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": true,
+      "mergeBaseShort": "164c990",
+      "aheadOfHead": 0,
+      "behindHead": 23,
+      "totalCommits": 67,
+      "verifiedAncestorBranches": [
+        {
+          "name": "feature/repair-memory-mvp-integration",
+          "sha": "5d686b0"
+        }
+      ],
+      "firstSpecificCommit": "88f2459|2026-11-17 03:43:40 +0100|chore(db): restore remote migration history",
+      "migrationsAddedSinceParent": [
+        "A\tsupabase/migrations/20261016100826_create_event_perspectives.sql",
+        "A\tsupabase/migrations/20261016101735_restrict_perspective_updates.sql",
+        "A\tsupabase/migrations/20261016144728_secure_perspective_resubmission.sql",
+        "A\tsupabase/migrations/20261016152107_secure_perspective_withdrawal.sql",
+        "A\tsupabase/migrations/20261016155850_preserve_suspended_perspective_author_access.sql",
+        "A\tsupabase/migrations/20261016193312_require_event_membership_for_reads.sql",
+        "A\tsupabase/migrations/20261020120246_require_membership_for_private_reflections.sql",
+        "A\tsupabase/migrations/20261020180334_restrict_private_reflection_mutations.sql",
+        "A\tsupabase/migrations/20261117035659_enforce_repair_memory_same_category.sql"
+      ],
+      "diffStatSinceParent": "17 files changed, 1689 insertions(+), 92 deletions(-)"
+    },
+    {
+      "name": "fix/home-activity-receipt-and-reflection",
+      "tipSha": "b2ca371353227c62982cf082bb76083b82d30508",
+      "tipShort": "b2ca371",
+      "tipDate": "2026-11-20 15:17:24 +0100",
+      "tipSubject": "fix(home): preserve reflection access and clear opened activity",
+      "hasLocal": true,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": true,
+      "mergeBaseShort": "b2ca371",
+      "aheadOfHead": 0,
+      "behindHead": 22,
+      "totalCommits": 68,
+      "verifiedAncestorBranches": [
+        {
+          "name": "fix/repair-memory-category-matching",
+          "sha": "164c990"
+        }
+      ],
+      "firstSpecificCommit": "b2ca371|2026-11-20 15:17:24 +0100|fix(home): preserve reflection access and clear opened activity",
+      "migrationsAddedSinceParent": [],
+      "diffStatSinceParent": "3 files changed, 103 insertions(+), 26 deletions(-)"
+    },
+    {
+      "name": "feature/persistent-personal-and-couple-images",
+      "tipSha": "86c7dda960fd9456a6a3c483537cd45c57b5e404",
+      "tipShort": "86c7dda",
+      "tipDate": "2026-11-20 16:59:07 +0100",
+      "tipSubject": "feat(profile): persist personal and couple images",
+      "hasLocal": true,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": true,
+      "mergeBaseShort": "86c7dda",
+      "aheadOfHead": 0,
+      "behindHead": 21,
+      "totalCommits": 69,
+      "verifiedAncestorBranches": [
+        {
+          "name": "fix/home-activity-receipt-and-reflection",
+          "sha": "b2ca371"
+        }
+      ],
+      "firstSpecificCommit": "86c7dda|2026-11-20 16:59:07 +0100|feat(profile): persist personal and couple images",
+      "migrationsAddedSinceParent": [
+        "A\tsupabase/migrations/20261120142831_persist_personal_and_couple_images.sql"
+      ],
+      "diffStatSinceParent": "5 files changed, 2945 insertions(+), 61 deletions(-)"
+    },
+    {
+      "name": "fix/space-count-consistency-and-origin-navigation",
+      "tipSha": "2fed673090b464f6b7728f2b8360371922576c6f",
+      "tipShort": "2fed673",
+      "tipDate": "2026-11-20 18:10:23 +0100",
+      "tipSubject": "fix(spaces): align counts and preserve event origin",
+      "hasLocal": true,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": true,
+      "mergeBaseShort": "2fed673",
+      "aheadOfHead": 0,
+      "behindHead": 20,
+      "totalCommits": 70,
+      "verifiedAncestorBranches": [
+        {
+          "name": "feature/persistent-personal-and-couple-images",
+          "sha": "86c7dda"
+        }
+      ],
+      "firstSpecificCommit": "2fed673|2026-11-20 18:10:23 +0100|fix(spaces): align counts and preserve event origin",
+      "migrationsAddedSinceParent": [],
+      "diffStatSinceParent": "6 files changed, 1055 insertions(+), 59 deletions(-)"
+    },
+    {
+      "name": "feature/weekly-reflection-integration",
+      "tipSha": "29b7f4907005a14fe05d261be159713497571ed5",
+      "tipShort": "29b7f49",
+      "tipDate": "2026-11-20 19:50:43 +0100",
+      "tipSubject": "fix(security): harden weekly reflection privileges",
+      "hasLocal": true,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": true,
+      "mergeBaseShort": "29b7f49",
+      "aheadOfHead": 0,
+      "behindHead": 18,
+      "totalCommits": 72,
+      "verifiedAncestorBranches": [
+        {
+          "name": "fix/space-count-consistency-and-origin-navigation",
+          "sha": "2fed673"
+        }
+      ],
+      "firstSpecificCommit": "3a700f5|2026-11-20 18:55:27 +0100|feat(reflection): connect private weekly reflection flow",
+      "migrationsAddedSinceParent": [
+        "A\tsupabase/migrations/20261120172425_create_weekly_reflections.sql",
+        "A\tsupabase/migrations/20261120182706_harden_weekly_reflection_privileges.sql"
+      ],
+      "diffStatSinceParent": "9 files changed, 2840 insertions(+), 9 deletions(-)"
+    },
+    {
+      "name": "fix/weekly-reflection-security-hardening",
+      "tipSha": "29b7f4907005a14fe05d261be159713497571ed5",
+      "tipShort": "29b7f49",
+      "tipDate": "2026-11-20 19:50:43 +0100",
+      "tipSubject": "fix(security): harden weekly reflection privileges",
+      "hasLocal": true,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": true,
+      "mergeBaseShort": "29b7f49",
+      "aheadOfHead": 0,
+      "behindHead": 18,
+      "totalCommits": 72,
+      "verifiedAncestorBranches": [
+        {
+          "name": "fix/space-count-consistency-and-origin-navigation",
+          "sha": "2fed673"
+        }
+      ],
+      "firstSpecificCommit": "3a700f5|2026-11-20 18:55:27 +0100|feat(reflection): connect private weekly reflection flow",
+      "migrationsAddedSinceParent": [
+        "A\tsupabase/migrations/20261120172425_create_weekly_reflections.sql",
+        "A\tsupabase/migrations/20261120182706_harden_weekly_reflection_privileges.sql"
+      ],
+      "diffStatSinceParent": "9 files changed, 2840 insertions(+), 9 deletions(-)"
+    },
+    {
+      "name": "integration/mvp-customer-journey",
+      "tipSha": "29b7f4907005a14fe05d261be159713497571ed5",
+      "tipShort": "29b7f49",
+      "tipDate": "2026-11-20 19:50:43 +0100",
+      "tipSubject": "fix(security): harden weekly reflection privileges",
+      "hasLocal": true,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": true,
+      "mergeBaseShort": "29b7f49",
+      "aheadOfHead": 0,
+      "behindHead": 18,
+      "totalCommits": 72,
+      "verifiedAncestorBranches": [
+        {
+          "name": "fix/space-count-consistency-and-origin-navigation",
+          "sha": "2fed673"
+        }
+      ],
+      "firstSpecificCommit": "3a700f5|2026-11-20 18:55:27 +0100|feat(reflection): connect private weekly reflection flow",
+      "migrationsAddedSinceParent": [
+        "A\tsupabase/migrations/20261120172425_create_weekly_reflections.sql",
+        "A\tsupabase/migrations/20261120182706_harden_weekly_reflection_privileges.sql"
+      ],
+      "diffStatSinceParent": "9 files changed, 2840 insertions(+), 9 deletions(-)"
+    },
+    {
+      "name": "feature/ros03c-local-dev-readiness",
+      "tipSha": "4eb64071f1597913989f6871d5d79cb57857c355",
+      "tipShort": "4eb6407",
+      "tipDate": "2026-11-17 14:26:14 +0100",
+      "tipSubject": "feat(dev): add isolated local Supabase profile",
+      "hasLocal": false,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": false,
+      "mergeBaseShort": "8d54809",
+      "aheadOfHead": 59,
+      "behindHead": 73,
+      "totalCommits": 76,
+      "verifiedAncestorBranches": [
+        {
+          "name": "feature/ros-frontend-integration",
+          "sha": "f4154ea"
+        }
+      ],
+      "firstSpecificCommit": "58842de|2026-10-23 09:06:49 +0200|Merge pull request #6 from sudarshanng7/feature/ros-frontend-integration",
+      "migrationsAddedSinceParent": [
+        "A\tsupabase/migrations/20261023090000_ros03c_add_individual_repair_states.sql",
+        "A\tsupabase/migrations/20261027214000_ros03c_stop_legacy_status_on_creation.sql",
+        "A\tsupabase/migrations/20261028184500_ros03c_revoke_legacy_repair_updates.sql",
+        "A\tsupabase/migrations/20261028200000_ros03c_restrict_event_insert_columns.sql",
+        "A\tsupabase/migrations/20261028220000_ros03c_legacy_repair_privacy_cutover.sql",
+        "A\tsupabase/migrations/20261102180000_ros03c_harden_client_table_privileges.sql",
+        "A\tsupabase/migrations/20261103200000_ros03c_version_checked_repair_saves.sql",
+        "A\tsupabase/migrations/20261104100000_ros03c_repair_rpc_privacy.sql",
+        "A\tsupabase/migrations/20261104120000_ros03c_checked_repair_withdrawals.sql",
+        "A\tsupabase/migrations/20261105100000_ros03c_perspective_rpc_privacy.sql",
+        "A\tsupabase/migrations/20261106120000_ros03c_require_membership_for_event_deletion.sql",
+        "A\tsupabase/migrations/20261106160000_ros03c_guard_event_deletion.sql",
+        "A\tsupabase/migrations/20261108120000_ros03c_authorize_repair_before_lock.sql",
+        "A\tsupabase/migrations/20261108160000_ros03c_fence_visibility_membership.sql",
+        "A\tsupabase/migrations/20261108180000_ros03c_guard_event_and_reflection_writes.sql",
+        "A\tsupabase/migrations/20261116190000_ros03c_revoke_anon_execute_on_couple_rpcs.sql"
+      ],
+      "diffStatSinceParent": "110 files changed, 27946 insertions(+), 1101 deletions(-)"
+    },
+    {
+      "name": "release/android-alpha-v0.1.0",
+      "tipSha": "c201aa62065e0f3be0caa6b42da96d27951769a1",
+      "tipShort": "c201aa6",
+      "tipDate": "2026-11-20 22:23:28 +0100",
+      "tipSubject": "fix(android): correct bundled image extensions",
+      "hasLocal": true,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": true,
+      "mergeBaseShort": "c201aa6",
+      "aheadOfHead": 0,
+      "behindHead": 14,
+      "totalCommits": 76,
+      "verifiedAncestorBranches": [
+        {
+          "name": "feature/weekly-reflection-integration",
+          "sha": "29b7f49"
+        },
+        {
+          "name": "fix/weekly-reflection-security-hardening",
+          "sha": "29b7f49"
+        },
+        {
+          "name": "integration/mvp-customer-journey",
+          "sha": "29b7f49"
+        }
+      ],
+      "firstSpecificCommit": "84fff7a|2026-11-20 21:27:28 +0100|chore(alpha): configure Android preview build",
+      "migrationsAddedSinceParent": [],
+      "diffStatSinceParent": "8 files changed, 318 insertions(+), 293 deletions(-)"
+    },
+    {
+      "name": "fix/mobile-alpha-stability-v0.1.1",
+      "tipSha": "7dfbae15b516277882a59c9332cfd0b7a305bf34",
+      "tipShort": "7dfbae1",
+      "tipDate": "2026-11-22 22:31:13 +0100",
+      "tipSubject": "chore(android): configure Firebase services for preview builds",
+      "hasLocal": true,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": true,
+      "mergeBaseShort": "7dfbae1",
+      "aheadOfHead": 0,
+      "behindHead": 10,
+      "totalCommits": 80,
+      "verifiedAncestorBranches": [
+        {
+          "name": "release/android-alpha-v0.1.0",
+          "sha": "c201aa6"
+        }
+      ],
+      "firstSpecificCommit": "2d207b4|2026-11-22 17:02:54 +0100|fix(alpha): stabilize mobile usability and garden interactions",
+      "migrationsAddedSinceParent": [
+        "A\tsupabase/migrations/20261122145230_fix_private_reflections_shared_moments_rls.sql",
+        "A\tsupabase/migrations/20261122174000_mobile_alpha_stability_batch2.sql"
+      ],
+      "diffStatSinceParent": "45 files changed, 6421 insertions(+), 564 deletions(-)"
+    },
+    {
+      "name": "integration/ros03c-testbranch-ui",
+      "tipSha": "aa1c4e29896983aba33e0a512434da32d0dae049",
+      "tipShort": "aa1c4e2",
+      "tipDate": "2026-11-11 13:09:44 +0100",
+      "tipSubject": "fix(privacy): revalidate moments and own contributions",
+      "hasLocal": false,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": false,
+      "mergeBaseShort": "8d54809",
+      "aheadOfHead": 68,
+      "behindHead": 73,
+      "totalCommits": 85,
+      "verifiedAncestorBranches": [
+        {
+          "name": "feature/ros-frontend-integration",
+          "sha": "f4154ea"
+        }
+      ],
+      "firstSpecificCommit": "58842de|2026-10-23 09:06:49 +0200|Merge pull request #6 from sudarshanng7/feature/ros-frontend-integration",
+      "migrationsAddedSinceParent": [
+        "A\tsupabase/migrations/20261023090000_ros03c_add_individual_repair_states.sql",
+        "A\tsupabase/migrations/20261027214000_ros03c_stop_legacy_status_on_creation.sql",
+        "A\tsupabase/migrations/20261028184500_ros03c_revoke_legacy_repair_updates.sql",
+        "A\tsupabase/migrations/20261028200000_ros03c_restrict_event_insert_columns.sql",
+        "A\tsupabase/migrations/20261028220000_ros03c_legacy_repair_privacy_cutover.sql",
+        "A\tsupabase/migrations/20261102180000_ros03c_harden_client_table_privileges.sql",
+        "A\tsupabase/migrations/20261103200000_ros03c_version_checked_repair_saves.sql",
+        "A\tsupabase/migrations/20261104100000_ros03c_repair_rpc_privacy.sql",
+        "A\tsupabase/migrations/20261104120000_ros03c_checked_repair_withdrawals.sql",
+        "A\tsupabase/migrations/20261105100000_ros03c_perspective_rpc_privacy.sql",
+        "A\tsupabase/migrations/20261106120000_ros03c_require_membership_for_event_deletion.sql",
+        "A\tsupabase/migrations/20261106160000_ros03c_guard_event_deletion.sql",
+        "A\tsupabase/migrations/20261108120000_ros03c_authorize_repair_before_lock.sql",
+        "A\tsupabase/migrations/20261108160000_ros03c_fence_visibility_membership.sql",
+        "A\tsupabase/migrations/20261108180000_ros03c_guard_event_and_reflection_writes.sql"
+      ],
+      "diffStatSinceParent": "120 files changed, 32474 insertions(+), 2208 deletions(-)"
+    },
+    {
+      "name": "develop/post-alpha-feedback-v0.1.2",
+      "tipSha": "2b57bdbba313847669ae201377ea40b49c3e03ae",
+      "tipShort": "2b57bdb",
+      "tipDate": "2026-11-29 00:56:39 +0100",
+      "tipSubject": "chore(intelligence): preserve evaluation records",
+      "hasLocal": true,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": true,
+      "mergeBaseShort": "2b57bdb",
+      "aheadOfHead": 0,
+      "behindHead": 2,
+      "totalCommits": 88,
+      "verifiedAncestorBranches": [
+        {
+          "name": "fix/mobile-alpha-stability-v0.1.1",
+          "sha": "7dfbae1"
+        }
+      ],
+      "firstSpecificCommit": "125e0ef|2026-11-23 15:56:24 +0100|fix(home): prevent activity backlog and clean up priority handling",
+      "migrationsAddedSinceParent": [
+        "A\tsupabase/migrations/20261124213000_create_challenge_completion_and_memories.sql",
+        "A\tsupabase/migrations/20261124222000_extend_challenge_rewards_and_outcomes.sql",
+        "A\tsupabase/migrations/20261126230000_fix_partner_annoyance_challenges_ambiguity.sql"
+      ],
+      "diffStatSinceParent": "193 files changed, 640915 insertions(+), 1254 deletions(-)"
+    },
+    {
+      "name": "experiment/symbolic-intelligence-consolidation",
+      "tipSha": "06bd64fa73ab7ae9d9afc937a02f44f6c2754e1e",
+      "tipShort": "06bd64f",
+      "tipDate": "2026-12-04 00:17:25 +0100",
+      "tipSubject": "checkpoint: preserve Annoyance GIF MVP, knowledge base, experimental recovery and challenge UX before partner persistence",
+      "hasLocal": true,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": true,
+      "mergeBaseShort": "06bd64f",
+      "aheadOfHead": 0,
+      "behindHead": 0,
+      "totalCommits": 90,
+      "verifiedAncestorBranches": [
+        {
+          "name": "develop/post-alpha-feedback-v0.1.2",
+          "sha": "2b57bdb"
+        }
+      ],
+      "firstSpecificCommit": "5ffa9e6|2026-11-29 19:59:28 +0100|archive consolidated symbolic intelligence experiment",
+      "migrationsAddedSinceParent": [],
+      "diffStatSinceParent": "352 files changed, 252610 insertions(+), 982 deletions(-)"
+    },
+    {
+      "name": "feature/annoyance-gif-partner-lifecycle",
+      "tipSha": "06bd64fa73ab7ae9d9afc937a02f44f6c2754e1e",
+      "tipShort": "06bd64f",
+      "tipDate": "2026-12-04 00:17:25 +0100",
+      "tipSubject": "checkpoint: preserve Annoyance GIF MVP, knowledge base, experimental recovery and challenge UX before partner persistence",
+      "hasLocal": true,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": true,
+      "mergeBaseShort": "06bd64f",
+      "aheadOfHead": 0,
+      "behindHead": 0,
+      "totalCommits": 90,
+      "verifiedAncestorBranches": [
+        {
+          "name": "develop/post-alpha-feedback-v0.1.2",
+          "sha": "2b57bdb"
+        }
+      ],
+      "firstSpecificCommit": "5ffa9e6|2026-11-29 19:59:28 +0100|archive consolidated symbolic intelligence experiment",
+      "migrationsAddedSinceParent": [],
+      "diffStatSinceParent": "352 files changed, 252610 insertions(+), 982 deletions(-)"
+    },
+    {
+      "name": "feature/ros-03c-independent-repair-states",
+      "tipSha": "2c062f5d47c7dd4eceebf270b76f7822a66fcf56",
+      "tipShort": "2c062f5",
+      "tipDate": "2026-12-01 19:27:07 +0100",
+      "tipSubject": "docs(dev): add verified 30-migration local setup and acceptance guide",
+      "hasLocal": false,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": false,
+      "mergeBaseShort": "8d54809",
+      "aheadOfHead": 76,
+      "behindHead": 73,
+      "totalCommits": 93,
+      "verifiedAncestorBranches": [
+        {
+          "name": "feature/ros03c-local-dev-readiness",
+          "sha": "4eb6407"
+        },
+        {
+          "name": "integration/ros03c-testbranch-ui",
+          "sha": "aa1c4e2"
+        }
+      ],
+      "firstSpecificCommit": "bcd55c2|2026-11-08 18:15:23 +0100|feat(ui): add reusable Relationship OS design primitives",
+      "migrationsAddedSinceParent": [],
+      "diffStatSinceParent": "47 files changed, 8772 insertions(+), 2032 deletions(-)"
+    },
+    {
+      "name": "integration/ros03c-v0-acceptance",
+      "tipSha": "2c062f5d47c7dd4eceebf270b76f7822a66fcf56",
+      "tipShort": "2c062f5",
+      "tipDate": "2026-12-01 19:27:07 +0100",
+      "tipSubject": "docs(dev): add verified 30-migration local setup and acceptance guide",
+      "hasLocal": false,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": false,
+      "mergeBaseShort": "8d54809",
+      "aheadOfHead": 76,
+      "behindHead": 73,
+      "totalCommits": 93,
+      "verifiedAncestorBranches": [
+        {
+          "name": "feature/ros03c-local-dev-readiness",
+          "sha": "4eb6407"
+        },
+        {
+          "name": "integration/ros03c-testbranch-ui",
+          "sha": "aa1c4e2"
+        }
+      ],
+      "firstSpecificCommit": "bcd55c2|2026-11-08 18:15:23 +0100|feat(ui): add reusable Relationship OS design primitives",
+      "migrationsAddedSinceParent": [],
+      "diffStatSinceParent": "47 files changed, 8772 insertions(+), 2032 deletions(-)"
+    },
+    {
+      "name": "chore/agents-skills-setup",
+      "tipSha": "01d99309c69d894bff038720120db7f8febfb749",
+      "tipShort": "01d9930",
+      "tipDate": "2026-12-04 15:02:00 +0000",
+      "tipSubject": "fix(ci): invoke check-pnpm-config directly without pnpm env override",
+      "hasLocal": false,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": false,
+      "mergeBaseShort": "8d54809",
+      "aheadOfHead": 86,
+      "behindHead": 73,
+      "totalCommits": 103,
+      "verifiedAncestorBranches": [
+        {
+          "name": "feature/ros-03c-independent-repair-states",
+          "sha": "2c062f5"
+        },
+        {
+          "name": "integration/ros03c-v0-acceptance",
+          "sha": "2c062f5"
+        }
+      ],
+      "firstSpecificCommit": "be19052|2026-12-01 20:46:02 +0100|Merge pull request #7 from sudarshanng7/feature/ros-03c-independent-repair-states",
+      "migrationsAddedSinceParent": [],
+      "diffStatSinceParent": "38 files changed, 1066 insertions(+), 1 deletion(-)"
+    },
+    {
+      "name": "chore/housekeeping-ci-templates-roadmap",
+      "tipSha": "b7e9cbc763541aced23ec099ad2542e9430f454c",
+      "tipShort": "b7e9cbc",
+      "tipDate": "2026-12-04 18:11:53 +0000",
+      "tipSubject": "docs(readme): document verification scripts, git hooks, and multi-agent workflow",
+      "hasLocal": false,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": false,
+      "ancestorOfHead": false,
+      "mergeBaseShort": "8d54809",
+      "aheadOfHead": 91,
+      "behindHead": 73,
+      "totalCommits": 108,
+      "verifiedAncestorBranches": [
+        {
+          "name": "chore/agents-skills-setup",
+          "sha": "01d9930"
+        }
+      ],
+      "firstSpecificCommit": "779f78e|2026-12-04 16:13:08 +0100|Merge pull request #8 from sudarshanng7/chore/agents-skills-setup",
+      "migrationsAddedSinceParent": [],
+      "diffStatSinceParent": "8 files changed, 232 insertions(+)"
+    },
+    {
+      "name": "main",
+      "tipSha": "f0dab9ba45f43550af9d49dd7b4b8544796e6a85",
+      "tipShort": "f0dab9b",
+      "tipDate": "2026-12-04 19:54:58 +0100",
+      "tipSubject": "Merge pull request #9 from sudarshanng7/chore/housekeeping-ci-templates-roadmap",
+      "hasLocal": true,
+      "remotes": [
+        "origin"
+      ],
+      "localDiffersFromOrigin": true,
+      "ancestorOfHead": false,
+      "mergeBaseShort": "8d54809",
+      "aheadOfHead": 92,
+      "behindHead": 73,
+      "totalCommits": 109,
+      "verifiedAncestorBranches": [
+        {
+          "name": "chore/housekeeping-ci-templates-roadmap",
+          "sha": "b7e9cbc"
+        }
+      ],
+      "firstSpecificCommit": "f0dab9b|2026-12-04 19:54:58 +0100|Merge pull request #9 from sudarshanng7/chore/housekeeping-ci-templates-roadmap",
+      "migrationsAddedSinceParent": [],
+      "diffStatSinceParent": ""
+    }
+  ]
+}
