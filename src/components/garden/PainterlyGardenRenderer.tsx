@@ -66,6 +66,7 @@ import {
   resolveCanonicalStageKey,
   resolveFeatureBoundsFromScene,
   resolveGardenRenderPlan,
+  resolveStructuralOakPresentationGeometry,
   resolveTreePresentationTransform,
   resolveFeaturePresentationGeometry,
   isMatchingFeatureId,
@@ -76,8 +77,14 @@ import {
   type ProceduralGardenRendererProps,
 } from "./ProceduralGardenRenderer";
 import { PainterlyTreeStructure } from "./PainterlyTreeStructure";
-import { resolveMvpFoundationPresentation, resolveMvpFoundationUnits } from "@/lib/garden/stage-contracts";
-import { resolveMvpFoundationMemoryMarkers } from "@/lib/garden/stage-contracts";
+import {
+  buildBotanicalMemoryClusters,
+  resolveParallelEcologicalDevelopment,
+  resolveVisualLifecycleStage,
+  resolveMvpFoundationMemoryMarkers,
+  resolveMvpFoundationPresentation,
+  resolveMvpFoundationUnits,
+} from "@/lib/garden/stage-contracts";
 
 // Production bundled painterly raster assets
 const BACKPLATE_ASSET = require("../../../assets/garden/painterly/woodland-backplate-light-v1.png");
@@ -92,6 +99,75 @@ const OAK_FOLIAGE_PALETTE = {
   springFlushYoung: "#6B8B38",
 };
 
+/**
+ * Generates curved lateral veins fanning toward oak leaf lobes alongside the midrib.
+ */
+function createOakSecondaryVeinsD(bx: number, by: number, tx: number, ty: number): string {
+  const dx = tx - bx;
+  const dy = ty - by;
+  const dist = Math.hypot(dx, dy);
+  if (dist < 4) return "";
+  const ux = dx / dist;
+  const uy = dy / dist;
+  const px = -uy;
+  const py = ux;
+  const steps = [
+    { t: 0.36, w: dist * 0.19 },
+    { t: 0.58, w: dist * 0.25 },
+    { t: 0.78, w: dist * 0.17 },
+  ];
+  return steps
+    .map(({ t, w }) => {
+      const mx = bx + dx * t;
+      const my = by + dy * t;
+      const lX = mx + (px * 0.72 + ux * 0.52) * w;
+      const lY = my + (py * 0.72 + uy * 0.52) * w;
+      const rX = mx + (-px * 0.72 + ux * 0.52) * w;
+      const rY = my + (-py * 0.72 + uy * 0.52) * w;
+      return `M ${mx.toFixed(1)},${my.toFixed(1)} L ${lX.toFixed(1)},${lY.toFixed(1)} M ${mx.toFixed(1)},${my.toFixed(1)} L ${rX.toFixed(1)},${rY.toFixed(1)}`;
+    })
+    .join(" ");
+}
+
+/**
+ * Builds an undulating multi-lobe bryophyte moss cushion silhouette + textured tufts
+ * (replaces flat overlapping circles with irregular organic botanical growth).
+ */
+function buildOrganicMossPaths(cx: number, cy: number, rx: number, ry: number) {
+  const basePath = [
+    `M ${(cx - rx * 0.96).toFixed(1)},${(cy + ry * 0.28).toFixed(1)}`,
+    `C ${(cx - rx * 1.04).toFixed(1)},${(cy - ry * 0.18).toFixed(1)} ${(cx - rx * 0.78).toFixed(1)},${(cy - ry * 0.62).toFixed(1)} ${(cx - rx * 0.52).toFixed(1)},${(cy - ry * 0.56).toFixed(1)}`,
+    `C ${(cx - rx * 0.36).toFixed(1)},${(cy - ry * 0.98).toFixed(1)} ${(cx - rx * 0.04).toFixed(1)},${(cy - ry * 1.02).toFixed(1)} ${(cx + rx * 0.14).toFixed(1)},${(cy - ry * 0.78).toFixed(1)}`,
+    `C ${(cx + rx * 0.38).toFixed(1)},${(cy - ry * 0.94).toFixed(1)} ${(cx + rx * 0.72).toFixed(1)},${(cy - ry * 0.66).toFixed(1)} ${(cx + rx * 0.88).toFixed(1)},${(cy - ry * 0.24).toFixed(1)}`,
+    `C ${(cx + rx * 1.04).toFixed(1)},${(cy + ry * 0.08).toFixed(1)} ${(cx + rx * 0.86).toFixed(1)},${(cy + ry * 0.54).toFixed(1)} ${(cx + rx * 0.42).toFixed(1)},${(cy + ry * 0.56).toFixed(1)}`,
+    `Q ${cx.toFixed(1)},${(cy + ry * 0.72).toFixed(1)} ${(cx - rx * 0.48).toFixed(1)},${(cy + ry * 0.54).toFixed(1)}`,
+    `Q ${(cx - rx * 0.84).toFixed(1)},${(cy + ry * 0.52).toFixed(1)} ${(cx - rx * 0.96).toFixed(1)},${(cy + ry * 0.28).toFixed(1)} Z`,
+  ].join(" ");
+
+  const midTuftPath = [
+    `M ${(cx - rx * 0.64).toFixed(1)},${(cy + ry * 0.12).toFixed(1)}`,
+    `C ${(cx - rx * 0.68).toFixed(1)},${(cy - ry * 0.34).toFixed(1)} ${(cx - rx * 0.34).toFixed(1)},${(cy - ry * 0.72).toFixed(1)} ${(cx - rx * 0.08).toFixed(1)},${(cy - ry * 0.56).toFixed(1)}`,
+    `C ${(cx + rx * 0.14).toFixed(1)},${(cy - ry * 0.84).toFixed(1)} ${(cx + rx * 0.56).toFixed(1)},${(cy - ry * 0.52).toFixed(1)} ${(cx + rx * 0.66).toFixed(1)},${(cy - ry * 0.08).toFixed(1)}`,
+    `Q ${(cx + rx * 0.42).toFixed(1)},${(cy + ry * 0.36).toFixed(1)} ${(cx - rx * 0.04).toFixed(1)},${(cy + ry * 0.30).toFixed(1)}`,
+    `Q ${(cx - rx * 0.46).toFixed(1)},${(cy + ry * 0.34).toFixed(1)} ${(cx - rx * 0.64).toFixed(1)},${(cy + ry * 0.12).toFixed(1)} Z`,
+  ].join(" ");
+
+  const crownHighlightPath = [
+    `M ${(cx - rx * 0.32).toFixed(1)},${(cy - ry * 0.20).toFixed(1)}`,
+    `C ${(cx - rx * 0.22).toFixed(1)},${(cy - ry * 0.64).toFixed(1)} ${(cx + rx * 0.12).toFixed(1)},${(cy - ry * 0.68).toFixed(1)} ${(cx + rx * 0.28).toFixed(1)},${(cy - ry * 0.32).toFixed(1)}`,
+    `Q ${(cx + rx * 0.06).toFixed(1)},${(cy - ry * 0.10).toFixed(1)} ${(cx - rx * 0.32).toFixed(1)},${(cy - ry * 0.20).toFixed(1)} Z`,
+  ].join(" ");
+
+  const crestSprigsPath = [
+    `M ${(cx - rx * 0.26).toFixed(1)},${(cy - ry * 0.44).toFixed(1)} l -0.6,-1.1`,
+    `M ${(cx - rx * 0.05).toFixed(1)},${(cy - ry * 0.56).toFixed(1)} l 0.2,-1.3`,
+    `M ${(cx + rx * 0.16).toFixed(1)},${(cy - ry * 0.48).toFixed(1)} l 0.7,-1.1`,
+    `M ${(cx + rx * 0.38).toFixed(1)},${(cy - ry * 0.30).toFixed(1)} l 0.8,-0.9`,
+  ].join(" ");
+
+  return { basePath, midTuftPath, crownHighlightPath, crestSprigsPath };
+}
+
 export interface PainterlyGardenRendererProps
   extends ProceduralGardenRendererProps {
   rendererMode?: GardenRendererMode;
@@ -102,6 +178,7 @@ export interface PainterlyGardenRendererProps
   cropPreset?: TreeCompositionPresetName;
   showGuides?: boolean;
   showFoliageProof?: boolean;
+  highlightVariant?: "selection" | "new_growth";
   calibrationTransform?: {
     x?: number;
     y?: number;
@@ -134,6 +211,7 @@ export function PainterlyGardenRenderer({
   cropPreset = "middle_distance",
   showGuides = false,
   showFoliageProof,
+  highlightVariant = "selection",
   calibrationTransform,
 }: PainterlyGardenRendererProps) {
   const sceneId = useId().replace(/:/g, "_");
@@ -167,24 +245,43 @@ export function PainterlyGardenRenderer({
     };
   }, []);
 
+  const visualLifecycle = useMemo(
+    () => resolveVisualLifecycleStage(totalGrowthUnits),
+    [totalGrowthUnits]
+  );
+  const lifecycleStage = visualLifecycle.visualStage;
+  const parallelEcology = useMemo(
+    () => resolveParallelEcologicalDevelopment(totalGrowthUnits, seedString),
+    [totalGrowthUnits, seedString]
+  );
+
   // 2. Stage Resolution & Production Render Plan
   const stageKey = useMemo(() => {
+    if (totalGrowthUnits >= 100) {
+      return lifecycleStage.canonicalStageKey;
+    }
     return resolveCanonicalStageKey(totalGrowthUnits, careEvents?.length ?? 0);
-  }, [totalGrowthUnits, careEvents]);
+  }, [totalGrowthUnits, careEvents, lifecycleStage.canonicalStageKey]);
 
-  const mvpFoundationPresentation = useMemo(
-    () =>
-      resolveMvpFoundationPresentation(
-        typeof totalGrowthUnits === "number"
-          ? totalGrowthUnits
-          : careEvents && careEvents.length > 0
-          ? careEvents
-          : 0,
-        careGrowthUnits,
-        timeGrowthUnits
-      ),
-    [totalGrowthUnits, careGrowthUnits, timeGrowthUnits, careEvents]
-  );
+  const mvpFoundationPresentation = useMemo(() => {
+    const base = resolveMvpFoundationPresentation(
+      typeof totalGrowthUnits === "number"
+        ? totalGrowthUnits
+        : careEvents && careEvents.length > 0
+        ? careEvents
+        : 0,
+      careGrowthUnits,
+      timeGrowthUnits
+    );
+    if (totalGrowthUnits >= 100) {
+      return {
+        ...base,
+        subphaseKey: lifecycleStage.subphaseKey as any,
+        levelProgress: lifecycleStage.stageProgress,
+      };
+    }
+    return base;
+  }, [totalGrowthUnits, careGrowthUnits, timeGrowthUnits, careEvents, lifecycleStage]);
   const mvpFoundationUnits = useMemo(
     () =>
       resolveMvpFoundationUnits(
@@ -201,9 +298,26 @@ export function PainterlyGardenRenderer({
   // Future canopy, habitat and mature-tree layers remain implemented but are
   // intentionally withheld from the bounded three-frame MVP journey.
   const showFutureCanopyLayers = false;
+  const effectiveMarkerUnits =
+    totalGrowthUnits > 100 ? totalGrowthUnits : mvpFoundationUnits;
   const foundationMemoryMarkers = useMemo(
-    () => resolveMvpFoundationMemoryMarkers(careEvents ?? [], seedString, mvpFoundationUnits),
-    [careEvents, seedString, mvpFoundationUnits]
+    () =>
+      resolveMvpFoundationMemoryMarkers(
+        careEvents ?? [],
+        seedString,
+        effectiveMarkerUnits,
+        totalGrowthUnits >= 100
+          ? { stagePhase: lifecycleStage.visualAssetStage }
+          : undefined
+      ),
+    [careEvents, seedString, effectiveMarkerUnits, totalGrowthUnits, lifecycleStage.visualAssetStage]
+  );
+  const botanicalClusters = useMemo(
+    () =>
+      foundationMemoryMarkers.length >= 25
+        ? buildBotanicalMemoryClusters(foundationMemoryMarkers, { clusterRadiusPx: 24 })
+        : [],
+    [foundationMemoryMarkers]
   );
 
   const activeMode = modeProp ?? getGardenRendererMode();
@@ -235,32 +349,8 @@ export function PainterlyGardenRenderer({
     );
   }, [presentationProp, toneProp, stageKey, effectiveTheme]);
 
-  // 3. Fallback: If environmentRenderer is procedural (pure procedural mode requested),
-  // immediately mount ProceduralGardenRenderer
-  if (renderPlan.environmentRenderer === "procedural") {
-    return (
-      <ProceduralGardenRenderer
-        totalGrowthUnits={totalGrowthUnits}
-        careGrowthUnits={careGrowthUnits}
-        timeGrowthUnits={timeGrowthUnits}
-        seedString={seedString}
-        isResting={isResting}
-        compact={compact}
-        careSignals={careSignals}
-        careEvents={careEvents}
-        style={style}
-        children={children}
-        highlightFeatureId={highlightFeatureId}
-        world={worldProp}
-        camera={camera}
-        viewport={viewportProp}
-        exploreMode={exploreMode}
-      />
-    );
-  }
-
   // --------------------------------------------------------------------------
-  // PAINTERLY RENDERER EXECUTION
+  // PAINTERLY RENDERER HOOKS (always called unconditionally before any return)
   // --------------------------------------------------------------------------
 
   // 4. Deterministic Couple DNA & Ambient Life Contracts
@@ -343,11 +433,15 @@ export function PainterlyGardenRenderer({
 
   const highlightCoord = useMemo(() => {
     if (!highlightFeatureId) return null;
-    const foundationMarker = foundationMemoryMarkers.find((marker) =>
-      isMatchingFeatureId(
-        highlightFeatureId,
-        getCareFeatureId(marker.kind, marker.sourceId)
-      )
+    const foundationMarker = foundationMemoryMarkers.find(
+      (marker) =>
+        marker.sourceId === highlightFeatureId ||
+        marker.semanticKey === highlightFeatureId ||
+        `earned:${marker.semanticKey}` === highlightFeatureId ||
+        isMatchingFeatureId(
+          highlightFeatureId,
+          getCareFeatureId(marker.kind, marker.sourceId)
+        )
     );
     if (foundationMarker) {
       let kind: "oak_leaf" | "acorn" | "moss" | "flower" | "light_mote" | "generic" = "generic";
@@ -365,10 +459,57 @@ export function PainterlyGardenRenderer({
         cy: foundationMarker.y,
         r: Math.min(7.0, Math.max(3.5, 3.8 * foundationMarker.scale)),
         kind,
+        visualKind: foundationMarker.visualKind,
         rotation: foundationMarker.rotation,
         scale: foundationMarker.scale,
       };
     }
+
+    if (
+      highlightFeatureId === "tree-trunk" ||
+      highlightFeatureId === "tree-root" ||
+      highlightFeatureId === "planted_acorn"
+    ) {
+      const structuralGeom = resolveStructuralOakPresentationGeometry({
+        stageKey,
+        structuralAssetKey: renderPlan.structureAssetKey,
+        subphaseKey: mvpFoundationPresentation.subphaseKey,
+        foundationLevelProgress: mvpFoundationPresentation.levelProgress,
+        mvpFoundationMemories: true,
+        totalGrowthUnits,
+        careGrowthUnits,
+        timeGrowthUnits,
+        careEvents,
+        cropPreset,
+        calibrationTransform,
+        coupleDNA,
+      });
+      if (structuralGeom) {
+        const anchor =
+          highlightFeatureId === "tree-root"
+            ? structuralGeom.worldRootAnchor
+            : structuralGeom.worldAnchor;
+        const bounds =
+          highlightFeatureId === "tree-root"
+            ? structuralGeom.worldRootBounds
+            : structuralGeom.worldBounds;
+        const radius = Math.max(
+          4.0,
+          Math.min(7.0, Math.max(bounds.width, bounds.height) * 0.55)
+        );
+        return {
+          cx: anchor.x,
+          cy: anchor.y,
+          r: radius,
+          kind:
+            structuralGeom.subphaseKey === "planted_acorn"
+              ? ("acorn" as const)
+              : ("generic" as const),
+          scale: Math.max(0.85, Math.min(1.25, bounds.width / 8)),
+        };
+      }
+    }
+
     const baseBounds = resolveFeatureBoundsFromScene(scene, highlightFeatureId);
     if (!baseBounds) return null;
 
@@ -451,6 +592,12 @@ export function PainterlyGardenRenderer({
     calibrationTransform,
     coupleDNA,
     foundationMemoryMarkers,
+    mvpFoundationPresentation.subphaseKey,
+    mvpFoundationPresentation.levelProgress,
+    totalGrowthUnits,
+    careGrowthUnits,
+    timeGrowthUnits,
+    careEvents,
   ]);
 
   // 6. Viewport and Camera Transformations
@@ -542,6 +689,31 @@ export function PainterlyGardenRenderer({
     }
     return { canopyHabitats: canopy, groundHabitats: ground };
   }, [habitats]);
+
+  // Fallback: If environmentRenderer is procedural (pure procedural mode requested),
+  // mount ProceduralGardenRenderer after all hooks have run unconditionally.
+  if (renderPlan.environmentRenderer === "procedural") {
+    return (
+      <ProceduralGardenRenderer
+        totalGrowthUnits={totalGrowthUnits}
+        careGrowthUnits={careGrowthUnits}
+        timeGrowthUnits={timeGrowthUnits}
+        seedString={seedString}
+        isResting={isResting}
+        compact={compact}
+        careSignals={careSignals}
+        careEvents={careEvents}
+        style={style}
+        highlightFeatureId={highlightFeatureId}
+        world={worldProp}
+        camera={camera}
+        viewport={viewportProp}
+        exploreMode={exploreMode}
+      >
+        {children}
+      </ProceduralGardenRenderer>
+    );
+  }
 
   // Theme overlay tint for twilight/night harmony
   const themeDarkOverlay =
@@ -691,7 +863,70 @@ export function PainterlyGardenRenderer({
                   <Stop offset="0%" stopColor="#FDE68A" stopOpacity={0.8} />
                   <Stop offset="100%" stopColor="#F59E0B" stopOpacity={0.0} />
                 </RadialGradient>
+                <RadialGradient
+                  id={`painterlyMoteGlow_${sceneId}`}
+                  cx="50%"
+                  cy="50%"
+                  r="50%"
+                >
+                  <Stop offset="0%" stopColor="#FFFBE6" stopOpacity={0.92} />
+                  <Stop offset="32%" stopColor="#FBE69A" stopOpacity={0.55} />
+                  <Stop offset="68%" stopColor="#E6C670" stopOpacity={0.18} />
+                  <Stop offset="100%" stopColor="#D4A94A" stopOpacity={0.0} />
+                </RadialGradient>
+                <RadialGradient
+                  id={`coupleSunbeam_${sceneId}`}
+                  cx="50%"
+                  cy="32%"
+                  rx="50%"
+                  ry="66%"
+                >
+                  <Stop offset="0%" stopColor="#FFF5D6" stopOpacity={Math.min(0.22, coupleDNA.atmosphere.lightShaftIntensity * 1.9)} />
+                  <Stop offset="48%" stopColor="#F8E4AC" stopOpacity={coupleDNA.atmosphere.lightShaftIntensity * 0.72} />
+                  <Stop offset="100%" stopColor="#E6D298" stopOpacity={0.0} />
+                </RadialGradient>
+                <RadialGradient
+                  id={`coupleMist_${sceneId}`}
+                  cx="50%"
+                  cy="50%"
+                  rx="50%"
+                  ry="50%"
+                >
+                  <Stop offset="0%" stopColor="#DCE8E2" stopOpacity={coupleDNA.atmosphere.mistDensity * 0.65} />
+                  <Stop offset="62%" stopColor="#DCE8E2" stopOpacity={coupleDNA.atmosphere.mistDensity * 0.28} />
+                  <Stop offset="100%" stopColor="#DCE8E2" stopOpacity={0.0} />
+                </RadialGradient>
               </Defs>
+
+              {/* Couple-unique atmospheric sunbeam shafts & clearing mist (visible across all oak stages) */}
+              {showWoodland && (
+                <G id="couple-atmosphere-lightshafts">
+                  <Ellipse
+                    cx={390}
+                    cy={255}
+                    rx={210}
+                    ry={68}
+                    fill={`url(#coupleMist_${sceneId})`}
+                  />
+                  <G transform={`rotate(${coupleDNA.atmosphere.sunbeamAngleDeg} 395 160)`}>
+                    <Ellipse
+                      cx={340 + coupleDNA.atmosphere.sunbeamAngleDeg * 2.2}
+                      cy={165}
+                      rx={72}
+                      ry={240}
+                      fill={`url(#coupleSunbeam_${sceneId})`}
+                    />
+                    <Ellipse
+                      cx={475 + coupleDNA.atmosphere.sunbeamAngleDeg * 2.2}
+                      cy={150}
+                      rx={54}
+                      ry={215}
+                      fill={`url(#coupleSunbeam_${sceneId})`}
+                      opacity={0.75}
+                    />
+                  </G>
+                </G>
+              )}
 
               {/* 3A. Ground flora, meadow flowers, and root moss */}
               <G id="ground-flora-layer">
@@ -776,63 +1011,137 @@ export function PainterlyGardenRenderer({
                     </G>
                   );
                 }
-                if (item.cx && item.cy && item.color) {
-                  // Depth perspective scaling: plants near deep-centre tree (cy ~316)
-                  // scale to ~62%, matching the tree's scale (0.58), while foreground
-                  // meadow plants (cy ~430+) scale up to 100%.
-                  const depthScale = Math.min(
-                    1.0,
-                    Math.max(0.62, 0.62 + (item.cy - 316) * (0.38 / 114))
-                  );
-                  const stemH = 7.0 * depthScale;
-                  const stemPath = `M ${item.cx.toFixed(1)},${(item.cy + stemH).toFixed(1)} Q ${(item.cx + 0.8 * depthScale).toFixed(1)},${(item.cy + stemH * 0.5).toFixed(1)} ${item.cx.toFixed(1)},${item.cy.toFixed(1)}`;
-                  const fr = (item.rx || 2.4) * depthScale;
-                  const pr = Math.max(0.9, fr * 0.60);
-                  const petalCount = 5;
-                  const basalW = 2.5 * depthScale;
-                  const basalH = 1.0 * depthScale;
+                if (item.type === "moss" && item.cx && item.cy) {
+                  const mRx = item.rx || 7.5;
+                  const mRy = item.ry || 3.2;
+                  const mossPaths = buildOrganicMossPaths(item.cx, item.cy, mRx, mRy);
                   return (
                     <G key={item.id}>
+                      <Path d={mossPaths.basePath} fill="#365734" opacity={0.42} />
+                      <Path d={mossPaths.midTuftPath} fill="#4D7442" opacity={0.5} />
+                      <Path d={mossPaths.crownHighlightPath} fill="#6F9A58" opacity={0.42} />
+                    </G>
+                  );
+                }
+                if (
+                  (item.type === "ground-cover" || item.type === "clover") &&
+                  item.cx &&
+                  item.cy
+                ) {
+                  return (
+                    <G key={item.id} opacity={0.55}>
+                      <Ellipse
+                        cx={item.cx - 2.6}
+                        cy={item.cy - 0.8}
+                        rx={2.5}
+                        ry={1.5}
+                        fill="#4F7040"
+                      />
+                      <Ellipse
+                        cx={item.cx + 2.4}
+                        cy={item.cy - 1.0}
+                        rx={2.3}
+                        ry={1.4}
+                        fill="#5E824B"
+                      />
+                      <Ellipse
+                        cx={item.cx}
+                        cy={item.cy - 2.2}
+                        rx={2.2}
+                        ry={1.5}
+                        fill="#6F9456"
+                      />
+                    </G>
+                  );
+                }
+                if (
+                  (item.type === "flower" || item.type === "bud") &&
+                  item.cx &&
+                  item.cy &&
+                  item.color
+                ) {
+                  // Perspective-aware botanical scale for woodland wildflowers across clearing
+                  // (recognizable at default Explore zoom while proportionate to oak & moss)
+                  const depthScale = Math.min(
+                    1.08,
+                    Math.max(0.76, 0.76 + (item.cy - 324) * (0.32 / 86))
+                  );
+                  const stemH = 10.5 * depthScale;
+                  const stemBaseX = item.cx;
+                  const stemBaseY = item.cy + stemH;
+                  const stemPath = `M ${stemBaseX.toFixed(1)},${stemBaseY.toFixed(1)} Q ${(item.cx + 1.4 * depthScale).toFixed(1)},${(item.cy + stemH * 0.52).toFixed(1)} ${item.cx.toFixed(1)},${item.cy.toFixed(1)}`;
+                  const fr = (item.rx || 5.2) * depthScale;
+                  const petalRx = Math.max(2.0, fr * 0.56);
+                  const petalRy = Math.max(1.4, fr * 0.38);
+                  const petalCount = 5;
+                  const basalW = 4.2 * depthScale;
+                  const basalH = 1.6 * depthScale;
+                  return (
+                    <G key={item.id}>
+                      {/* Subtle ground contact shadow */}
+                      <Ellipse
+                        cx={stemBaseX}
+                        cy={stemBaseY + 0.6}
+                        rx={5.2 * depthScale}
+                        ry={1.8 * depthScale}
+                        fill="#1F2E1A"
+                        opacity={0.22}
+                      />
                       {/* Rooted meadow stem into soil */}
                       <Path
                         d={stemPath}
-                        stroke="#455B32"
-                        strokeWidth={Math.max(0.8, 1.1 * depthScale)}
+                        stroke="#3F582E"
+                        strokeWidth={Math.max(1.1, 1.4 * depthScale)}
+                        strokeLinecap="round"
                         fill="none"
                       />
-                      {/* Basal foliage leaflets */}
+                      {/* Organic basal woodland leaflets */}
                       <Path
-                        d={`M ${(item.cx - basalW).toFixed(1)},${(item.cy + stemH - basalH).toFixed(1)} Q ${(item.cx - basalW * 2).toFixed(1)},${(item.cy + stemH - basalH * 3).toFixed(1)} ${(item.cx - basalW * 0.4).toFixed(1)},${(item.cy + stemH - basalH * 2).toFixed(1)} Z`}
-                        fill="#546E3A"
-                        opacity={0.9}
+                        d={`M ${(stemBaseX - 0.5).toFixed(1)},${(stemBaseY - 0.4).toFixed(1)} Q ${(stemBaseX - basalW * 1.45).toFixed(1)},${(stemBaseY - basalH * 2.4).toFixed(1)} ${(stemBaseX - basalW * 1.1).toFixed(1)},${(stemBaseY - basalH * 0.2).toFixed(1)} Z`}
+                        fill="#54733B"
+                        opacity={0.94}
                       />
                       <Path
-                        d={`M ${(item.cx + basalW).toFixed(1)},${(item.cy + stemH - basalH).toFixed(1)} Q ${(item.cx + basalW * 2).toFixed(1)},${(item.cy + stemH - basalH * 3).toFixed(1)} ${(item.cx + basalW * 0.4).toFixed(1)},${(item.cy + stemH - basalH * 2).toFixed(1)} Z`}
-                        fill="#455B32"
-                        opacity={0.9}
+                        d={`M ${(stemBaseX + 0.5).toFixed(1)},${(stemBaseY - 0.5).toFixed(1)} Q ${(stemBaseX + basalW * 1.55).toFixed(1)},${(stemBaseY - basalH * 2.2).toFixed(1)} ${(stemBaseX + basalW * 1.15).toFixed(1)},${(stemBaseY - basalH * 0.2).toFixed(1)} Z`}
+                        fill="#456130"
+                        opacity={0.94}
                       />
-                      {/* Multi-petal floret */}
+                      {/* Sculpted 5-petal woodland wildflower */}
                       {Array.from({ length: petalCount }).map((_, pIdx) => {
-                        const angle = (pIdx * 2 * Math.PI) / petalCount - Math.PI / 2;
-                        const px = item.cx! + Math.cos(angle) * (fr * 0.5);
-                        const py = item.cy! + Math.sin(angle) * (fr * 0.5);
+                        const deg = (pIdx * 360) / petalCount - 90;
+                        const rad = (deg * Math.PI) / 180;
+                        const px = item.cx! + Math.cos(rad) * (fr * 0.54);
+                        const py = item.cy! + Math.sin(rad) * (fr * 0.54);
                         return (
-                          <Circle
+                          <Ellipse
                             key={`p-${pIdx}`}
                             cx={px}
                             cy={py}
-                            r={pr}
+                            rx={petalRx}
+                            ry={petalRy}
+                            transform={`rotate(${deg} ${px.toFixed(1)} ${py.toFixed(1)})`}
                             fill={item.color}
-                            opacity={0.92}
+                            stroke="#5C4466"
+                            strokeWidth={0.45}
+                            strokeOpacity={0.32}
+                            opacity={0.96}
                           />
                         );
                       })}
+                      {/* Warm golden stamen center */}
                       <Circle
                         cx={item.cx}
                         cy={item.cy}
-                        r={Math.max(0.5, fr * 0.3)}
+                        r={Math.max(1.3, fr * 0.31)}
                         fill="#FDE68A"
-                        opacity={0.95}
+                        opacity={0.98}
+                      />
+                      <Circle
+                        cx={item.cx}
+                        cy={item.cy}
+                        r={Math.max(0.65, fr * 0.14)}
+                        fill="#D97706"
+                        opacity={0.78}
                       />
                     </G>
                   );
@@ -870,39 +1179,37 @@ export function PainterlyGardenRenderer({
             {/* Couple-unique decorative ecology (sourceEvent = null, bounded by subprogress) */}
             {coupleDNA?.ecologicalComposition && (
               <G id="mvp-couple-ecological-groundcover">
-                {/* Seeded moss cushions */}
+                {/* Seeded organic bryophyte moss cushions */}
                 {coupleDNA.ecologicalComposition.mossCushions
                   .filter((m) => mvpFoundationUnits >= m.minUnitsToReveal)
-                  .map((m) => (
-                    <G key={m.id} transform={`rotate(${m.rotation} ${m.x} ${m.y})`}>
-                      <Ellipse
-                        cx={m.x}
-                        cy={m.y + 0.8}
-                        rx={m.rx * m.scale}
-                        ry={m.ry * m.scale}
-                        fill="#233522"
-                        opacity={0.3}
-                      />
-                      <Circle
-                        cx={m.x - 1.8 * m.scale}
-                        cy={m.y - 0.8 * m.scale}
-                        r={2.2 * m.scale}
-                        fill="#5D7A44"
-                      />
-                      <Circle
-                        cx={m.x + 1.6 * m.scale}
-                        cy={m.y - 0.6 * m.scale}
-                        r={2.5 * m.scale}
-                        fill="#6E8E50"
-                      />
-                      <Circle
-                        cx={m.x}
-                        cy={m.y - 1.8 * m.scale}
-                        r={1.8 * m.scale}
-                        fill="#86A25B"
-                      />
-                    </G>
-                  ))}
+                  .map((m) => {
+                    const rx = m.rx * m.scale * 1.15;
+                    const ry = m.ry * m.scale * 1.15;
+                    const moss = buildOrganicMossPaths(m.x, m.y, rx, ry);
+                    return (
+                      <G key={m.id} transform={`rotate(${m.rotation} ${m.x} ${m.y})`}>
+                        <Ellipse
+                          cx={m.x}
+                          cy={m.y + ry * 0.45}
+                          rx={rx * 1.05}
+                          ry={ry * 0.48}
+                          fill="#1F2E1E"
+                          opacity={0.28}
+                        />
+                        <Path d={moss.basePath} fill="#4A6634" opacity={0.94} />
+                        <Path d={moss.midTuftPath} fill="#628343" opacity={0.95} />
+                        <Path d={moss.crownHighlightPath} fill="#83A357" opacity={0.9} />
+                        <Path
+                          d={moss.crestSprigsPath}
+                          stroke="#A5BF74"
+                          strokeWidth={0.45}
+                          strokeLinecap="round"
+                          fill="none"
+                          opacity={0.78}
+                        />
+                      </G>
+                    );
+                  })}
 
                 {/* Seeded small stones */}
                 {coupleDNA.ecologicalComposition.smallStones
@@ -929,7 +1236,7 @@ export function PainterlyGardenRenderer({
                     </G>
                   ))}
 
-                {/* Seeded leaf litter fragments */}
+                {/* Seeded oak leaf litter fragments */}
                 {coupleDNA.ecologicalComposition.leafLitter
                   .filter((l) => mvpFoundationUnits >= l.minUnitsToReveal)
                   .map((l) => {
@@ -939,40 +1246,68 @@ export function PainterlyGardenRenderer({
                         : l.shade === "golden_amber"
                         ? "#9E7B3A"
                         : "#6E5437";
+                    const baseY = l.y + 2.2 * l.scale;
+                    const tipY = l.y - 2.6 * l.scale;
                     return (
                       <G key={l.id} transform={`rotate(${l.rotation} ${l.x} ${l.y})`}>
                         <Path
-                          d={`M ${l.x - 2.5 * l.scale},${l.y + 1.2 * l.scale} C ${l.x - 4 * l.scale},${l.y} ${l.x - 3 * l.scale},${l.y - 3 * l.scale} ${l.x},${l.y - 4 * l.scale} C ${l.x + 3 * l.scale},${l.y - 3 * l.scale} ${l.x + 4 * l.scale},${l.y} ${l.x + 2.5 * l.scale},${l.y + 1.2 * l.scale} Z`}
+                          d={createOakLobedLeafD(l.x, baseY, l.x, tipY, 0.36)}
                           fill={shadeFill}
-                          opacity={0.85}
+                          opacity={0.86}
+                        />
+                        <Path
+                          d={createLeafVeinD(l.x, baseY, l.x, tipY, 0.2, 0, false)}
+                          stroke="#4C3822"
+                          strokeWidth={0.28}
+                          fill="none"
+                          opacity={0.75}
                         />
                       </G>
                     );
                   })}
 
-                {/* Seeded groundcover clusters (ferns/sorrels) */}
+                {/* Seeded botanical groundcover clusters (trifoliate woodland sorrel / clover) */}
                 {coupleDNA.ecologicalComposition.groundcoverClusters
                   .filter((gc) => mvpFoundationUnits >= gc.minUnitsToReveal)
-                  .map((gc) => (
-                    <G key={gc.id} transform={`rotate(${gc.rotation} ${gc.x} ${gc.y})`}>
-                      <Circle cx={gc.x - 2.2 * gc.scale} cy={gc.y - 1.2 * gc.scale} r={1.8 * gc.scale} fill="#5C7A42" />
-                      <Circle cx={gc.x + 2.2 * gc.scale} cy={gc.y - 1.2 * gc.scale} r={1.8 * gc.scale} fill="#698A4C" />
-                      <Circle cx={gc.x} cy={gc.y - 2.8 * gc.scale} r={2.0 * gc.scale} fill="#7A9B58" />
-                      <Path
-                        d={`M ${gc.x},${gc.y} L ${gc.x},${gc.y - 2.2 * gc.scale}`}
-                        stroke="#455B31"
-                        strokeWidth={0.35}
-                      />
-                    </G>
-                  ))}
+                  .map((gc) => {
+                    const s = gc.scale;
+                    return (
+                      <G key={gc.id} transform={`rotate(${gc.rotation} ${gc.x} ${gc.y})`}>
+                        <Path
+                          d={`M ${gc.x},${gc.y} Q ${gc.x - 0.5 * s},${gc.y - 2.0 * s} ${gc.x},${gc.y - 3.6 * s}`}
+                          stroke="#455B31"
+                          strokeWidth={0.45}
+                          strokeLinecap="round"
+                          fill="none"
+                        />
+                        <Path
+                          d={`M ${gc.x - 0.4 * s},${gc.y - 1.6 * s} C ${gc.x - 2.4 * s},${gc.y - 1.0 * s} ${gc.x - 3.2 * s},${gc.y - 2.6 * s} ${gc.x - 1.5 * s},${gc.y - 3.2 * s} C ${gc.x - 0.8 * s},${gc.y - 2.8 * s} ${gc.x - 0.4 * s},${gc.y - 2.2 * s} ${gc.x - 0.4 * s},${gc.y - 1.6 * s} Z`}
+                          fill="#5B7A41"
+                        />
+                        <Path
+                          d={`M ${gc.x + 0.4 * s},${gc.y - 1.6 * s} C ${gc.x + 2.4 * s},${gc.y - 1.0 * s} ${gc.x + 3.2 * s},${gc.y - 2.6 * s} ${gc.x + 1.5 * s},${gc.y - 3.2 * s} C ${gc.x + 0.8 * s},${gc.y - 2.8 * s} ${gc.x + 0.4 * s},${gc.y - 2.2 * s} ${gc.x + 0.4 * s},${gc.y - 1.6 * s} Z`}
+                          fill="#6B8C4D"
+                        />
+                        <Path
+                          d={`M ${gc.x},${gc.y - 2.4 * s} C ${gc.x - 1.4 * s},${gc.y - 3.6 * s} ${gc.x - 0.9 * s},${gc.y - 5.0 * s} ${gc.x},${gc.y - 4.5 * s} C ${gc.x + 0.9 * s},${gc.y - 5.0 * s} ${gc.x + 1.4 * s},${gc.y - 3.6 * s} ${gc.x},${gc.y - 2.4 * s} Z`}
+                          fill="#7D9F5B"
+                        />
+                      </G>
+                    );
+                  })}
 
                 {/* Seeded light motes */}
                 {coupleDNA.ecologicalComposition.woodlandLightMotes
                   .filter((lm) => mvpFoundationUnits >= lm.minUnitsToReveal)
                   .map((lm) => (
                     <G key={lm.id}>
-                      <Circle cx={lm.x} cy={lm.y} r={lm.r * 1.5} fill="#EBD998" opacity={0.2} />
-                      <Circle cx={lm.x} cy={lm.y} r={lm.r} fill="#EEDCA2" opacity={0.75 * lm.intensity} />
+                      <Circle
+                        cx={lm.x}
+                        cy={lm.y}
+                        r={lm.r * 2.2}
+                        fill={`url(#painterlyMoteGlow_${sceneId})`}
+                        opacity={0.7 * lm.intensity}
+                      />
                     </G>
                   ))}
               </G>
@@ -980,91 +1315,230 @@ export function PainterlyGardenRenderer({
 
             {/* MVP event history: one deterministic memory marker per authorized event. */}
             <G id="mvp-foundation-memory-markers">
+              {/* G.5f.5 Parallel Ecological Development — Decorative surrounding flora & ambient motes (sourceEvent = null) */}
+              <G id="parallel-ecological-development" opacity={0.9}>
+                {parallelEcology.decorativeFlora.map((accent) => (
+                  <G
+                    key={accent.id}
+                    transform={`translate(${accent.x}, ${accent.y}) rotate(${accent.rotation}) scale(${accent.scale})`}
+                    opacity={accent.opacity}
+                  >
+                    {accent.kind === "moss_drift" ? (
+                      <Ellipse cx={0} cy={0} rx={9} ry={3.8} fill="#5C7D47" />
+                    ) : accent.kind === "clover_tuft" ? (
+                      <G>
+                        <Circle cx={-2.5} cy={-1.5} r={2.3} fill="#62864B" />
+                        <Circle cx={2.5} cy={-1.5} r={2.3} fill="#6E9454" />
+                        <Circle cx={0} cy={-4} r={2.3} fill="#7AA15D" />
+                      </G>
+                    ) : accent.kind === "fern" ? (
+                      <Path
+                        d="M 0 2 Q -4 -5 -9 -9 M 0 2 Q 0 -7 1 -12 M 0 2 Q 5 -5 10 -8"
+                        stroke="#4E7340"
+                        strokeWidth={1.6}
+                        strokeLinecap="round"
+                        fill="none"
+                      />
+                    ) : accent.kind === "stream_reed" ? (
+                      <Path
+                        d="M -2 3 Q -3 -4 -4 -10 M 2 3 Q 3 -5 5 -11"
+                        stroke="#4B6E4A"
+                        strokeWidth={1.4}
+                        strokeLinecap="round"
+                        fill="none"
+                      />
+                    ) : (
+                      <G>
+                        <Path d="M 0 3 Q 0 -2 0 -7" stroke="#537544" strokeWidth={1.1} fill="none" />
+                        <Circle cx={0} cy={-7.5} r={2.4} fill="#F4EFE6" />
+                        <Circle cx={0} cy={-7.5} r={1.0} fill="#E2C46D" />
+                      </G>
+                    )}
+                  </G>
+                ))}
+                {parallelEcology.atmosphere.ambientMotes.map((mote) => (
+                  <Circle
+                    key={mote.id}
+                    cx={mote.x}
+                    cy={mote.y}
+                    r={mote.r}
+                    fill="#FFF6D6"
+                    opacity={mote.opacity}
+                  />
+                ))}
+              </G>
+
+              {botanicalClusters.length > 0 &&
+                botanicalClusters
+                  .filter((cluster) => cluster.isGrouped && cluster.memberCount >= 2)
+                  .map((cluster) => (
+                    <Circle
+                      key={cluster.clusterId}
+                      cx={cluster.centerX}
+                      cy={cluster.centerY}
+                      r={Math.min(20, 8 + Math.sqrt(cluster.memberCount) * 2.2)}
+                      fill="rgba(255, 250, 236, 0.14)"
+                      stroke="rgba(255, 248, 224, 0.45)"
+                      strokeWidth={0.9}
+                      strokeDasharray="3 2.5"
+                    />
+                  ))}
               {foundationMemoryMarkers.map((marker) => {
                 if (marker.visualKind === "acorn") {
+                  // Realistic English oak acorn (Quercus robur): woody cross-hatched cupule,
+                  // elongated chestnut nut with warm striation, apical tip, and soft ground shadow.
+                  const u = 1.65 * marker.scale;
+                  const mx = marker.x;
+                  const my = marker.y;
                   return (
-                    <G key={marker.semanticKey}>
+                    <G
+                      key={marker.semanticKey}
+                      transform={`rotate(${marker.rotation} ${mx} ${my})`}
+                    >
                       <Ellipse
-                        cx={marker.x}
-                        cy={marker.y + 1.5}
-                        rx={6.2}
-                        ry={2.2}
-                        fill="#192219"
-                        opacity={0.28}
+                        cx={mx}
+                        cy={my + 1.25 * u}
+                        rx={2.15 * u}
+                        ry={0.78 * u}
+                        fill="#1A2219"
+                        opacity={0.32}
+                      />
+                      {/* Short woody peduncle stem */}
+                      <Path
+                        d={`M ${(mx - 1.65 * u).toFixed(2)},${(my - 0.35 * u).toFixed(2)} Q ${(mx - 2.25 * u).toFixed(2)},${(my - 0.72 * u).toFixed(2)} ${(mx - 2.55 * u).toFixed(2)},${(my - 0.55 * u).toFixed(2)}`}
+                        stroke="#443020"
+                        strokeWidth={Math.max(0.55, 0.38 * u)}
+                        strokeLinecap="round"
+                        fill="none"
+                      />
+                      {/* Woody acorn cupule (cap) */}
+                      <Path
+                        d={`M ${(mx - 1.78 * u).toFixed(2)},${(my - 0.15 * u).toFixed(2)} C ${(mx - 1.98 * u).toFixed(2)},${(my - 1.15 * u).toFixed(2)} ${(mx - 0.92 * u).toFixed(2)},${(my - 1.55 * u).toFixed(2)} ${(mx - 0.25 * u).toFixed(2)},${(my - 1.38 * u).toFixed(2)} C ${(mx - 0.08 * u).toFixed(2)},${(my - 0.55 * u).toFixed(2)} ${(mx - 0.18 * u).toFixed(2)},${(my + 0.55 * u).toFixed(2)} ${(mx - 0.58 * u).toFixed(2)},${(my + 1.18 * u).toFixed(2)} C ${(mx - 1.25 * u).toFixed(2)},${(my + 1.12 * u).toFixed(2)} ${(mx - 1.72 * u).toFixed(2)},${(my + 0.62 * u).toFixed(2)} ${(mx - 1.78 * u).toFixed(2)},${(my - 0.15 * u).toFixed(2)} Z`}
+                        fill="#4F3722"
+                        stroke="#362415"
+                        strokeWidth={0.35}
+                      />
+                      {/* Cupule imbricated scale texture */}
+                      <Path
+                        d={`M ${(mx - 1.45 * u).toFixed(2)},${(my - 0.65 * u).toFixed(2)} Q ${(mx - 1.0 * u).toFixed(2)},${(my - 0.35 * u).toFixed(2)} ${(mx - 0.65 * u).toFixed(2)},${(my - 0.78 * u).toFixed(2)} M ${(mx - 1.38 * u).toFixed(2)},${(my + 0.15 * u).toFixed(2)} Q ${(mx - 0.95 * u).toFixed(2)},${(my + 0.35 * u).toFixed(2)} ${(mx - 0.62 * u).toFixed(2)},${(my + 0.02 * u).toFixed(2)} M ${(mx - 1.05 * u).toFixed(2)},${(my + 0.68 * u).toFixed(2)} Q ${(mx - 0.78 * u).toFixed(2)},${(my + 0.88 * u).toFixed(2)} ${(mx - 0.48 * u).toFixed(2)},${(my + 0.62 * u).toFixed(2)}`}
+                        stroke="#2E1D10"
+                        strokeWidth={0.42}
+                        strokeLinecap="round"
+                        fill="none"
+                        opacity={0.78}
+                      />
+                      {/* Smooth oval English oak nut body */}
+                      <Path
+                        d={`M ${(mx - 0.36 * u).toFixed(2)},${(my - 1.24 * u).toFixed(2)} C ${(mx + 0.85 * u).toFixed(2)},${(my - 1.28 * u).toFixed(2)} ${(mx + 1.88 * u).toFixed(2)},${(my - 0.65 * u).toFixed(2)} ${(mx + 2.02 * u).toFixed(2)},${(my + 0.05 * u).toFixed(2)} C ${(mx + 1.90 * u).toFixed(2)},${(my + 0.78 * u).toFixed(2)} ${(mx + 0.78 * u).toFixed(2)},${(my + 1.24 * u).toFixed(2)} ${(mx - 0.50 * u).toFixed(2)},${(my + 1.06 * u).toFixed(2)} C ${(mx - 0.25 * u).toFixed(2)},${(my + 0.38 * u).toFixed(2)} ${(mx - 0.20 * u).toFixed(2)},${(my - 0.45 * u).toFixed(2)} ${(mx - 0.36 * u).toFixed(2)},${(my - 1.24 * u).toFixed(2)} Z`}
+                        fill="#8A5C30"
+                        stroke="#5C3B1C"
+                        strokeWidth={0.35}
+                      />
+                      {/* Gloss highlight & natural longitudinal wood striation */}
+                      <Path
+                        d={`M ${(mx + 0.02 * u).toFixed(2)},${(my - 0.86 * u).toFixed(2)} C ${(mx + 0.78 * u).toFixed(2)},${(my - 0.88 * u).toFixed(2)} ${(mx + 1.38 * u).toFixed(2)},${(my - 0.48 * u).toFixed(2)} ${(mx + 1.54 * u).toFixed(2)},${(my - 0.08 * u).toFixed(2)}`}
+                        stroke="#C59356"
+                        strokeWidth={Math.max(0.5, 0.36 * u)}
+                        strokeLinecap="round"
+                        fill="none"
+                        opacity={0.78}
                       />
                       <Path
-                        d={`M ${marker.x - 4.8},${marker.y} Q ${marker.x},${marker.y - 7.5} ${marker.x + 4.8},${marker.y} Q ${marker.x},${marker.y + 5.5} ${marker.x - 4.8},${marker.y} Z`}
-                        fill="#B99155"
-                        stroke="#E1C58C"
-                        strokeWidth={0.8}
+                        d={`M ${(mx - 0.05 * u).toFixed(2)},${(my + 0.22 * u).toFixed(2)} Q ${(mx + 0.72 * u).toFixed(2)},${(my + 0.35 * u).toFixed(2)} ${(mx + 1.48 * u).toFixed(2)},${(my + 0.14 * u).toFixed(2)}`}
+                        stroke="#6A4420"
+                        strokeWidth={0.35}
+                        strokeLinecap="round"
+                        fill="none"
+                        opacity={0.58}
                       />
-                      <Circle cx={marker.x} cy={marker.y - 0.8} r={1.2} fill="#F2D995" />
+                      {/* Apical stylopodium tip */}
+                      <Circle cx={mx + 2.04 * u} cy={my + 0.05 * u} r={Math.max(0.45, 0.24 * u)} fill="#3B2614" />
                     </G>
                   );
                 }
 
                 if (marker.visualKind === "sapling_leaf") {
                   const leafPalette = [
-                    { fill: "#73994B", stroke: "#4B6B2F", vein: "#3F5B27" },
-                    { fill: "#7DA653", stroke: "#537536", vein: "#45622C" },
-                    { fill: "#6A8E43", stroke: "#456329", vein: "#395321" },
-                    { fill: "#84AD59", stroke: "#577B38", vein: "#48662F" },
+                    { fill: "#6D9445", stroke: "#45632A", vein: "#395221", highlight: "#91B561" },
+                    { fill: "#77A04E", stroke: "#4D6D31", vein: "#3F5B26", highlight: "#9DC26D" },
+                    { fill: "#63883D", stroke: "#3F5B24", vein: "#32491B", highlight: "#85A856" },
+                    { fill: "#7EA854", stroke: "#527435", vein: "#436029", highlight: "#A6C976" },
                   ];
                   const tone = leafPalette[Math.abs(Math.round(marker.scale * 100)) % leafPalette.length];
                   const mx = marker.x;
                   const my = marker.y;
-                  const tipY = my - 5.5 * marker.scale;
-                  const leafD = createOakLobedLeafD(mx, my, mx, tipY, 0.35);
-                  const veinD = createLeafVeinD(mx, my, mx, tipY, 0, -1, false);
+                  const tipY = my - 5.6 * marker.scale;
+                  const leafD = createOakLobedLeafD(mx, my, mx, tipY, 0.37);
+                  const veinD = createOakSecondaryVeinsD(mx, my, mx, tipY);
 
                   return (
                     <G
                       key={marker.semanticKey}
                       transform={`rotate(${marker.rotation} ${mx} ${my})`}
                     >
-                      {/* Short petiole connecting twig node to leaf blade base */}
+                      {/* Short woody petiole connecting twig node to leaf blade base */}
                       <Path
                         d={`M ${mx},${my} L ${mx},${my - 1.0 * marker.scale}`}
                         stroke="#4B3A26"
-                        strokeWidth={0.35}
+                        strokeWidth={0.42}
                         strokeLinecap="round"
                       />
-                      {/* Authentic juvenile English oak lobed leaf silhouette with petiole & rounded lobes */}
+                      {/* Authentic juvenile English oak lobed leaf silhouette */}
                       <Path
                         d={leafD}
                         fill={tone.fill}
                         stroke={tone.stroke}
-                        strokeWidth={0.3}
+                        strokeWidth={0.32}
                       />
-                      {/* Fine central vein */}
+                      {/* Curved midrib and lateral veins radiating to lobes */}
                       <Path
-                        d={veinD}
+                        d={`M ${mx},${my} Q ${(mx + 0.2 * marker.scale).toFixed(1)},${((my + tipY) / 2).toFixed(1)} ${mx},${tipY.toFixed(1)}`}
                         stroke={tone.vein}
-                        strokeWidth={0.28}
+                        strokeWidth={0.34}
                         strokeLinecap="round"
                         fill="none"
                         opacity={0.85}
                       />
-                      {/* Restrained memory accent (subtle golden vein highlight) */}
                       <Path
-                        d={`M ${mx},${my - 1.2 * marker.scale} L ${mx},${my - 4.2 * marker.scale}`}
-                        stroke="#F5DF9E"
-                        strokeWidth={0.22}
+                        d={veinD}
+                        stroke={tone.highlight}
+                        strokeWidth={0.26}
                         strokeLinecap="round"
                         fill="none"
-                        opacity={0.7}
+                        opacity={0.72}
                       />
                     </G>
                   );
                 }
 
                 if (marker.visualKind === "moss") {
+                  const rx = 5.4 * marker.scale;
+                  const ry = 3.1 * marker.scale;
+                  const moss = buildOrganicMossPaths(marker.x, marker.y, rx, ry);
                   return (
-                    <G key={marker.semanticKey}>
-                      <Ellipse cx={marker.x} cy={marker.y + 1} rx={6.5 * marker.scale} ry={2.4 * marker.scale} fill="#263A27" opacity={0.32} />
-                      <Circle cx={marker.x - 2.8} cy={marker.y - 1.4} r={3.2 * marker.scale} fill="#66824B" />
-                      <Circle cx={marker.x + 2.3} cy={marker.y - 1.1} r={3.7 * marker.scale} fill="#789657" />
-                      <Circle cx={marker.x} cy={marker.y - 3.1} r={2.6 * marker.scale} fill="#91AA62" />
+                    <G
+                      key={marker.semanticKey}
+                      transform={`rotate(${(marker.rotation * 0.45).toFixed(1)} ${marker.x} ${marker.y})`}
+                    >
+                      <Ellipse
+                        cx={marker.x}
+                        cy={marker.y + ry * 0.48}
+                        rx={rx * 1.06}
+                        ry={ry * 0.46}
+                        fill="#1E2D1D"
+                        opacity={0.3}
+                      />
+                      <Path d={moss.basePath} fill="#4E6D37" stroke="#3B5428" strokeWidth={0.28} />
+                      <Path d={moss.midTuftPath} fill="#668946" />
+                      <Path d={moss.crownHighlightPath} fill="#88A95C" />
+                      <Path
+                        d={moss.crestSprigsPath}
+                        stroke="#AEC87C"
+                        strokeWidth={0.42}
+                        strokeLinecap="round"
+                        fill="none"
+                        opacity={0.82}
+                      />
                     </G>
                   );
                 }
@@ -1072,46 +1546,83 @@ export function PainterlyGardenRenderer({
                 if (marker.visualKind === "light_mote") {
                   return (
                     <G key={marker.semanticKey}>
-                      <Circle cx={marker.x} cy={marker.y} r={2.8 * marker.scale} fill="#EBD998" opacity={0.25} />
-                      <Circle cx={marker.x} cy={marker.y} r={1.6 * marker.scale} fill="#FFF2B2" opacity={0.88} />
+                      <Circle
+                        cx={marker.x}
+                        cy={marker.y}
+                        r={4.5 * marker.scale}
+                        fill={`url(#painterlyMoteGlow_${sceneId})`}
+                        opacity={0.9}
+                      />
+                      <Circle
+                        cx={marker.x}
+                        cy={marker.y}
+                        r={1.35 * marker.scale}
+                        fill="#FFF8D2"
+                        opacity={0.92}
+                      />
                     </G>
                   );
                 }
 
                 if (marker.visualKind === "woodland_leaf") {
+                  const autumnOakPalette = [
+                    { fill: "#947442", stroke: "#5F4927", vein: "#6E5530", accent: "#B89558" },
+                    { fill: "#876139", stroke: "#573B20", vein: "#654626", accent: "#AC8152" },
+                    { fill: "#7C7441", stroke: "#4F4B28", vein: "#5C562E", accent: "#A3995B" },
+                  ];
+                  const leafTone = autumnOakPalette[Math.abs(Math.round(marker.scale * 100 + marker.rotation)) % autumnOakPalette.length];
                   const mx = marker.x;
                   const my = marker.y;
-                  const tipY = my - 4.8 * marker.scale;
-                  const leafD = createOakLobedLeafD(mx, my, mx, tipY, 0.35);
-                  const veinD = createLeafVeinD(mx, my, mx, tipY, 0, -1, false);
+                  // Center the fallen English oak leaf around (mx, my) so rotated bounds & highlights align 1:1
+                  const baseY = my + 2.7 * marker.scale;
+                  const tipY = my - 2.9 * marker.scale;
+                  const leafD = createOakLobedLeafD(mx, baseY, mx, tipY, 0.37);
+                  const lateralVeinsD = createOakSecondaryVeinsD(mx, baseY, mx, tipY);
 
                   return (
                     <G
                       key={marker.semanticKey}
                       transform={`rotate(${marker.rotation} ${mx} ${my})`}
                     >
-                      {/* Short petiole */}
+                      {/* Soft clearing contact shadow */}
+                      <Ellipse
+                        cx={mx}
+                        cy={my + 1.0 * marker.scale}
+                        rx={2.5 * marker.scale}
+                        ry={1.3 * marker.scale}
+                        fill="#1D261A"
+                        opacity={0.24}
+                      />
+                      {/* Short woody petiole */}
                       <Path
-                        d={`M ${mx},${my} L ${mx},${my - 0.9 * marker.scale}`}
-                        stroke="#4E3B27"
-                        strokeWidth={0.32}
+                        d={`M ${mx},${baseY.toFixed(1)} L ${mx},${(baseY - 0.9 * marker.scale).toFixed(1)}`}
+                        stroke="#4C3823"
+                        strokeWidth={0.4}
                         strokeLinecap="round"
                       />
-                      {/* Fallen English oak leaf with shallow rounded lobes in warm earth tone */}
+                      {/* Authentic fallen English oak leaf with undulating rounded lobes */}
                       <Path
                         d={leafD}
-                        fill="#8A7348"
-                        stroke="#5C4B2E"
-                        strokeWidth={0.28}
+                        fill={leafTone.fill}
+                        stroke={leafTone.stroke}
+                        strokeWidth={0.32}
                       />
-                      {/* Fine central vein */}
+                      {/* Gently curved central midrib & secondary lobe veins */}
                       <Path
-                        d={veinD}
-                        stroke="#5A4729"
-                        strokeWidth={0.24}
+                        d={`M ${mx},${baseY.toFixed(1)} Q ${(mx + 0.25 * marker.scale).toFixed(1)},${my.toFixed(1)} ${mx},${tipY.toFixed(1)}`}
+                        stroke={leafTone.vein}
+                        strokeWidth={0.32}
                         strokeLinecap="round"
                         fill="none"
-                        opacity={0.8}
+                        opacity={0.85}
+                      />
+                      <Path
+                        d={lateralVeinsD}
+                        stroke={leafTone.accent}
+                        strokeWidth={0.26}
+                        strokeLinecap="round"
+                        fill="none"
+                        opacity={0.78}
                       />
                     </G>
                   );
@@ -1483,89 +1994,171 @@ export function PainterlyGardenRenderer({
             )}
             </G>}
 
-            {/* 3G. Feature-Specific Tightly Fitted Selection Indicator */}
-            {highlightCoord && (
+            {/* 3G. Feature-Specific Tightly Fitted Selection / New-Growth Botanical Contour */}
+            {highlightCoord && (() => {
+              const isNewGrowth = highlightVariant === "new_growth";
+              const glowStrokeOpacity = isNewGrowth
+                ? isReduceMotion || isResting
+                  ? 0.34
+                  : 0.42
+                : 0;
+              return (
               <G id="painterly-story-reveal-halo">
-                {highlightCoord.kind === "oak_leaf" ? (
-                  <G transform={highlightCoord.rotation !== undefined ? `rotate(${highlightCoord.rotation} ${highlightCoord.cx} ${highlightCoord.cy})` : undefined}>
-                    {/* Subtle outline tightly fitted to leaf blade (max 2-3px beyond leaf bounds) */}
-                    <Path
-                      d={createOakLobedLeafD(
-                        highlightCoord.cx,
-                        highlightCoord.cy,
-                        highlightCoord.cx,
-                        highlightCoord.cy - 6.2 * (highlightCoord.scale ?? 1.0),
-                        0.40
+                {highlightCoord.kind === "oak_leaf" ? (() => {
+                  const s = highlightCoord.scale ?? 1.0;
+                  const isCenteredFallenLeaf = (highlightCoord as any).visualKind === "woodland_leaf";
+                  const baseY = isCenteredFallenLeaf ? highlightCoord.cy + 2.9 * s : highlightCoord.cy;
+                  const tipY = isCenteredFallenLeaf ? highlightCoord.cy - 3.2 * s : highlightCoord.cy - 6.2 * s;
+                  const leafD = createOakLobedLeafD(
+                    highlightCoord.cx,
+                    baseY,
+                    highlightCoord.cx,
+                    tipY,
+                    0.42
+                  );
+                  return (
+                    <G transform={highlightCoord.rotation !== undefined ? `rotate(${highlightCoord.rotation} ${highlightCoord.cx} ${highlightCoord.cy})` : undefined}>
+                      {isNewGrowth && (
+                        <Path
+                          d={leafD}
+                          stroke="#FFE899"
+                          strokeWidth={3.2}
+                          fill="#FFF5CC"
+                          fillOpacity={0.14}
+                          opacity={glowStrokeOpacity}
+                        />
                       )}
-                      stroke="#E6C875"
-                      strokeWidth={0.8}
-                      strokeDasharray="2,2"
-                      fill="none"
-                      opacity={0.85}
-                    />
-                    {/* Golden central vein accent */}
-                    <Path
-                      d={`M ${highlightCoord.cx},${highlightCoord.cy} L ${highlightCoord.cx},${(highlightCoord.cy - 5.5 * (highlightCoord.scale ?? 1.0)).toFixed(1)}`}
-                      stroke="#FFE899"
-                      strokeWidth={0.6}
-                      strokeLinecap="round"
-                      fill="none"
-                      opacity={0.9}
+                      {/* Subtle outline tightly fitted to leaf blade */}
+                      <Path
+                        d={leafD}
+                        stroke={isNewGrowth ? "#F5D061" : "#E6C875"}
+                        strokeWidth={isNewGrowth ? 1.15 : 0.8}
+                        strokeDasharray={isNewGrowth ? undefined : "2,2"}
+                        fill="none"
+                        opacity={isNewGrowth ? 0.94 : 0.85}
+                      />
+                      {/* Golden central vein accent */}
+                      <Path
+                        d={`M ${highlightCoord.cx},${baseY.toFixed(1)} L ${highlightCoord.cx},${tipY.toFixed(1)}`}
+                        stroke="#FFE899"
+                        strokeWidth={isNewGrowth ? 0.85 : 0.6}
+                        strokeLinecap="round"
+                        fill="none"
+                        opacity={0.92}
+                      />
+                    </G>
+                  );
+                })() : highlightCoord.kind === "acorn" ? (
+                  /* Tight botanical contour for acorn matching scaled & rotated geometry */
+                  <G transform={highlightCoord.rotation !== undefined ? `rotate(${highlightCoord.rotation} ${highlightCoord.cx} ${highlightCoord.cy})` : undefined}>
+                    {isNewGrowth && (
+                      <Ellipse
+                        cx={highlightCoord.cx}
+                        cy={highlightCoord.cy}
+                        rx={Math.min(11.5, 5.2 * (highlightCoord.scale ?? 1.0))}
+                        ry={Math.min(8.6, 3.8 * (highlightCoord.scale ?? 1.0))}
+                        stroke="#FFE899"
+                        strokeWidth={2.8}
+                        fill="#FFF5CC"
+                        fillOpacity={0.12}
+                        opacity={glowStrokeOpacity}
+                      />
+                    )}
+                    <Ellipse
+                      cx={highlightCoord.cx}
+                      cy={highlightCoord.cy}
+                      rx={Math.min(9.5, 4.2 * (highlightCoord.scale ?? 1.0))}
+                      ry={Math.min(7.0, 2.9 * (highlightCoord.scale ?? 1.0))}
+                      stroke={isNewGrowth ? "#F5D061" : "#E6C875"}
+                      strokeWidth={isNewGrowth ? 1.1 : 0.8}
+                      strokeDasharray={isNewGrowth ? undefined : "2,2"}
+                      fill="#FFFFFF"
+                      fillOpacity={0.03}
+                      opacity={isNewGrowth ? 0.95 : 0.85}
                     />
                   </G>
-                ) : highlightCoord.kind === "acorn" ? (
-                  /* Tight contour / ellipse for acorn or stone (max 2-3px beyond bounds) */
-                  <Ellipse
-                    cx={highlightCoord.cx}
-                    cy={highlightCoord.cy}
-                    rx={Math.min(7.0, 5.6 * (highlightCoord.scale ?? 1.0))}
-                    ry={Math.min(5.0, 3.8 * (highlightCoord.scale ?? 1.0))}
-                    stroke="#E6C875"
-                    strokeWidth={0.8}
-                    strokeDasharray="2,2"
-                    fill="#FFFFFF"
-                    fillOpacity={0.03}
-                    opacity={0.85}
-                  />
                 ) : highlightCoord.kind === "moss" ? (
-                  /* Subtle edge/cushion contour following moss cushion */
-                  <Ellipse
-                    cx={highlightCoord.cx}
-                    cy={highlightCoord.cy}
-                    rx={Math.min(8.0, 6.8 * (highlightCoord.scale ?? 1.0))}
-                    ry={Math.min(4.5, 3.2 * (highlightCoord.scale ?? 1.0))}
-                    stroke="#C4D882"
-                    strokeWidth={0.8}
-                    strokeDasharray="2,2"
-                    fill="#FFFFFF"
-                    fillOpacity={0.03}
-                    opacity={0.85}
-                  />
+                  /* Subtle edge/cushion contour following organic moss cushion */
+                  <G transform={highlightCoord.rotation !== undefined ? `rotate(${highlightCoord.rotation} ${highlightCoord.cx} ${highlightCoord.cy})` : undefined}>
+                    {isNewGrowth && (
+                      <Ellipse
+                        cx={highlightCoord.cx}
+                        cy={highlightCoord.cy - 0.3 * (highlightCoord.scale ?? 1.0)}
+                        rx={Math.min(15.5, 7.2 * (highlightCoord.scale ?? 1.0))}
+                        ry={Math.min(10.0, 4.7 * (highlightCoord.scale ?? 1.0))}
+                        stroke="#E3F2A8"
+                        strokeWidth={3.0}
+                        fill="#F2FACC"
+                        fillOpacity={0.12}
+                        opacity={glowStrokeOpacity}
+                      />
+                    )}
+                    <Ellipse
+                      cx={highlightCoord.cx}
+                      cy={highlightCoord.cy - 0.3 * (highlightCoord.scale ?? 1.0)}
+                      rx={Math.min(13.5, 6.2 * (highlightCoord.scale ?? 1.0))}
+                      ry={Math.min(8.5, 3.8 * (highlightCoord.scale ?? 1.0))}
+                      stroke={isNewGrowth ? "#DCF096" : "#C4D882"}
+                      strokeWidth={isNewGrowth ? 1.1 : 0.8}
+                      strokeDasharray={isNewGrowth ? undefined : "2,2"}
+                      fill="#FFFFFF"
+                      fillOpacity={0.03}
+                      opacity={isNewGrowth ? 0.94 : 0.85}
+                    />
+                  </G>
                 ) : highlightCoord.kind === "flower" ? (
-                  /* Restrained glow following flower head (no large circular disc) */
-                  <Circle
-                    cx={highlightCoord.cx}
-                    cy={highlightCoord.cy}
-                    r={Math.min(6.5, Math.max(3.5, highlightCoord.r))}
-                    stroke="#F5D061"
-                    strokeWidth={0.8}
-                    strokeDasharray="2,2"
-                    fill="#FFFFFF"
-                    fillOpacity={0.03}
-                    opacity={0.85}
-                  />
+                  /* Restrained glow following flower head (aligned with G.5a.1 wildflower petals) */
+                  <G>
+                    {isNewGrowth && (
+                      <Circle
+                        cx={highlightCoord.cx}
+                        cy={highlightCoord.cy}
+                        r={Math.min(12.5, Math.max(7.0, highlightCoord.r * 1.25))}
+                        stroke="#FFE899"
+                        strokeWidth={2.6}
+                        fill="#FFF5CC"
+                        fillOpacity={0.1}
+                        opacity={glowStrokeOpacity}
+                      />
+                    )}
+                    <Circle
+                      cx={highlightCoord.cx}
+                      cy={highlightCoord.cy}
+                      r={Math.min(10.5, Math.max(5.5, highlightCoord.r))}
+                      stroke="#F5D061"
+                      strokeWidth={isNewGrowth ? 1.1 : 0.8}
+                      strokeDasharray={isNewGrowth ? undefined : "2,2"}
+                      fill="#FFFFFF"
+                      fillOpacity={0.03}
+                      opacity={isNewGrowth ? 0.94 : 0.85}
+                    />
+                  </G>
                 ) : highlightCoord.kind === "light_mote" ? (
-                  /* Slight brightness change only */
-                  <Circle
-                    cx={highlightCoord.cx}
-                    cy={highlightCoord.cy}
-                    r={Math.min(3.2, 2.2 * (highlightCoord.scale ?? 1.0))}
-                    stroke="#FFF8D6"
-                    strokeWidth={0.8}
-                    fill="#FFF8D6"
-                    fillOpacity={0.04}
-                    opacity={0.95}
-                  />
+                  /* Soft luminous halo around woodland light mote */
+                  <G>
+                    {isNewGrowth && (
+                      <Circle
+                        cx={highlightCoord.cx}
+                        cy={highlightCoord.cy}
+                        r={Math.min(9.2, 6.0 * (highlightCoord.scale ?? 1.0))}
+                        stroke="#FFF3B8"
+                        strokeWidth={2.4}
+                        fill="#FFF8D6"
+                        fillOpacity={0.18}
+                        opacity={glowStrokeOpacity}
+                      />
+                    )}
+                    <Circle
+                      cx={highlightCoord.cx}
+                      cy={highlightCoord.cy}
+                      r={Math.min(5.2, 3.6 * (highlightCoord.scale ?? 1.0))}
+                      stroke="#FFF8D6"
+                      strokeWidth={isNewGrowth ? 1.1 : 0.8}
+                      fill="#FFF8D6"
+                      fillOpacity={0.04}
+                      opacity={0.95}
+                    />
+                  </G>
                 ) : (
                   /* Generic Fallback Indicator:
                      - Centred on exact rendered feature
@@ -1586,7 +2179,8 @@ export function PainterlyGardenRenderer({
                   />
                 )}
               </G>
-            )}
+              );
+            })()}
           </Svg>
           )}
 

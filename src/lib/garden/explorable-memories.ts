@@ -48,7 +48,8 @@ export interface ExplorableMemoryItem {
     | "Memory Moss"
     | "Woodland Memory Leaf"
     | "Memory Acorn"
-    | "Memory Light";
+    | "Memory Light"
+    | "Woodland Memory Light";
   displayHeadline: string;
   displayDateLabel: string;
   explanatoryCopy: string;
@@ -100,7 +101,7 @@ export function getExplorableMemories(
     scenicRegion?: ScenicRegion;
     chronologicalTimestamp: string;
     sortTimeMs: number;
-    memoryType: "Shared Good Moment" | "Reconnection" | "Important Date";
+    memoryType: "Shared Good Moment" | "Reconnection" | "Important Date" | "Completed Challenge";
     botanicalRepresentation:
       | "Shared Moment Growth"
       | "Reconnection Shoot"
@@ -113,7 +114,8 @@ export function getExplorableMemories(
       | "Memory Moss"
       | "Woodland Memory Leaf"
       | "Memory Acorn"
-      | "Memory Light";
+      | "Memory Light"
+      | "Woodland Memory Light";
     displayHeadline: string;
     displayDateLabel: string;
     explanatoryCopy: string;
@@ -143,7 +145,9 @@ export function getExplorableMemories(
       source = primaryNode.sourceMemory;
     } else {
       let sourceType: GardenMemorySource["sourceType"];
-      if (group.sourceEvent.kind === "reconnection") {
+      if (group.sourceEvent.kind === "completed_challenge") {
+        sourceType = "completed_challenge";
+      } else if (group.sourceEvent.kind === "reconnection") {
         sourceType = "completed_reconnection";
       } else if (group.sourceEvent.kind === "important_date") {
         sourceType = "important_date";
@@ -153,8 +157,12 @@ export function getExplorableMemories(
 
       const canonicalHeading = getCanonicalEventHeading(matchedEvent);
       const targetRoute =
-        group.sourceEvent.kind === "positive_moment" ||
-        group.sourceEvent.kind === "reconnection"
+        group.sourceEvent.kind === "completed_challenge"
+          ? `/challenge-lifecycle-preview?id=${group.sourceEvent.id}`
+          : group.sourceEvent.kind === "important_date"
+          ? `/profile?importantDateId=${group.sourceEvent.id}`
+          : group.sourceEvent.kind === "positive_moment" ||
+            group.sourceEvent.kind === "reconnection"
           ? `/event/${group.sourceEvent.id}`
           : null;
 
@@ -174,7 +182,7 @@ export function getExplorableMemories(
     }
 
     // Determine presentation metadata
-    let memoryType: "Shared Good Moment" | "Reconnection" | "Important Date";
+    let memoryType: "Shared Good Moment" | "Reconnection" | "Important Date" | "Completed Challenge";
     let botanicalRepresentation:
       | "Shared Moment Growth"
       | "Reconnection Shoot"
@@ -187,7 +195,7 @@ export function getExplorableMemories(
       | "Memory Moss"
       | "Woodland Memory Leaf"
       | "Memory Acorn"
-      | "Memory Light";
+      | "Woodland Memory Light";
     let explanatoryCopy: string;
     let actionLabel: string;
 
@@ -198,11 +206,14 @@ export function getExplorableMemories(
         moss: ["Memory Moss", "A soft patch of moss grown from this shared moment."],
         woodland_leaf: ["Woodland Memory Leaf", "A woodland leaf holding this moment in the clearing."],
         acorn: ["Memory Acorn", "A warm acorn preserving this moment in your garden."],
-        light_mote: ["Memory Light", "A small woodland light marking this moment in your shared history."],
+        light_mote: ["Woodland Memory Light", "A small woodland light marking this moment in your shared history."],
       } as const;
       botanicalRepresentation = visualCopy[visualKind][0];
       explanatoryCopy = visualCopy[visualKind][1];
-      if (source.sourceType === "completed_reconnection") {
+      if (source.sourceType === "completed_challenge") {
+        memoryType = "Completed Challenge";
+        actionLabel = "View challenge";
+      } else if (source.sourceType === "completed_reconnection") {
         memoryType = "Reconnection";
         actionLabel = "View reconnection";
       } else if (source.sourceType === "important_date") {
@@ -212,6 +223,11 @@ export function getExplorableMemories(
         memoryType = "Shared Good Moment";
         actionLabel = "Open moment";
       }
+    } else if (source.sourceType === "completed_challenge") {
+      memoryType = "Completed Challenge";
+      botanicalRepresentation = "Foundation Memory Leaf";
+      explanatoryCopy = "A playful challenge bloom grown from shared care.";
+      actionLabel = "View challenge";
     } else if (source.sourceType === "completed_reconnection") {
       memoryType = "Reconnection";
       botanicalRepresentation = "Foundation Reconnection Pair";

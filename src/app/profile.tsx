@@ -167,46 +167,67 @@ function normalizeTags(rawTags: string[]): string[] {
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ section?: string | string[] }>();
+  const params = useLocalSearchParams<{
+    section?: string | string[];
+    importantDateId?: string | string[];
+  }>();
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const { refreshIdentity } = useUserIdentity();
+
+  const initialImportantDateId = Array.isArray(params.importantDateId)
+    ? params.importantDateId[0]
+    : params.importantDateId;
 
   // Profile View State (Me | Partner | Us)
   const [activeProfileView, setActiveProfileView] = useState<ProfileView>(() => {
     const rawSection = Array.isArray(params.section)
       ? params.section[0]
       : params.section;
-    return rawSection === "important-dates" ? "us" : "me";
+    return rawSection === "important-dates" || Boolean(initialImportantDateId)
+      ? "us"
+      : "me";
   });
   const [prioritizeImportantDates, setPrioritizeImportantDates] = useState(() => {
     const rawSection = Array.isArray(params.section)
       ? params.section[0]
       : params.section;
-    return rawSection === "important-dates";
+    return rawSection === "important-dates" || Boolean(initialImportantDateId);
   });
+  const [focusedImportantDateId, setFocusedImportantDateId] = useState<string | null>(
+    initialImportantDateId ?? null
+  );
   const scrollViewRef = useRef<ScrollView>(null);
   const importantDatesY = useRef<number>(0);
   const hasConsumedSectionParam = useRef(false);
 
-  // Direct Important Dates navigation handler
+  // Direct Important Dates navigation handler (supports section=important-dates & importantDateId=<id>)
   useEffect(() => {
     const rawSection = Array.isArray(params.section)
       ? params.section[0]
       : params.section;
+    const rawDateId = Array.isArray(params.importantDateId)
+      ? params.importantDateId[0]
+      : params.importantDateId;
 
-    if (rawSection === "important-dates" && !hasConsumedSectionParam.current) {
+    if (
+      (rawSection === "important-dates" || Boolean(rawDateId)) &&
+      !hasConsumedSectionParam.current
+    ) {
       hasConsumedSectionParam.current = true;
       setActiveProfileView("us");
       setPrioritizeImportantDates(true);
-      router.setParams({ section: undefined });
+      if (rawDateId) {
+        setFocusedImportantDateId(rawDateId);
+      }
+      router.setParams({ section: undefined, importantDateId: undefined });
       requestAnimationFrame(() => {
         scrollViewRef.current?.scrollTo({ y: 0, animated: false });
       });
-    } else if (!rawSection) {
+    } else if (!rawSection && !rawDateId) {
       hasConsumedSectionParam.current = false;
     }
-  }, [params.section]);
+  }, [params.section, params.importantDateId]);
 
   const handleSelectProfileView = useCallback((view: ProfileView) => {
     setActiveProfileView(view);
@@ -2369,7 +2390,7 @@ export default function ProfileScreen() {
                           <View style={styles.fieldBlock}>
                             <Text style={styles.fieldLabel}>Together since</Text>
                             <Text style={styles.helperText}>
-                              Choose how precise you'd like to be. Cannot be in
+                              Choose how precise you&rsquo;d like to be. Cannot be in
                               the future.
                             </Text>
 
@@ -2722,9 +2743,33 @@ export default function ProfileScreen() {
                       {/* List of important dates */}
                       {importantDates.length > 0 ? (
                         <View style={styles.datesList}>
-                          {importantDates.map((item) => (
-                            <View key={item.id} style={styles.dateItemCard}>
+                          {importantDates.map((item) => {
+                            const isFocusedFromGarden = focusedImportantDateId === item.id;
+                            return (
+                            <View
+                              key={item.id}
+                              style={[
+                                styles.dateItemCard,
+                                isFocusedFromGarden && {
+                                  borderColor: tokens.colors.plum,
+                                  borderWidth: 2,
+                                  backgroundColor: "#FAF5FF",
+                                },
+                              ]}
+                            >
                               <View style={styles.dateItemTextCol}>
+                                {isFocusedFromGarden && (
+                                  <Text
+                                    style={{
+                                      fontSize: 11,
+                                      fontWeight: "700",
+                                      color: tokens.colors.plum,
+                                      marginBottom: 2,
+                                    }}
+                                  >
+                                    ✦ From your Garden
+                                  </Text>
+                                )}
                                 <Text style={styles.dateItemLabel}>
                                   {item.label}
                                 </Text>
@@ -2749,7 +2794,8 @@ export default function ProfileScreen() {
                                 />
                               </View>
                             </View>
-                          ))}
+                            );
+                          })}
                         </View>
                       ) : (
                         !isAddingDate && (

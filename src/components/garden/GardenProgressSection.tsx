@@ -26,7 +26,9 @@ import {
 import { useTheme } from "@/context/ThemeContext";
 import {
   calculateAuthoritativeFoundation,
+  calculateAuthoritativeLifecycle,
   resolveMvpFoundationProgress,
+  resolveVisualLifecycleStage,
   type AuthoritativeFoundationCalculation,
   type GardenMilestoneProgress,
   type GardenCareEvent,
@@ -86,9 +88,53 @@ export function GardenProgressSection({
     );
   }, [careEvents, totalGrowthUnits, careGrowthUnits, timeGrowthUnits]);
 
-  const levelHeading = `${calc.levelLabel} · ${calc.currentStage}`;
-  const overallPercent = calc.overallDisplayPercent;
-  const progressRatio = Math.max(0, Math.min(1, calc.totalFoundationProgress / 100));
+  const lifecycle = useMemo(() => {
+    if (careEvents && careEvents.length > 0) {
+      return calculateAuthoritativeLifecycle(
+        careEvents,
+        typeof timeGrowthUnits === "number"
+          ? timeGrowthUnits <= 20
+            ? timeGrowthUnits / 0.5
+            : 40 + (timeGrowthUnits - 20) / 0.25
+          : 0,
+        null
+      );
+    }
+    return calculateAuthoritativeLifecycle(totalGrowthUnits);
+  }, [careEvents, totalGrowthUnits, timeGrowthUnits]);
+
+  const visualLifecycle = useMemo(
+    () => resolveVisualLifecycleStage(lifecycle.totalLifecyclePoints),
+    [lifecycle.totalLifecyclePoints]
+  );
+  const activeStage = visualLifecycle.visualStage;
+  const isPostFoundationUnlocked =
+    lifecycle.totalLifecyclePoints >= 100 &&
+    activeStage.milestoneKey !== "small_seedling";
+  const levelHeading = isPostFoundationUnlocked
+    ? activeStage.isMature
+      ? activeStage.label
+      : `${activeStage.levelLabel} · ${activeStage.label}`
+    : `${calc.levelLabel} · ${calc.currentStage}`;
+  const overallPercent = Math.min(
+    100,
+    visualLifecycle.isAtVisualCeiling
+      ? 100
+      : isPostFoundationUnlocked
+      ? visualLifecycle.displayPercent
+      : calc.overallDisplayPercent
+  );
+  const progressRatio = Math.max(
+    0,
+    Math.min(
+      1,
+      visualLifecycle.isAtVisualCeiling
+        ? 1
+        : isPostFoundationUnlocked
+        ? lifecycle.totalLifecyclePoints / 700
+        : calc.totalFoundationProgress / 100
+    )
+  );
 
   // Reduced motion listener
   useEffect(() => {
@@ -135,15 +181,25 @@ export function GardenProgressSection({
   const markerColor = isLight ? "rgba(255, 255, 255, 0.65)" : "rgba(255, 255, 255, 0.35)";
   const infoCardBg = isLight ? "#FAF7FC" : isDim ? "#251D2D" : "#1A1521";
 
-  const nextDevMessage = calc.isFoundationComplete
+  const nextDevMessage = visualLifecycle.isAtVisualCeiling
+    ? visualLifecycle.supportingCopy
+    : isPostFoundationUnlocked && activeStage.nextMilestoneLabel
+    ? `Foundation Complete · Next: ${activeStage.nextMilestoneLabel}`
+    : calc.isFoundationComplete
     ? "Foundation Complete"
     : `Next: ${calc.nextMilestoneLabel}`;
 
-  const accessibilityValueText = calc.isFoundationComplete
+  const accessibilityValueText = visualLifecycle.isAtVisualCeiling
+    ? `100 percent, ${levelHeading} reached. ${visualLifecycle.supportingCopy}`
+    : isPostFoundationUnlocked
+    ? `${overallPercent} percent maturity progress. ${levelHeading}. ${nextDevMessage}`
+    : calc.isFoundationComplete
     ? `100 percent, ${levelHeading} reached. Foundation Complete.`
     : `${overallPercent} percent overall progress. ${levelHeading}. ${nextDevMessage}`;
 
-  const accessibilityLabel = calc.isFoundationComplete
+  const accessibilityLabel = visualLifecycle.isAtVisualCeiling
+    ? `Garden growth progress: ${levelHeading}. ${visualLifecycle.supportingCopy}`
+    : calc.isFoundationComplete
     ? `Garden growth progress: ${levelHeading} reached. Foundation complete. Your garden keeps collecting your shared moments.`
     : `Garden growth progress: ${levelHeading}. ${overallPercent} percent overall progress. ${nextDevMessage}.`;
 

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -29,7 +29,13 @@ import {
   type GardenCareEvent,
   type GardenCareSignals,
 } from "@/lib/garden-generator";
-import { buildGardenWorld, type CanonicalStageKeyOrBeginning } from "@/lib/garden";
+import {
+  buildGardenWorld,
+  matchAuthorizedCareEvent,
+  resolveUnseenNewGrowthEvents,
+  type CanonicalStageKeyOrBeginning,
+} from "@/lib/garden";
+import { useGardenHighlightEventId } from "@/lib/garden/use-garden-highlight-param";
 import {
   createGardenStory,
   type GardenStory,
@@ -38,10 +44,14 @@ import {
 import { GardenStoryPlayer } from "@/components/garden/GardenStoryPlayer";
 import { GardenExplorer } from "@/components/garden/GardenExplorer";
 import { GardenProgressSection } from "@/components/garden/GardenProgressSection";
-import { resolveMvpFoundationPresentation } from "@/lib/garden/stage-contracts";
+import {
+  resolveMvpFoundationPresentation,
+  resolveVisualLifecycleStage,
+} from "@/lib/garden/stage-contracts";
 
 export default function GardenScreen() {
   const router = useRouter();
+  const requestedHighlightEventId = useGardenHighlightEventId();
   const { theme, effectiveTheme } = useTheme();
   const {
     coupleId: contextCoupleId,
@@ -134,9 +144,12 @@ export default function GardenScreen() {
   const [isPlayingStory, setIsPlayingStory] = useState(false);
   const [story, setStory] = useState<GardenStory | null>(null);
 
-  // Garden 2.5D Exploration Camera State (Phase 3A)
+  // Garden 2.5D Exploration Camera State (Phase 3A & G.5d.1 New-Growth Highlighting)
   const [isExploring, setIsExploring] = useState(false);
   const [exploreInitialFeatureId, setExploreInitialFeatureId] = useState<string | null>(null);
+  const [exploreNewGrowthEventId, setExploreNewGrowthEventId] = useState<string | null>(null);
+  const consumedHighlightEventIdRef = useRef<string | null>(null);
+  const autoDiscoveredOnEntryRef = useRef<boolean>(false);
 
   // If couple membership changes, reset any active story playback or exploration
   useEffect(() => {
@@ -144,18 +157,32 @@ export default function GardenScreen() {
     setStory(null);
     setIsExploring(false);
     setExploreInitialFeatureId(null);
+    setExploreNewGrowthEventId(null);
+    consumedHighlightEventIdRef.current = null;
   }, [resolvedCoupleId]);
+
+  // Clean up temporary highlight state when leaving the Garden screen
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        setExploreNewGrowthEventId(null);
+        consumedHighlightEventIdRef.current = null;
+      };
+    }, [])
+  );
 
   const handleStartExplore = useCallback((initialFeatureId?: string | null) => {
     setIsPlayingStory(false);
     setStory(null);
     setExploreInitialFeatureId(initialFeatureId || null);
+    setExploreNewGrowthEventId(null);
     setIsExploring(true);
   }, []);
 
   const handleCloseExplore = useCallback(() => {
     setIsExploring(false);
     setExploreInitialFeatureId(null);
+    setExploreNewGrowthEventId(null);
   }, []);
 
   const effectiveTotalGrowthUnits = garden.totalGrowthUnits;
@@ -163,16 +190,110 @@ export default function GardenScreen() {
   const effectiveTimeGrowthUnits = garden.timeGrowthUnits;
   const effectiveStage = garden.stage;
   const effectiveCareEvents = garden.careEvents;
-  const foundationStage = resolveMvpFoundationPresentation(
+  const mvpFoundationStage = resolveMvpFoundationPresentation(
     effectiveCareEvents && effectiveCareEvents.length > 0
       ? effectiveCareEvents
       : effectiveTotalGrowthUnits,
     effectiveCareGrowthUnits,
     effectiveTimeGrowthUnits
   );
+  const visualLifecycle = resolveVisualLifecycleStage(effectiveTotalGrowthUnits);
+  const lifecycleStage = visualLifecycle.visualStage;
+  const foundationStage =
+    effectiveTotalGrowthUnits >= 100
+      ? {
+          ...mvpFoundationStage,
+          label: lifecycleStage.label,
+          levelLabel: lifecycleStage.levelLabel,
+          supportingCopy: visualLifecycle.supportingCopy,
+          isFoundationComplete: true,
+          overallDisplayPercent: visualLifecycle.displayPercent,
+          nextMilestoneLabel: lifecycleStage.nextMilestoneLabel,
+        }
+      : mvpFoundationStage;
   const effectiveCareSignals = garden.careSignals;
   const effectiveSeedString = garden.seedString || resolvedCoupleId || "couple-seed-default";
   const effectiveCoupleId = resolvedCoupleId || "";
+
+  // Independent per-partner unseen new-growth queue (G.5d.2)
+  const unseenNewGrowthEvents = useMemo(
+    () =>
+      resolveUnseenNewGrowthEvents(
+        effectiveCareEvents,
+        garden.discoveryRolloutAt,
+        garden.acknowledgedGrowthKeys
+      ),
+    [
+      effectiveCareEvents,
+      garden.discoveryRolloutAt,
+      garden.acknowledgedGrowthKeys,
+    ]
+  );
+
+  const handleOpenExploreWithDiscovery = useCallback(
+    (initialFeatureId?: string | null) => {
+      setIsPlayingStory(false);
+      setStory(null);
+      if (initialFeatureId) {
+        setExploreInitialFeatureId(initialFeatureId);
+        setExploreNewGrowthEventId(null);
+      } else if (unseenNewGrowthEvents.length > 0) {
+        setExploreInitialFeatureId(unseenNewGrowthEvents[0].id);
+        setExploreNewGrowthEventId(unseenNewGrowthEvents[0].id);
+      } else {
+        setExploreInitialFeatureId(null);
+        setExploreNewGrowthEventId(null);
+      }
+      setIsExploring(true);
+    },
+    [unseenNewGrowthEvents]
+  );
+
+  // Event-specific new-growth deep-link handler (?highlightEventId=...)
+  // Waits until Garden data is loaded and strictly verifies the event is authorized.
+  useEffect(() => {
+    if (!requestedHighlightEventId) return;
+    if (isResolvingCouple || garden.loading) return;
+    if (consumedHighlightEventIdRef.current === requestedHighlightEventId) return;
+
+    const matched = matchAuthorizedCareEvent(
+      requestedHighlightEventId,
+      effectiveCareEvents
+    );
+    if (!matched) {
+      return;
+    }
+
+    consumedHighlightEventIdRef.current = requestedHighlightEventId;
+    autoDiscoveredOnEntryRef.current = true;
+    setIsPlayingStory(false);
+    setStory(null);
+    setExploreInitialFeatureId(matched.id);
+    setExploreNewGrowthEventId(matched.id);
+    setIsExploring(true);
+  }, [
+    requestedHighlightEventId,
+    isResolvingCouple,
+    garden.loading,
+    effectiveCareEvents,
+  ]);
+
+  // Automatic new-growth discovery upon entering Garden when unseen memories exist (G.5g.1)
+  useEffect(() => {
+    if (requestedHighlightEventId) return;
+    if (isResolvingCouple || garden.loading) return;
+    if (autoDiscoveredOnEntryRef.current) return;
+    if (unseenNewGrowthEvents.length === 0) return;
+
+    autoDiscoveredOnEntryRef.current = true;
+    handleOpenExploreWithDiscovery();
+  }, [
+    requestedHighlightEventId,
+    isResolvingCouple,
+    garden.loading,
+    unseenNewGrowthEvents,
+    handleOpenExploreWithDiscovery,
+  ]);
 
   // Dedicated GardenWorld representation for interactive exploration
   const exploreGardenWorld = useMemo(() => {
@@ -444,7 +565,7 @@ export default function GardenScreen() {
                   },
                   pressed && styles.playStoryButtonPressed,
                 ]}
-                onPress={() => handleStartExplore()}
+                onPress={() => handleOpenExploreWithDiscovery()}
                 focusable={true}
                 accessibilityRole="button"
                 accessibilityLabel="Explore garden"
@@ -509,6 +630,59 @@ export default function GardenScreen() {
             </View>
           )}
 
+          {/* Calm Discovery Cue when unseen post-rollout growth exists (G.5d.2) */}
+          {!isPlayingStory && !isExploring && unseenNewGrowthEvents.length > 0 && (
+            <Pressable
+              style={({ pressed }) => [
+                styles.unseenDiscoveryCard,
+                {
+                  backgroundColor: isLight
+                    ? "rgba(255, 250, 236, 0.96)"
+                    : "rgba(44, 34, 52, 0.94)",
+                  borderColor: isLight ? "#E6C875" : "#C4A654",
+                  opacity: pressed ? 0.9 : 1,
+                },
+              ]}
+              onPress={() => handleOpenExploreWithDiscovery()}
+              accessibilityRole="button"
+              accessibilityLabel={
+                unseenNewGrowthEvents.length === 1
+                  ? "Discover 1 new element in your garden"
+                  : `Discover ${unseenNewGrowthEvents.length} new elements in your garden`
+              }
+            >
+              <View style={styles.unseenDiscoveryTextCol}>
+                <Text
+                  style={[
+                    styles.unseenDiscoveryTitle,
+                    { color: isLight ? "#5B4214" : "#F5DF9C" },
+                  ]}
+                >
+                  ✦{" "}
+                  {unseenNewGrowthEvents.length === 1
+                    ? "1 new element in your garden"
+                    : `${unseenNewGrowthEvents.length} new elements in your garden`}
+                </Text>
+                <Text
+                  style={[
+                    styles.unseenDiscoverySubtitle,
+                    { color: theme.secondaryText },
+                  ]}
+                >
+                  Tap to discover what has recently taken root.
+                </Text>
+              </View>
+              <Text
+                style={[
+                  styles.unseenDiscoveryCta,
+                  { color: theme.primaryAccent },
+                ]}
+              >
+                Discover ›
+              </Text>
+            </Pressable>
+          )}
+
           {/* SECTION 1 — Immersive Garden Hero / Garden Story Playback / 2.5D Exploration */}
           {isPlayingStory && story ? (
             <GardenStoryPlayer
@@ -539,6 +713,16 @@ export default function GardenScreen() {
               careSignals={effectiveCareSignals}
               careEvents={effectiveCareEvents}
               initialFeatureId={exploreInitialFeatureId}
+              newGrowthHighlightEventId={exploreNewGrowthEventId}
+              unseenNewGrowthEvents={unseenNewGrowthEvents}
+              onNewGrowthHighlightPresented={(eventKind, sourceId) =>
+                garden.acknowledgeGardenGrowth(eventKind, sourceId)
+              }
+              onSelectNextUnseenNewGrowth={(eventId) => {
+                setExploreInitialFeatureId(eventId);
+                setExploreNewGrowthEventId(eventId);
+              }}
+              onNewGrowthHighlightComplete={() => setExploreNewGrowthEventId(null)}
               onClose={handleCloseExplore}
             />
           ) : (
@@ -551,7 +735,7 @@ export default function GardenScreen() {
                   opacity: pressed ? 0.95 : 1,
                 },
               ]}
-              onPress={() => handleStartExplore()}
+              onPress={() => handleOpenExploreWithDiscovery()}
               accessibilityRole="button"
               accessibilityLabel="Explore garden"
               accessibilityHint="Open interactive garden exploration"
@@ -981,5 +1165,31 @@ const styles = StyleSheet.create({
     fontSize: tokens.typeScale.caption,
     fontStyle: "italic",
     textAlign: "center",
+  },
+  unseenDiscoveryCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 14,
+    borderWidth: 1,
+    gap: 10,
+  },
+  unseenDiscoveryTextCol: {
+    flex: 1,
+    gap: 2,
+  },
+  unseenDiscoveryTitle: {
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  unseenDiscoverySubtitle: {
+    fontSize: 12,
+    lineHeight: 16,
+  },
+  unseenDiscoveryCta: {
+    fontSize: 13,
+    fontWeight: "700",
   },
 });

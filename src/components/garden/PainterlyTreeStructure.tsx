@@ -52,6 +52,7 @@ import {
   isCanonicalBranchingAssetKey,
   isCanonicalMatureAssetKey,
   isCanonicalSaplingAssetKey,
+  resolveEarlyLifeRasterRect,
   resolveTreePresentationTransform,
   STAGE_STRUCTURAL_ASSET_SLOTS,
   TREE_COMPOSITION_PRESETS,
@@ -81,13 +82,82 @@ const FOLIAGE_CLUSTER_ASSET = require("../../../assets/garden/painterly/foliage-
  * toward Leafy Canopy without presenting a finished crown prematurely.
  */
 const BRANCHING_FOLIAGE_FLUSHES = [
-  { key: "leader", left: 357, top: 35, size: 54, rotation: "-4deg", unlockAt: 0.08 },
-  { key: "left-upper", left: 207, top: 70, size: 58, rotation: "-28deg", unlockAt: 0.22 },
-  { key: "right-upper", left: 535, top: 68, size: 58, rotation: "24deg", unlockAt: 0.36 },
-  { key: "left-outer", left: 120, top: 151, size: 62, rotation: "-46deg", unlockAt: 0.52 },
-  { key: "right-outer", left: 621, top: 142, size: 62, rotation: "42deg", unlockAt: 0.68 },
-  { key: "left-inner", left: 276, top: 126, size: 52, rotation: "-17deg", unlockAt: 0.82 },
-  { key: "right-inner", left: 464, top: 124, size: 52, rotation: "16deg", unlockAt: 0.94 },
+  { key: "leader-a", left: 360, top: 34, size: 46, rotation: "-8deg", unlockAt: 0.0, layer: "front" as const },
+  { key: "leader-b", left: 382, top: 28, size: 44, rotation: "14deg", unlockAt: 0.0, layer: "back" as const },
+  { key: "left-upper-a", left: 206, top: 68, size: 48, rotation: "-32deg", unlockAt: 0.0, layer: "front" as const },
+  { key: "left-upper-b", left: 234, top: 62, size: 44, rotation: "-12deg", unlockAt: 0.06, layer: "back" as const },
+  { key: "right-upper-a", left: 534, top: 66, size: 48, rotation: "28deg", unlockAt: 0.0, layer: "front" as const },
+  { key: "right-upper-b", left: 506, top: 60, size: 44, rotation: "10deg", unlockAt: 0.06, layer: "back" as const },
+  { key: "left-outer-a", left: 122, top: 148, size: 50, rotation: "-48deg", unlockAt: 0.12, layer: "front" as const },
+  { key: "left-outer-b", left: 152, top: 132, size: 46, rotation: "-28deg", unlockAt: 0.2, layer: "back" as const },
+  { key: "right-outer-a", left: 616, top: 140, size: 50, rotation: "44deg", unlockAt: 0.16, layer: "front" as const },
+  { key: "right-outer-b", left: 586, top: 124, size: 46, rotation: "26deg", unlockAt: 0.24, layer: "back" as const },
+  { key: "left-inner", left: 276, top: 124, size: 44, rotation: "-18deg", unlockAt: 0.34, layer: "back" as const },
+  { key: "right-inner", left: 464, top: 122, size: 44, rotation: "18deg", unlockAt: 0.4, layer: "back" as const },
+  { key: "crown-left", left: 304, top: 50, size: 46, rotation: "-16deg", unlockAt: 0.52, layer: "front" as const },
+  { key: "crown-right", left: 438, top: 48, size: 46, rotation: "16deg", unlockAt: 0.6, layer: "front" as const },
+  { key: "left-mid", left: 174, top: 106, size: 46, rotation: "-36deg", unlockAt: 0.72, layer: "front" as const },
+  { key: "right-mid", left: 564, top: 102, size: 46, rotation: "34deg", unlockAt: 0.8, layer: "front" as const },
+] as const;
+
+/**
+ * Bounded realistic English oak foliage crown for the Mature English Oak (garden_in_bloom).
+ * Uses the calibrated painterly oak sprig asset at true botanical leaf-to-branch proportion
+ * (48–64px per sprig, matching the original 50x51 calibration proof) in multi-sprig tufts
+ * across two natural depth layers (rear canopy volume behind limbs + sunlit foreground bough
+ * tips), strictly clamped inside MATURE_OAK_BOUNDED_CONTRACT.maxFoliageCrownBounds
+ * (x: 16..784, y: 4..326) while keeping the gnarled trunk, primary forks, and buttress roots visible.
+ */
+const MATURE_OAK_BACK_FOLIAGE_CLUSTERS = [
+  // Crown apex & upper boughs (back depth layer)
+  { key: "mb-1", left: 342, top: 12, size: 62, rotation: "-14deg", opacity: 0.84 },
+  { key: "mb-2", left: 392, top: 10, size: 62, rotation: "16deg", opacity: 0.84 },
+  { key: "mb-3", left: 286, top: 24, size: 60, rotation: "-24deg", opacity: 0.82 },
+  { key: "mb-4", left: 448, top: 22, size: 60, rotation: "22deg", opacity: 0.82 },
+  { key: "mb-5", left: 228, top: 44, size: 60, rotation: "-30deg", opacity: 0.82 },
+  { key: "mb-6", left: 506, top: 40, size: 60, rotation: "28deg", opacity: 0.82 },
+  { key: "mb-7", left: 164, top: 68, size: 58, rotation: "-36deg", opacity: 0.8 },
+  { key: "mb-8", left: 568, top: 64, size: 58, rotation: "34deg", opacity: 0.8 },
+  { key: "mb-9", left: 106, top: 104, size: 58, rotation: "-42deg", opacity: 0.8 },
+  { key: "mb-10", left: 626, top: 98, size: 58, rotation: "40deg", opacity: 0.8 },
+  { key: "mb-11", left: 54, top: 146, size: 56, rotation: "-48deg", opacity: 0.8 },
+  { key: "mb-12", left: 680, top: 140, size: 56, rotation: "46deg", opacity: 0.8 },
+  { key: "mb-13", left: 242, top: 94, size: 56, rotation: "-18deg", opacity: 0.78 },
+  { key: "mb-14", left: 492, top: 90, size: 56, rotation: "18deg", opacity: 0.78 },
+  { key: "mb-15", left: 140, top: 158, size: 54, rotation: "-32deg", opacity: 0.78 },
+  { key: "mb-16", left: 594, top: 152, size: 54, rotation: "30deg", opacity: 0.78 },
+  { key: "mb-17", left: 326, top: 66, size: 56, rotation: "-8deg", opacity: 0.78 },
+  { key: "mb-18", left: 416, top: 64, size: 56, rotation: "10deg", opacity: 0.78 },
+] as const;
+
+const MATURE_OAK_FRONT_FOLIAGE_CLUSTERS = [
+  // Upper crown sunlit bough-tip tufts (true botanical 48–58px sprig scale)
+  { key: "mf-1", left: 318, top: 8, size: 54, rotation: "-18deg", opacity: 0.94 },
+  { key: "mf-2", left: 366, top: 6, size: 56, rotation: "4deg", opacity: 0.95 },
+  { key: "mf-3", left: 416, top: 10, size: 54, rotation: "20deg", opacity: 0.94 },
+  { key: "mf-4", left: 254, top: 28, size: 54, rotation: "-28deg", opacity: 0.93 },
+  { key: "mf-5", left: 478, top: 24, size: 54, rotation: "26deg", opacity: 0.93 },
+  // Left upper & outer limb tufts
+  { key: "mf-6", left: 192, top: 52, size: 54, rotation: "-34deg", opacity: 0.92 },
+  { key: "mf-7", left: 132, top: 84, size: 56, rotation: "-40deg", opacity: 0.92 },
+  { key: "mf-8", left: 82, top: 118, size: 54, rotation: "-46deg", opacity: 0.92 },
+  { key: "mf-9", left: 34, top: 154, size: 54, rotation: "-52deg", opacity: 0.91 },
+  { key: "mf-10", left: 68, top: 198, size: 52, rotation: "-38deg", opacity: 0.9 },
+  { key: "mf-11", left: 118, top: 214, size: 50, rotation: "-26deg", opacity: 0.9 },
+  { key: "mf-12", left: 178, top: 132, size: 52, rotation: "-22deg", opacity: 0.91 },
+  // Right upper & outer limb tufts
+  { key: "mf-13", left: 538, top: 48, size: 54, rotation: "32deg", opacity: 0.92 },
+  { key: "mf-14", left: 598, top: 78, size: 56, rotation: "38deg", opacity: 0.92 },
+  { key: "mf-15", left: 650, top: 114, size: 54, rotation: "44deg", opacity: 0.92 },
+  { key: "mf-16", left: 698, top: 148, size: 54, rotation: "50deg", opacity: 0.91 },
+  { key: "mf-17", left: 664, top: 192, size: 52, rotation: "36deg", opacity: 0.9 },
+  { key: "mf-18", left: 612, top: 208, size: 50, rotation: "24deg", opacity: 0.9 },
+  { key: "mf-19", left: 554, top: 126, size: 52, rotation: "20deg", opacity: 0.91 },
+  // Inner upper canopy accents (leaving central trunk & primary forks open)
+  { key: "mf-20", left: 288, top: 68, size: 50, rotation: "-12deg", opacity: 0.9 },
+  { key: "mf-21", left: 446, top: 66, size: 50, rotation: "14deg", opacity: 0.9 },
+  { key: "mf-22", left: 224, top: 108, size: 48, rotation: "-24deg", opacity: 0.89 },
+  { key: "mf-23", left: 512, top: 104, size: 48, rotation: "22deg", opacity: 0.89 },
 ] as const;
 
 export interface PainterlyTreeStructureProps {
@@ -170,18 +240,20 @@ export function PainterlyTreeStructure({
   // Determine whether this structure is eligible for the painterly branching oak asset
   const isBranchingOakEligible =
     !subphaseKey &&
-    stageKey === "branching_out" &&
-    isCanonicalBranchingAssetKey(structuralAssetKey);
+    (stageKey === "branching_out" ||
+      stageKey === "leafy_canopy" ||
+      stageKey === "rooted_flourishing" ||
+      isCanonicalBranchingAssetKey(structuralAssetKey));
 
   const effectiveShowFoliageProof =
     showFoliageProof !== undefined
       ? showFoliageProof
       : false;
 
-  const branchingIntervalProgress = Math.max(
-    0,
-    Math.min(1, ((totalGrowthUnits ?? 36) - 36) / 20)
-  );
+  const branchingIntervalProgress =
+    (totalGrowthUnits ?? 0) >= 220
+      ? Math.max(0.22, Math.min(1, ((totalGrowthUnits ?? 220) - 220) / 480))
+      : Math.max(0.22, Math.min(1, ((totalGrowthUnits ?? 48) - 36) / 54));
 
   // Consolidated single transform source shared with renderer and geometry resolver
   const presentationTransform = resolveTreePresentationTransform({
@@ -241,21 +313,13 @@ export function PainterlyTreeStructure({
       : effectiveSubphase === "small_seedling"
       ? OAK_SEEDLING_ASSET
       : null;
-  const isEarlyLifeRasterEligible =
-    Boolean(earlyLifeRasterSlot?.fileExists) &&
-    earlyLifeRasterSlot?.status === "development_preview" &&
-    Boolean(earlyLifeRasterSource && earlyLifeCalibration);
-
-  const boundedFoundationProgress = Math.max(
-    0,
-    Math.min(1, foundationLevelProgress ?? 1)
+  const earlyLifeRasterRect = resolveEarlyLifeRasterRect(
+    effectiveSubphase,
+    foundationLevelProgress
   );
-  const earlyLifeGrowthScale =
-    effectiveSubphase === "planted_acorn"
-      ? 0.94 + boundedFoundationProgress * 0.06
-      : effectiveSubphase === "emerging_shoot"
-      ? 0.82 + boundedFoundationProgress * 0.18
-      : 0.84 + boundedFoundationProgress * 0.16;
+  const isEarlyLifeRasterEligible = Boolean(
+    earlyLifeRasterRect && earlyLifeRasterSource
+  );
 
   return (
     <View
@@ -530,14 +594,91 @@ export function PainterlyTreeStructure({
         </Svg>
 
         {isMatureOakEligible ? (
-          /* Master 2.5D Calibrated Ancient Oak (Standard React Native Image) */
-          <RNImage
-            source={OAK_MATURE_ASSET}
-            style={styles.matureOakImage}
-            resizeMode="stretch"
-          />
+          <>
+            {/* Rear canopy depth layer (behind limbs so ancient oak boughs weave through foliage) */}
+            {MATURE_OAK_BACK_FOLIAGE_CLUSTERS.map((cluster) => (
+              <RNImage
+                key={cluster.key}
+                source={FOLIAGE_CLUSTER_ASSET}
+                style={{
+                  position: "absolute",
+                  left: cluster.left,
+                  top: cluster.top,
+                  width: cluster.size,
+                  height: cluster.size,
+                  opacity: cluster.opacity,
+                  transform: [{ rotate: cluster.rotation }],
+                }}
+                resizeMode="contain"
+              />
+            ))}
+
+            {/* Master 2.5D Calibrated Ancient Oak (Standard React Native Image) */}
+            <RNImage
+              source={OAK_MATURE_ASSET}
+              style={styles.matureOakImage}
+              resizeMode="stretch"
+            />
+
+            {/* Foreground sunlit bough-tip oak foliage crown (bounded to MATURE_OAK_BOUNDED_CONTRACT) */}
+            {MATURE_OAK_FRONT_FOLIAGE_CLUSTERS.map((cluster) => (
+              <RNImage
+                key={cluster.key}
+                source={FOLIAGE_CLUSTER_ASSET}
+                style={{
+                  position: "absolute",
+                  left: cluster.left,
+                  top: cluster.top,
+                  width: cluster.size,
+                  height: cluster.size,
+                  opacity: cluster.opacity,
+                  transform: [{ rotate: cluster.rotation }],
+                }}
+                resizeMode="contain"
+              />
+            ))}
+          </>
         ) : isBranchingOakEligible ? (
           <>
+            {/* Back-layer juvenile oak flushes behind scaffold branches */}
+            {BRANCHING_FOLIAGE_FLUSHES.filter((f) => f.layer === "back").map((flush) => {
+              const reveal = Math.max(
+                0,
+                Math.min(1, (branchingIntervalProgress - flush.unlockAt) / 0.18)
+              );
+              if (reveal <= 0) return null;
+              const renderedSize = flush.size * (0.82 + reveal * 0.18);
+              return (
+                <View
+                  key={flush.key}
+                  style={[
+                    styles.branchingFoliageFlush,
+                    {
+                      left: flush.left,
+                      top: flush.top,
+                      width: renderedSize,
+                      height: renderedSize * 0.84,
+                      opacity: 0.56 + reveal * 0.28,
+                      transform: [{ rotate: flush.rotation }],
+                    },
+                  ]}
+                  pointerEvents="none"
+                >
+                  <RNImage
+                    source={FOLIAGE_CLUSTER_ASSET}
+                    style={{
+                      position: "absolute",
+                      left: 0,
+                      top: 0,
+                      width: renderedSize,
+                      height: renderedSize,
+                    }}
+                    resizeMode="contain"
+                  />
+                </View>
+              );
+            })}
+
             {/* Calibrated 2.5D Intermediate Branching Oak */}
             <RNImage
               source={OAK_BRANCHING_ASSET}
@@ -554,10 +695,10 @@ export function PainterlyTreeStructure({
             />
 
             {/* Stage-progressive juvenile oak flushes at real twig endpoints. */}
-            {BRANCHING_FOLIAGE_FLUSHES.map((flush) => {
+            {BRANCHING_FOLIAGE_FLUSHES.filter((f) => f.layer === "front").map((flush) => {
               const reveal = Math.max(
                 0,
-                Math.min(1, (branchingIntervalProgress - flush.unlockAt) / 0.14)
+                Math.min(1, (branchingIntervalProgress - flush.unlockAt) / 0.16)
               );
               if (reveal <= 0) return null;
 
@@ -572,8 +713,8 @@ export function PainterlyTreeStructure({
                       left: flush.left,
                       top: flush.top,
                       width: renderedSize,
-                      height: renderedSize * 0.76,
-                      opacity: 0.58 + reveal * 0.34,
+                      height: renderedSize * 0.84,
+                      opacity: 0.64 + reveal * 0.3,
                       transform: [{ rotate: flush.rotation }],
                     },
                   ]}
@@ -609,31 +750,17 @@ export function PainterlyTreeStructure({
             ]}
             resizeMode="stretch"
           />
-        ) : isEarlyLifeRasterEligible && earlyLifeRasterSlot && earlyLifeCalibration ? (
+        ) : isEarlyLifeRasterEligible && earlyLifeRasterRect ? (
           /* Calibrated realistic early-life oak raster; procedural branches remain the safe fallback. */
           <RNImage
             source={earlyLifeRasterSource}
             style={[
               styles.earlyLifeOakImage,
               {
-                left:
-                  390.4 -
-                  earlyLifeRasterSlot.sourceContactPoint.x *
-                    earlyLifeCalibration.scale *
-                    earlyLifeGrowthScale,
-                top:
-                  441.0 -
-                  earlyLifeRasterSlot.sourceContactPoint.y *
-                    earlyLifeCalibration.scale *
-                    earlyLifeGrowthScale,
-                width:
-                  earlyLifeRasterSlot.sourceDimensions.width *
-                  earlyLifeCalibration.scale *
-                  earlyLifeGrowthScale,
-                height:
-                  earlyLifeRasterSlot.sourceDimensions.height *
-                  earlyLifeCalibration.scale *
-                  earlyLifeGrowthScale,
+                left: earlyLifeRasterRect.left,
+                top: earlyLifeRasterRect.top,
+                width: earlyLifeRasterRect.width,
+                height: earlyLifeRasterRect.height,
               },
             ]}
             resizeMode="stretch"

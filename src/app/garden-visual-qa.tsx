@@ -526,6 +526,51 @@ const SCENARIOS = {
     isResting: false,
     hideOverlays: false,
   },
+  mvp_foundation_100: {
+    label: "MVP Foundation Complete (100 pts · 36 Memories)",
+    events: Array.from({ length: 36 }, (_, i) => ({
+      id: `qa-100-ev-${i + 1}`,
+      kind: (i % 4 === 0 ? "reconnection" : i % 4 === 1 ? "important_date" : i % 4 === 2 ? "completed_challenge" : "positive_moment") as GardenCareEvent["kind"],
+      occurredAt: new Date(Date.parse("2026-01-01T10:00:00Z") + i * 86400_000).toISOString(),
+      createdAt: new Date(Date.parse("2026-01-01T10:00:00Z") + i * 86400_000).toISOString(),
+      status: i % 4 === 0 ? "reconnected" : undefined,
+      category: "appreciation",
+      displayTitle: `Shared Milestone #${i + 1}`,
+    })) as GardenCareEvent[],
+    signals: { positiveMoments: 18, reconnections: 9, importantDates: 9 },
+    elapsedDays: 40,
+    isResting: false,
+  },
+  mvp_ecological_165: {
+    label: "Post-Foundation Ecology (165 pts · MVP Ceiling)",
+    events: Array.from({ length: 58 }, (_, i) => ({
+      id: `qa-165-ev-${i + 1}`,
+      kind: (i % 4 === 0 ? "reconnection" : i % 4 === 1 ? "important_date" : i % 4 === 2 ? "completed_challenge" : "positive_moment") as GardenCareEvent["kind"],
+      occurredAt: new Date(Date.parse("2026-01-01T10:00:00Z") + i * 86400_000).toISOString(),
+      createdAt: new Date(Date.parse("2026-01-01T10:00:00Z") + i * 86400_000).toISOString(),
+      status: i % 4 === 0 ? "reconnected" : undefined,
+      category: "quality_time",
+      displayTitle: `Woodland Memory #${i + 1}`,
+    })) as GardenCareEvent[],
+    signals: { positiveMoments: 29, reconnections: 15, importantDates: 14 },
+    elapsedDays: 100,
+    isResting: false,
+  },
+  mvp_ecological_250: {
+    label: "Continued Ecology (250 pts · MVP Ceiling)",
+    events: Array.from({ length: 90 }, (_, i) => ({
+      id: `qa-250-ev-${i + 1}`,
+      kind: (i % 4 === 0 ? "reconnection" : i % 4 === 1 ? "important_date" : i % 4 === 2 ? "completed_challenge" : "positive_moment") as GardenCareEvent["kind"],
+      occurredAt: new Date(Date.parse("2026-01-01T10:00:00Z") + i * 86400_000).toISOString(),
+      createdAt: new Date(Date.parse("2026-01-01T10:00:00Z") + i * 86400_000).toISOString(),
+      status: i % 4 === 0 ? "reconnected" : undefined,
+      category: "support",
+      displayTitle: `Garden Memory #${i + 1}`,
+    })) as GardenCareEvent[],
+    signals: { positiveMoments: 45, reconnections: 22, importantDates: 23 },
+    elapsedDays: 180,
+    isResting: false,
+  },
   structure_calibration: {
     label: "Structure Calibration (No Overlays)",
     events: [] as GardenCareEvent[],
@@ -539,9 +584,9 @@ const SCENARIOS = {
 type ScenarioKey = keyof typeof SCENARIOS;
 
 const VIEWPORT_PRESETS: Array<{ label: string; width: number; height: number }> = [
-  { label: "Phone Compact (320×568)", width: 320, height: 568 },
+  { label: "Phone Small (360×640)", width: 360, height: 640 },
   { label: "Phone Standard (390×844)", width: 390, height: 844 },
-  { label: "Phone Large (412×915)", width: 412, height: 915 },
+  { label: "Phone Large (430×932)", width: 430, height: 932 },
   { label: "Tablet (768×1024)", width: 768, height: 1024 },
   { label: "Desktop (1024×768)", width: 1024, height: 768 },
 ];

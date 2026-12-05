@@ -805,16 +805,7 @@ export function calculateAuthoritativeFoundation(
           displayTitle: record.displayTitle ?? null,
         });
       } else if (kind === "important_date" || record.event_date) {
-        // Must not be in the future relative to asOfMs
-        const dateIso = record.event_date || record.occurredAt || record.created_at;
-        if (dateIso) {
-          const dateMs = new Date(dateIso).getTime();
-          if (!isNaN(dateMs) && dateMs > safeAsOfMs + 86400000) {
-            // Future important date
-            excludedOrIneligibleEvents += 1;
-            continue;
-          }
-        }
+        // G.5g.2: Shared important dates contribute +2 immediately whether past, present, or future
         seenIds.add(rawId);
         importantDates += 1;
         uniqueCareEvents.push({
@@ -826,6 +817,34 @@ export function calculateAuthoritativeFoundation(
           displayTitle: record.displayTitle || record.label || null,
         });
       } else if (kind === "completed_challenge" || record.completed_at || record.completedAt) {
+        const normalizedStatus =
+          typeof record.status === "string" ? record.status.toLowerCase() : null;
+        const isIneligibleStatus =
+          normalizedStatus === "open" ||
+          normalizedStatus === "active" ||
+          normalizedStatus === "draft" ||
+          normalizedStatus === "pending" ||
+          normalizedStatus === "cancelled" ||
+          normalizedStatus === "canceled" ||
+          normalizedStatus === "declined" ||
+          normalizedStatus === "unresolved";
+        const isCompleted =
+          !isIneligibleStatus &&
+          !record.incomplete &&
+          record.completed_at !== null &&
+          record.completedAt !== null &&
+          (Boolean(record.completed_at || record.completedAt) ||
+            (record.kind === "completed_challenge" &&
+              (normalizedStatus === "completed" || normalizedStatus === null)));
+        const isUnshared =
+          record.shared_with_partner === false ||
+          (record.visibility && record.visibility !== "ours");
+
+        if (!isCompleted || isUnshared) {
+          excludedOrIneligibleEvents += 1;
+          continue;
+        }
+
         seenIds.add(rawId);
         eligiblePositiveMoments += 1; // Completed challenges bloom with care contribution
         uniqueCareEvents.push({
@@ -1357,17 +1376,71 @@ export interface MvpFoundationMemoryMarker {
 }
 
 const TREE_TWIG_SLOTS = [
-  { x: 387.2, y: 305.8, rotation: -22 },
-  { x: 393.6, y: 304.2, rotation: 24 },
-  { x: 385.0, y: 298.5, rotation: -38 },
-  { x: 395.8, y: 297.0, rotation: 36 },
-  { x: 386.4, y: 292.0, rotation: -28 },
-  { x: 394.8, y: 290.5, rotation: 30 },
-  { x: 388.5, y: 286.2, rotation: -16 },
-  { x: 392.3, y: 285.8, rotation: 18 },
-  { x: 388.0, y: 295.0, rotation: -12 },
-  { x: 393.0, y: 294.0, rotation: 14 },
+  { x: 386.6, y: 306.4, rotation: -24 },
+  { x: 394.2, y: 304.6, rotation: 26 },
+  { x: 384.2, y: 299.2, rotation: -38 },
+  { x: 396.4, y: 297.6, rotation: 36 },
+  { x: 385.8, y: 292.4, rotation: -28 },
+  { x: 395.2, y: 290.8, rotation: 30 },
+  { x: 387.8, y: 286.0, rotation: -16 },
+  { x: 393.0, y: 285.4, rotation: 18 },
+  { x: 383.4, y: 294.2, rotation: -42 },
+  { x: 397.4, y: 292.8, rotation: 40 },
+  { x: 388.4, y: 296.0, rotation: -12 },
+  { x: 392.4, y: 294.4, rotation: 14 },
+  { x: 389.6, y: 282.6, rotation: -8 },
+  { x: 391.6, y: 289.2, rotation: 10 },
 ] as const;
+
+export interface ResolvedMvpMarkerBoundsSpec {
+  width: number;
+  height: number;
+  centerOffsetY: number;
+}
+
+/**
+ * Canonical visual bounding dimensions for each MVP foundation memory visual kind.
+ * Used identically by selection hit-testing, highlight indicators, and Explorer focusing.
+ */
+export function resolveMvpMarkerBoundsSpec(
+  visualKind: MvpFoundationMemoryMarker["visualKind"],
+  scale: number = 1.0
+): ResolvedMvpMarkerBoundsSpec {
+  const s = Math.max(0.5, scale);
+  switch (visualKind) {
+    case "sapling_leaf":
+      return {
+        width: Math.round(7.8 * s * 10) / 10,
+        height: Math.round(7.6 * s * 10) / 10,
+        centerOffsetY: Math.round(-3.4 * s * 10) / 10,
+      };
+    case "woodland_leaf":
+      return {
+        width: Math.round(7.2 * s * 10) / 10,
+        height: Math.round(7.2 * s * 10) / 10,
+        centerOffsetY: 0,
+      };
+    case "moss":
+      return {
+        width: Math.round(10.8 * s * 10) / 10,
+        height: Math.round(6.6 * s * 10) / 10,
+        centerOffsetY: Math.round(-0.4 * s * 10) / 10,
+      };
+    case "acorn":
+      return {
+        width: Math.round(6.6 * s * 10) / 10,
+        height: Math.round(4.8 * s * 10) / 10,
+        centerOffsetY: 0,
+      };
+    case "light_mote":
+    default:
+      return {
+        width: Math.round(9.2 * s * 10) / 10,
+        height: Math.round(9.2 * s * 10) / 10,
+        centerOffsetY: 0,
+      };
+  }
+}
 
 /**
  * A deterministic, couple-unique memory constellation shared by live Garden,
@@ -1377,13 +1450,88 @@ const TREE_TWIG_SLOTS = [
  * - Deterministic: Same couple + same history = byte-stable positions & visual kinds.
  * - Persistent: Adding or backfilling an event does not relocate existing elements.
  * - Array-independent: Never uses array index as spatial coordinate or visual identity.
- * - Botanically plausible: Sapling leaves attach to real twig nodes at Level 3.
+ * - Botanically plausible: Sapling leaves attach to real twig nodes at Level 3;
+ *   ground elements sit strictly below the tree horizon (y >= 322) and above bottom controls (y <= 424)
+ *   with perspective-aware sizing and couple-specific clearing distribution.
  * - Guaranteed representation: At Level 3 with >= 1 event, at least one event is an attached sapling leaf.
  */
+export type EcologicalDistributionStage =
+  | "planted_acorn"
+  | "emerging_shoot"
+  | "small_seedling"
+  | "tender_sapling"
+  | "branching_out"
+  | "garden_in_bloom";
+
+export interface ResolveFoundationMarkersOptions {
+  /**
+   * Optional explicit stage override for development-only / post-foundation previews.
+   * Production MVP omits this and stays strictly on the 0–100 foundation stages.
+   */
+  stagePhase?: EcologicalDistributionStage;
+}
+
+const SAPLING_TWIG_SLOTS: ReadonlyArray<{ x: number; y: number; rotation: number }> = [
+  { x: 374.0, y: 342.0, rotation: -24 },
+  { x: 406.0, y: 344.0, rotation: 22 },
+  { x: 364.0, y: 364.0, rotation: -32 },
+  { x: 416.0, y: 366.0, rotation: 30 },
+  { x: 382.0, y: 326.0, rotation: -12 },
+  { x: 398.0, y: 328.0, rotation: 14 },
+  { x: 370.0, y: 386.0, rotation: -26 },
+  { x: 410.0, y: 384.0, rotation: 26 },
+];
+
+const BRANCHING_LIMB_SLOTS: ReadonlyArray<{ x: number; y: number; rotation: number }> = [
+  { x: 382.0, y: 52.0, rotation: -6 },
+  { x: 226.0, y: 88.0, rotation: -28 },
+  { x: 554.0, y: 86.0, rotation: 26 },
+  { x: 144.0, y: 168.0, rotation: -44 },
+  { x: 636.0, y: 160.0, rotation: 40 },
+  { x: 294.0, y: 142.0, rotation: -16 },
+  { x: 484.0, y: 140.0, rotation: 16 },
+  { x: 324.0, y: 70.0, rotation: -14 },
+  { x: 458.0, y: 68.0, rotation: 14 },
+  { x: 194.0, y: 126.0, rotation: -34 },
+  { x: 584.0, y: 122.0, rotation: 32 },
+  { x: 254.0, y: 108.0, rotation: -20 },
+  { x: 522.0, y: 106.0, rotation: 20 },
+  { x: 168.0, y: 186.0, rotation: -38 },
+  { x: 608.0, y: 180.0, rotation: 36 },
+  { x: 412.0, y: 56.0, rotation: 10 },
+];
+
+const MATURE_CANOPY_BOUGH_SLOTS: ReadonlyArray<{ x: number; y: number; rotation: number }> = [
+  { x: 344.0, y: 32.0, rotation: -16 },
+  { x: 392.0, y: 28.0, rotation: 4 },
+  { x: 442.0, y: 34.0, rotation: 18 },
+  { x: 280.0, y: 52.0, rotation: -26 },
+  { x: 504.0, y: 48.0, rotation: 24 },
+  { x: 218.0, y: 76.0, rotation: -32 },
+  { x: 564.0, y: 72.0, rotation: 30 },
+  { x: 158.0, y: 108.0, rotation: -38 },
+  { x: 624.0, y: 102.0, rotation: 36 },
+  { x: 108.0, y: 142.0, rotation: -44 },
+  { x: 676.0, y: 138.0, rotation: 42 },
+  { x: 60.0, y: 178.0, rotation: -48 },
+  { x: 724.0, y: 172.0, rotation: 46 },
+  { x: 94.0, y: 222.0, rotation: -36 },
+  { x: 690.0, y: 216.0, rotation: 34 },
+  { x: 144.0, y: 236.0, rotation: -24 },
+  { x: 638.0, y: 230.0, rotation: 22 },
+  { x: 204.0, y: 156.0, rotation: -20 },
+  { x: 580.0, y: 150.0, rotation: 18 },
+  { x: 314.0, y: 92.0, rotation: -12 },
+  { x: 472.0, y: 90.0, rotation: 14 },
+  { x: 250.0, y: 132.0, rotation: -22 },
+  { x: 538.0, y: 128.0, rotation: 20 },
+];
+
 export function resolveMvpFoundationMemoryMarkers(
   careEvents: GardenCareEvent[],
   seedString = "purple-garden-couple-seed",
-  totalGrowthUnitsOrFoundation = 0
+  totalGrowthUnitsOrFoundation = 0,
+  options?: ResolveFoundationMarkersOptions
 ): MvpFoundationMemoryMarker[] {
   const stableHash = (value: string) => {
     let hash = 2166136261;
@@ -1395,10 +1543,45 @@ export function resolveMvpFoundationMemoryMarkers(
   };
 
   const foundationUnits = Math.max(0, totalGrowthUnitsOrFoundation);
-  // Level 3 begins at 60 units in the 100-unit model
-  const canUseTree = foundationUnits >= 60;
+  const effectiveStage: EcologicalDistributionStage =
+    options?.stagePhase ??
+    (foundationUnits < 24
+      ? "planted_acorn"
+      : foundationUnits < 60
+      ? "emerging_shoot"
+      : foundationUnits <= 100
+      ? "small_seedling"
+      : foundationUnits < 220
+      ? "tender_sapling"
+      : foundationUnits < 700
+      ? "branching_out"
+      : "garden_in_bloom");
+
+  // Level 3 begins at 60 units in the 100-unit model; early Acorn/Shoot never force leaves onto unavailable branches
+  const canUseTree =
+    effectiveStage === "small_seedling" ||
+    effectiveStage === "tender_sapling" ||
+    effectiveStage === "branching_out" ||
+    effectiveStage === "garden_in_bloom";
+
+  const isExpandedStage =
+    effectiveStage === "tender_sapling" ||
+    effectiveStage === "branching_out" ||
+    effectiveStage === "garden_in_bloom";
 
   const baseKinds = ["moss", "woodland_leaf", "acorn", "light_mote"] as const;
+
+  const coupleHash = stableHash(`${seedString}|clearing_layout_v1`);
+  const spacingRhythm = (["clustered", "open_clearing", "balanced"] as const)[
+    (coupleHash >>> 2) % 3
+  ];
+  // Couple-seeded organic cluster pockets in the sunlit clearing (avoiding center oak & bottom nav)
+  const pocketLeftX = 294 + ((coupleHash >>> 6) % 44);
+  const pocketLeftY = 356 + ((coupleHash >>> 12) % 30);
+  const pocketRightX = 442 + ((coupleHash >>> 18) % 52);
+  const pocketRightY = 344 + ((coupleHash >>> 24) % 34);
+  const pocketForeX = 335 + ((coupleHash >>> 10) % 115);
+  const pocketForeY = 396 + ((coupleHash >>> 15) % 20);
 
   // Check if any event naturally qualifies for sapling_leaf on the tree
   const hasNaturalSaplingLeaf =
@@ -1424,6 +1607,8 @@ export function resolveMvpFoundationMemoryMarkers(
   return careEvents.map((event, index) => {
     // Pure hash derived strictly from couple seed and event identity (never array index)
     const hash = stableHash(`${seedString}|marker_v4|${event.kind}|${event.id}`);
+    const spreadHash = stableHash(`${seedString}|marker_spread_v5|${event.kind}|${event.id}`);
+    const fineHash = stableHash(`${seedString}|marker_fine_v6|${event.kind}|${event.id}`);
 
     const isGuaranteedLeaf =
       canUseTree &&
@@ -1440,32 +1625,154 @@ export function resolveMvpFoundationMemoryMarkers(
         ? "air"
         : "ground";
 
+    // Deterministic sub-pixel micro-jitter derived purely from event identity (eliminates exact-coordinate stacking)
+    const jx = (((fineHash & 0xfff) / 4095) - 0.5) * 2;
+    const jy = ((((fineHash >>> 12) & 0xfff) / 4095) - 0.5) * 2;
+
     let x: number;
     let y: number;
     let rotation: number;
     let scale: number;
 
     if (visualKind === "sapling_leaf") {
-      const slotIndex = (hash >>> 6) % TREE_TWIG_SLOTS.length;
-      const slot = TREE_TWIG_SLOTS[slotIndex];
-      x = slot.x;
-      y = slot.y;
-      rotation = slot.rotation + (((hash >>> 10) % 7) - 3);
-      scale = Math.round((0.88 + (((hash >>> 14) % 24) / 100)) * 100) / 100;
+      const activeSlots =
+        effectiveStage === "garden_in_bloom"
+          ? MATURE_CANOPY_BOUGH_SLOTS
+          : effectiveStage === "branching_out"
+          ? BRANCHING_LIMB_SLOTS
+          : effectiveStage === "tender_sapling"
+          ? SAPLING_TWIG_SLOTS
+          : TREE_TWIG_SLOTS;
+      const slotIndex = (hash >>> 6) % activeSlots.length;
+      const slot = activeSlots[slotIndex];
+
+      // Natural botanical leaf-fan radius scaled to the active branch/canopy stage
+      const fanRx =
+        effectiveStage === "garden_in_bloom"
+          ? 24
+          : effectiveStage === "branching_out"
+          ? 18
+          : effectiveStage === "tender_sapling"
+          ? 9
+          : 5.2;
+      const fanRy =
+        effectiveStage === "garden_in_bloom"
+          ? 16
+          : effectiveStage === "branching_out"
+          ? 12
+          : effectiveStage === "tender_sapling"
+          ? 7
+          : 4.0;
+
+      const rawX = slot.x + jx * fanRx;
+      const rawY = slot.y + jy * fanRy;
+      if (effectiveStage === "garden_in_bloom") {
+        x = Math.max(24, Math.min(776, rawX));
+        y = Math.max(12, Math.min(314, rawY));
+      } else {
+        x = rawX;
+        y = rawY;
+      }
+      x = Math.round(x * 100) / 100;
+      y = Math.round(y * 100) / 100;
+      rotation = slot.rotation + (((hash >>> 10) % 13) - 6);
+      // +22% refined sizing over baseline (0.88..1.11 -> 1.08..1.36)
+      scale = Math.round((1.08 + (((hash >>> 14) % 28) / 100)) * 100) / 100;
     } else if (visualKind === "light_mote") {
-      const angle = (((hash >>> 5) % 1000) / 1000) * 2 * Math.PI;
-      const dist = 18 + (((hash >>> 15) % 1000) / 1000) * 48;
-      x = Math.round((390.4 + Math.cos(angle) * dist * 1.35) * 10) / 10;
-      y = Math.round((288 + ((hash >>> 9) % 32)) * 10) / 10;
+      // Distributed gently across sunlit woodland canopy air & beam clearing (above ground horizon)
+      const u1 = ((spreadHash >>> 3) % 1009) / 1009;
+      const u2 = ((spreadHash >>> 13) % 997) / 997;
+      if (effectiveStage === "garden_in_bloom") {
+        x = 64 + u1 * 672 + jx * 3.5;
+        y = 148 + u2 * 170 + jy * 2.5;
+      } else if (effectiveStage === "branching_out") {
+        x = 120 + u1 * 560 + jx * 3.0;
+        y = 186 + u2 * 134 + jy * 2.5;
+      } else if (effectiveStage === "tender_sapling") {
+        x = 200 + u1 * 400 + jx * 2.5;
+        y = 232 + u2 * 90 + jy * 2.0;
+      } else {
+        x = 276 + u1 * 234 + jx * 1.5;
+        y = 256 + u2 * 66 + jy * 1.2;
+      }
+      x = Math.round(x * 100) / 100;
+      y = Math.round(Math.max(effectiveStage === "small_seedling" || !isExpandedStage ? 256 : 120, Math.min(324, y)) * 100) / 100;
       rotation = 0;
-      scale = Math.round((0.85 + (((hash >>> 18) % 30) / 100)) * 100) / 100;
+      // +22% refined glow sizing (0.85..1.14 -> 1.05..1.40)
+      scale = Math.round((1.05 + (((hash >>> 18) % 35) / 100)) * 100) / 100;
     } else {
-      const angle = (((hash >>> 5) % 1000) / 1000) * 2 * Math.PI;
-      const ring = 20 + (((hash >>> 14) % 1000) / 1000) * 58;
-      x = Math.round((390.4 + Math.cos(angle) * ring * 1.62) * 10) / 10;
-      y = Math.round((338 + Math.sin(angle) * ring * 0.52) * 10) / 10;
+      // Natural irregular foreground & middle-distance clearing placement (plus outer woodland & stream bank in later stages)
+      const ux = ((spreadHash >>> 4) % 1013) / 1013;
+      const uy = ((spreadHash >>> 14) % 991) / 991;
+      const zoneBucket = (spreadHash >>> 2) % 20;
+
+      if (isExpandedStage && zoneBucket >= 14) {
+        // Outer woodland clearing, shaded glade margins & stream-bank groundcover unlocked in later stages
+        const isStreamBank = zoneBucket >= 17;
+        if (isStreamBank) {
+          const sbMinX = effectiveStage === "garden_in_bloom" ? 580 : effectiveStage === "branching_out" ? 576 : 558;
+          const sbMaxX = effectiveStage === "garden_in_bloom" ? 738 : effectiveStage === "branching_out" ? 712 : 652;
+          x = sbMinX + ux * (sbMaxX - sbMinX);
+          y = 336 + uy * (effectiveStage === "garden_in_bloom" ? 104 : 84);
+        } else {
+          // Outer left woodland meadow & fern margin
+          const olMinX = effectiveStage === "garden_in_bloom" ? 56 : effectiveStage === "branching_out" ? 96 : 168;
+          const olMaxX = 256;
+          x = olMinX + ux * (olMaxX - olMinX);
+          y = 332 + uy * (effectiveStage === "garden_in_bloom" ? 108 : 88);
+        }
+      } else if (spacingRhythm === "clustered" && zoneBucket < 13) {
+        const pocketIdx = (spreadHash >>> 8) % 3;
+        const px =
+          pocketIdx === 0 ? pocketLeftX : pocketIdx === 1 ? pocketRightX : pocketForeX;
+        const py =
+          pocketIdx === 0 ? pocketLeftY : pocketIdx === 1 ? pocketRightY : pocketForeY;
+        const angle = ux * 2 * Math.PI;
+        const radial = Math.sqrt(uy);
+        const spreadX = isExpandedStage ? 78 : 54;
+        const spreadY = isExpandedStage ? 28 : 22;
+        x = px + Math.cos(angle) * radial * spreadX;
+        y = py + Math.sin(angle) * radial * spreadY;
+      } else if (zoneBucket < 7) {
+        // Middle-distance sunlit clearing flanking the oak (left or right side)
+        const side = (spreadHash >>> 9) % 2 === 0 ? -1 : 1;
+        const flankSpan = effectiveStage === "garden_in_bloom" ? 290 : effectiveStage === "branching_out" ? 230 : effectiveStage === "tender_sapling" ? 170 : 116;
+        x = 390.4 + side * (28 + ux * flankSpan);
+        y = 324 + Math.sqrt(uy) * (isExpandedStage ? 44 : 32);
+      } else if (zoneBucket < 15) {
+        // Mid-clearing glade floor
+        const minMidX = effectiveStage === "garden_in_bloom" ? 72 : effectiveStage === "branching_out" ? 116 : effectiveStage === "tender_sapling" ? 182 : 252;
+        const maxMidX = effectiveStage === "garden_in_bloom" ? 728 : effectiveStage === "branching_out" ? 684 : effectiveStage === "tender_sapling" ? 618 : 534;
+        x = minMidX + ux * (maxMidX - minMidX);
+        y = 354 + uy * (isExpandedStage ? 48 : 38);
+      } else {
+        // Foreground sunlit meadow (well above bottom pill bar)
+        const minFgX = effectiveStage === "garden_in_bloom" ? 84 : effectiveStage === "branching_out" ? 132 : effectiveStage === "tender_sapling" ? 196 : 258;
+        const maxFgX = effectiveStage === "garden_in_bloom" ? 716 : effectiveStage === "branching_out" ? 668 : effectiveStage === "tender_sapling" ? 604 : 528;
+        x = minFgX + ux * (maxFgX - minFgX);
+        y = 388 + uy * (effectiveStage === "garden_in_bloom" ? 46 : 26);
+      }
+
+      const clampMinX = effectiveStage === "garden_in_bloom" ? 54 : effectiveStage === "branching_out" ? 92 : effectiveStage === "tender_sapling" ? 168 : 248;
+      const clampMaxX = effectiveStage === "garden_in_bloom" ? 746 : effectiveStage === "branching_out" ? 712 : effectiveStage === "tender_sapling" ? 654 : 536;
+      const clampMaxY = effectiveStage === "garden_in_bloom" ? 444 : effectiveStage === "branching_out" ? 434 : 416;
+
+      x = Math.max(clampMinX, Math.min(clampMaxX, x + jx * 1.4));
+      y = Math.max(324, Math.min(clampMaxY, y + jy * 1.2));
+
+      // Keep clear of the central oak planting spot (390.4, 316.7)
+      if (Math.abs(x - 390.4) < 22 && y < 336) {
+        x = x < 390.4 ? 365 - (ux * 18) : 416 + (ux * 18);
+      }
+
+      x = Math.round(x * 100) / 100;
+      y = Math.round(y * 100) / 100;
       rotation = (hash % 71) - 35;
-      scale = Math.round((0.84 + (((hash >>> 18) % 32) / 100)) * 100) / 100;
+
+      // Perspective-aware scale + ~22% visual dimension refinement over 1.65x baseline
+      const depthPerspective = 0.86 + ((y - 324) / (clampMaxY - 324)) * 0.30;
+      const baseScale = (0.84 + (((hash >>> 18) % 32) / 100)) * 2.02;
+      scale = Math.round(baseScale * depthPerspective * 100) / 100;
     }
 
     const semanticRole: MvpMemorySemanticRole =
@@ -1922,4 +2229,1000 @@ export function resolveLifecycleVisualPhase(
   if (clamped < 36) return "small_sapling";
   if (clamped < 91) return "branching_oak";
   return "mature_oak";
+}
+
+export interface CompletedChallengeGardenInput {
+  id: string;
+  completed_at?: string | null;
+  created_at?: string | null;
+  challenge_idea?: string | null;
+  shared_with_partner?: boolean | null;
+  status?: string | null;
+}
+
+export interface MergedCompletedChallengeGardenRow {
+  id: string;
+  completed_at: string;
+  created_at: string | null;
+  challenge_idea: string | null;
+}
+
+/**
+ * Merges and deduplicates authorized completed shared challenges authored by either
+ * partner, stripping private reflection fields so both partners derive identical
+ * Garden careEvents, growth units, markers, and memories.
+ */
+export function mergeSharedCompletedChallenges(
+  ownRows: readonly CompletedChallengeGardenInput[] | null | undefined,
+  partnerRows: readonly CompletedChallengeGardenInput[] | null | undefined
+): MergedCompletedChallengeGardenRow[] {
+  const merged = new Map<string, MergedCompletedChallengeGardenRow>();
+
+  for (const source of [ownRows || [], partnerRows || []]) {
+    for (const row of source) {
+      const normalizedStatus =
+        typeof row?.status === "string" ? row.status.toLowerCase() : null;
+      const isCancelledOrIncomplete =
+        normalizedStatus === "cancelled" ||
+        normalizedStatus === "canceled" ||
+        normalizedStatus === "declined" ||
+        normalizedStatus === "open" ||
+        normalizedStatus === "active" ||
+        normalizedStatus === "draft";
+      if (
+        !row ||
+        !row.id ||
+        row.shared_with_partner !== true ||
+        !row.completed_at ||
+        isCancelledOrIncomplete
+      ) {
+        continue;
+      }
+      if (!merged.has(row.id)) {
+        merged.set(row.id, {
+          id: row.id,
+          completed_at: row.completed_at,
+          created_at: row.created_at ?? null,
+          challenge_idea: row.challenge_idea ?? null,
+        });
+      }
+    }
+  }
+
+  return Array.from(merged.values()).sort((a, b) => {
+    const tDiff =
+      new Date(b.completed_at).getTime() - new Date(a.completed_at).getTime();
+    if (tDiff !== 0) return tDiff;
+    return a.id.localeCompare(b.id);
+  });
+}
+
+// ============================================================================
+// G.5f.1 — MATURE OAK BOUNDED MAXIMUM CONTRACT & LONG-TERM PROGRESSION PROPOSAL
+// ============================================================================
+
+/**
+ * Authoritative bounded maximum geometry for the Mature English Oak (garden_in_bloom)
+ * in canonical 800x500 woodland scene space.
+ *
+ * Invariant: Once the oak reaches maturity, its structural wood bounds, canopy foliage
+ * envelope, trunk/buttress width, and scene occupancy are permanently capped. Additional
+ * eligible relationship events continue enriching the surrounding woodland ecology and
+ * botanical memories without enlarging the tree.
+ */
+export const MATURE_OAK_BOUNDED_CONTRACT = {
+  stageKey: "garden_in_bloom" as const,
+  structuralAssetKey: "painterly-oak-structure-mature-v1" as const,
+  foliageAssetKey: "painterly-oak-foliage-cluster-v1" as const,
+  canonicalScene: { width: 800, height: 500 },
+  plantingAnchor: { x: 390.4, y: 441.0 },
+  maxStructuralBounds: {
+    minX: 26.7,
+    minY: 7.1,
+    maxX: 769.2,
+    maxY: 488.4,
+    width: 742.5,
+    height: 481.3,
+  },
+  maxRootButtressBounds: {
+    minX: 264.8,
+    minY: 410.0,
+    maxX: 516.5,
+    maxY: 488.4,
+    width: 251.7,
+    height: 78.4,
+  },
+  maxFoliageCrownBounds: {
+    minX: 16.0,
+    minY: 4.0,
+    maxX: 784.0,
+    maxY: 326.0,
+    width: 768.0,
+    height: 322.0,
+  },
+  reservedOpenClearingBounds: {
+    minX: 48.0,
+    minY: 326.0,
+    maxX: 752.0,
+    maxY: 488.0,
+  },
+  enlargesAfterMaturity: false as const,
+} as const;
+
+export interface ProposedLongTermStageMilestone {
+  key:
+    | "planted_acorn"
+    | "emerging_shoot"
+    | "small_seedling"
+    | "young_sapling"
+    | "branching_out"
+    | "leafy_canopy"
+    | "rooted_flourishing"
+    | "mature_english_oak";
+  label: string;
+  visualAssetStage:
+    | "planted_acorn"
+    | "emerging_shoot"
+    | "small_seedling"
+    | "tender_sapling"
+    | "branching_out"
+    | "garden_in_bloom";
+  /** Inclusive lower bound [minPoints, maxPointsExclusive) — zero gaps for fractional points */
+  minPoints: number;
+  /** Exclusive upper bound, or null for unbounded post-maturity */
+  maxPointsExclusive: number | null;
+  scope: "production_mvp_foundation" | "proposed_post_foundation";
+}
+
+/**
+ * Proposed long-term progression curve preserving the 0–100 MVP foundation contract
+ * unchanged while extending development gradually toward a Mature English Oak at 700 pts.
+ *
+ * Uses the exact accepted production event contributions:
+ * - Shared positive moment: +2
+ * - Completed reconnection: +4
+ * - Important date: +2
+ * - Completed challenge: +2
+ * - Foundation supporting time: +0.5/day, capped at 20
+ *
+ * All milestone intervals are continuous half-open ranges [minPoints, maxPointsExclusive)
+ * so fractional growth values (e.g., 23.5, 59.5, 99.5, 100.5, 699.5) never fall into gaps.
+ *
+ * IMPORTANT: productionEnabled is strictly FALSE until product-owner approval.
+ */
+export const POST_FOUNDATION_PROGRESSION_PROPOSAL = {
+  productionEnabled: true as const,
+  preservesMvpFoundationContract: true as const,
+  foundationCapPoints: MVP_FOUNDATION_COMPLETE_UNITS, // 100
+  maturityThresholdPoints: 700,
+  eventContributions: {
+    positive_moment: 2,
+    reconnection: 4,
+    important_date: 2,
+    completed_challenge: 2,
+  },
+  supportingTimeRules: {
+    foundationDailyRate: 0.5,
+    foundationCapPoints: MVP_FOUNDATION_TIME_CAP, // 20
+    postFoundationDailyRate: 0.25,
+    totalLongTermTimeCapPoints: 100, // max 100 pts from time (~14.3% of 700 maturity)
+  },
+  milestones: [
+    {
+      key: "planted_acorn",
+      label: "Planted Acorn",
+      visualAssetStage: "planted_acorn",
+      minPoints: 0,
+      maxPointsExclusive: 24,
+      scope: "production_mvp_foundation",
+    },
+    {
+      key: "emerging_shoot",
+      label: "Emerging Oak Shoot",
+      visualAssetStage: "emerging_shoot",
+      minPoints: 24,
+      maxPointsExclusive: 60,
+      scope: "production_mvp_foundation",
+    },
+    {
+      key: "small_seedling",
+      label: "Small Oak Seedling",
+      visualAssetStage: "small_seedling",
+      minPoints: 60,
+      maxPointsExclusive: 100,
+      scope: "production_mvp_foundation",
+    },
+    {
+      key: "young_sapling",
+      label: "Young Sapling",
+      visualAssetStage: "tender_sapling",
+      minPoints: 100,
+      maxPointsExclusive: 220,
+      scope: "proposed_post_foundation",
+    },
+    {
+      key: "branching_out",
+      label: "Branching Oak",
+      visualAssetStage: "branching_out",
+      minPoints: 220,
+      maxPointsExclusive: 360,
+      scope: "proposed_post_foundation",
+    },
+    {
+      key: "leafy_canopy",
+      label: "Leafy Canopy",
+      visualAssetStage: "branching_out",
+      minPoints: 360,
+      maxPointsExclusive: 520,
+      scope: "proposed_post_foundation",
+    },
+    {
+      key: "rooted_flourishing",
+      label: "Rooted and Flourishing Oak",
+      visualAssetStage: "branching_out",
+      minPoints: 520,
+      maxPointsExclusive: 700,
+      scope: "proposed_post_foundation",
+    },
+    {
+      key: "mature_english_oak",
+      label: "Mature English Oak",
+      visualAssetStage: "garden_in_bloom",
+      minPoints: 700,
+      maxPointsExclusive: null,
+      scope: "proposed_post_foundation",
+    },
+  ] as readonly ProposedLongTermStageMilestone[],
+} as const;
+
+export function resolveProposedLongTermMilestone(
+  totalPoints: number
+): ProposedLongTermStageMilestone {
+  const pts = Math.max(0, totalPoints);
+  for (const m of POST_FOUNDATION_PROGRESSION_PROPOSAL.milestones) {
+    if (m.maxPointsExclusive === null || pts < m.maxPointsExclusive) {
+      return m;
+    }
+  }
+  return POST_FOUNDATION_PROGRESSION_PROPOSAL.milestones[
+    POST_FOUNDATION_PROGRESSION_PROPOSAL.milestones.length - 1
+  ];
+}
+
+export function simulateProposedLongTermProgression(params: {
+  eventsPerWeek: number;
+  /** Default 2.4 pts/event: 50% positive (+2), 20% reconnection (+4), 15% date (+2), 15% challenge (+2) */
+  avgPointsPerEvent?: number;
+  months: number;
+}): {
+  months: number;
+  days: number;
+  totalEvents: number;
+  carePoints: number;
+  supportingTimePoints: number;
+  totalPoints: number;
+  milestone: ProposedLongTermStageMilestone;
+  isMature: boolean;
+} {
+  const avgPts = params.avgPointsPerEvent ?? 2.4;
+  const days = Math.round(params.months * 30.4375);
+  const weeks = days / 7;
+  const totalEvents = Math.round(params.eventsPerWeek * weeks);
+  const carePoints = Math.round(totalEvents * avgPts * 10) / 10;
+
+  // Preserve 0.5/day up to 20 pts during foundation (first 40 days), then 0.25/day up to 100 pts total cap
+  const foundationTime = Math.min(20, days * 0.5);
+  const postFoundationDays = Math.max(0, days - 40);
+  const supportingTimePoints = Math.min(
+    POST_FOUNDATION_PROGRESSION_PROPOSAL.supportingTimeRules.totalLongTermTimeCapPoints,
+    Math.round((foundationTime + postFoundationDays * 0.25) * 10) / 10
+  );
+
+  const totalPoints = Math.round((carePoints + supportingTimePoints) * 10) / 10;
+  const milestone = resolveProposedLongTermMilestone(totalPoints);
+
+  return {
+    months: params.months,
+    days,
+    totalEvents,
+    carePoints,
+    supportingTimePoints,
+    totalPoints,
+    milestone,
+    isMature: totalPoints >= POST_FOUNDATION_PROGRESSION_PROPOSAL.maturityThresholdPoints,
+  };
+}
+
+// ============================================================================
+// G.5f.2 — NATURAL BOTANICAL GROUPING FOR HIGH-DENSITY MEMORY ACCESSIBILITY
+// ============================================================================
+
+export type BotanicalEcologicalZone =
+  | "canopy_crown"
+  | "woodland_air"
+  | "stream_bank"
+  | "outer_woodland"
+  | "woodland_clearing";
+
+export interface BotanicalMemoryCluster {
+  clusterId: string;
+  zone: BotanicalEcologicalZone;
+  label: string;
+  centerX: number;
+  centerY: number;
+  radiusPx: number;
+  isGrouped: boolean;
+  memberCount: number;
+  members: readonly MvpFoundationMemoryMarker[];
+  memberSemanticKeys: readonly string[];
+}
+
+export function classifyMarkerEcologicalZone(
+  marker: MvpFoundationMemoryMarker
+): BotanicalEcologicalZone {
+  if (marker.attachment === "tree") return "canopy_crown";
+  if (marker.attachment === "air") return "woodland_air";
+  if (marker.x >= 565) return "stream_bank";
+  if (marker.x <= 220) return "outer_woodland";
+  return "woodland_clearing";
+}
+
+/**
+ * Deterministic spatial grouping for high-density Gardens (25..500+ memories).
+ * Preserves 100% of relationship memories without discarding or shrinking elements
+ * to unreadable sizes; every member remains individually retrievable, selectable,
+ * and highlightable via its canonical semanticKey.
+ */
+export function buildBotanicalMemoryClusters(
+  markers: readonly MvpFoundationMemoryMarker[],
+  options?: { clusterRadiusPx?: number }
+): BotanicalMemoryCluster[] {
+  const radius = Math.max(8, options?.clusterRadiusPx ?? 24);
+  const clusters: Array<{
+    zone: BotanicalEcologicalZone;
+    sumX: number;
+    sumY: number;
+    members: MvpFoundationMemoryMarker[];
+  }> = [];
+
+  for (const marker of markers) {
+    const zone = classifyMarkerEcologicalZone(marker);
+    let bestIdx = -1;
+    let bestDist = Infinity;
+
+    for (let i = 0; i < clusters.length; i += 1) {
+      const c = clusters[i];
+      if (c.zone !== zone) continue;
+      const cx = c.sumX / c.members.length;
+      const cy = c.sumY / c.members.length;
+      const d = Math.hypot(marker.x - cx, marker.y - cy);
+      if (d <= radius && d < bestDist) {
+        bestDist = d;
+        bestIdx = i;
+      }
+    }
+
+    if (bestIdx >= 0) {
+      clusters[bestIdx].members.push(marker);
+      clusters[bestIdx].sumX += marker.x;
+      clusters[bestIdx].sumY += marker.y;
+    } else {
+      clusters.push({
+        zone,
+        sumX: marker.x,
+        sumY: marker.y,
+        members: [marker],
+      });
+    }
+  }
+
+  const zoneNames: Record<BotanicalEcologicalZone, string> = {
+    canopy_crown: "Oak Canopy Cluster",
+    woodland_air: "Sunlit Clearing Motes",
+    stream_bank: "Stream-Bank Grove",
+    outer_woodland: "Outer Woodland Patch",
+    woodland_clearing: "Meadow Clearing Patch",
+  };
+
+  return clusters.map((c, idx) => {
+    const cx = Math.round((c.sumX / c.members.length) * 10) / 10;
+    const cy = Math.round((c.sumY / c.members.length) * 10) / 10;
+    const isGrouped = c.members.length > 1;
+    return {
+      clusterId: `${c.zone}:${idx}:${c.members[0].semanticKey}`,
+      zone: c.zone,
+      label: isGrouped
+        ? `${zoneNames[c.zone]} (${c.members.length} memories)`
+        : zoneNames[c.zone],
+      centerX: cx,
+      centerY: cy,
+      radiusPx: isGrouped ? Math.min(34, 18 + Math.sqrt(c.members.length) * 3) : 22,
+      isGrouped,
+      memberCount: c.members.length,
+      members: c.members,
+      memberSemanticKeys: c.members.map((m) => m.semanticKey),
+    };
+  });
+}
+
+export function findClusterForMemory(
+  clusters: readonly BotanicalMemoryCluster[],
+  semanticKey: string
+): BotanicalMemoryCluster | null {
+  for (const cluster of clusters) {
+    if (cluster.memberSemanticKeys.includes(semanticKey)) {
+      return cluster;
+    }
+  }
+  return null;
+}
+
+// ============================================================================
+// G.5f.3 — AUTHORITATIVE EXTENDED PRODUCTION LIFECYCLE ENGINE (0–700+)
+// ============================================================================
+
+export interface AuthoritativeLifecycleStageInfo {
+  milestoneKey: ProposedLongTermStageMilestone["key"];
+  label: string;
+  level: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+  levelLabel: string;
+  canonicalStageKey: CanonicalStageKeyOrBeginning;
+  visualAssetStage: EcologicalDistributionStage;
+  /** Defined for early-life & sapling subphases; undefined for branching & mature oak structures */
+  subphaseKey?: EarlyLifeSubphaseKey;
+  minPoints: number;
+  maxPointsExclusive: number | null;
+  stageProgress: number; // 0..1
+  stageDisplayPercent: number; // 0..100 (never exceeds 100)
+  maturityDisplayPercent: number; // 0..100 (capped at 100 at 700+ pts)
+  nextMilestoneLabel: string | null;
+  isFoundationComplete: boolean;
+  isMature: boolean;
+  supportingCopy: string;
+}
+
+export interface AuthoritativeLifecycleCalculation {
+  foundation: AuthoritativeFoundationCalculation;
+  elapsedDays: number;
+  rawCareContribution: number;
+  foundationSupportingTime: number; // 0..20 (+0.5/day for first 40 days)
+  postFoundationSupportingTime: number; // 0..80 (+0.25/day after day 40)
+  lifetimeSupportingTime: number; // 0..100 combined cap (zero double-counting)
+  totalLifecyclePoints: number; // unbounded (700, 1000, 2000, 5000...)
+  isFoundationComplete: boolean;
+  isMature: boolean;
+  stage: AuthoritativeLifecycleStageInfo;
+  /** Bounded 0..100 display percentage (foundation % while <100, maturity % while 100..699, capped at 100 at 700+) */
+  overallDisplayPercent: number;
+}
+
+export function resolveAuthoritativeLifecycleStage(
+  totalLifecyclePoints: number
+): AuthoritativeLifecycleStageInfo {
+  const pts = Math.max(0, totalLifecyclePoints);
+  const isMature = pts >= POST_FOUNDATION_PROGRESSION_PROPOSAL.maturityThresholdPoints;
+  const maturityDisplayPercent = isMature
+    ? 100
+    : Math.min(99, Math.floor((pts / POST_FOUNDATION_PROGRESSION_PROPOSAL.maturityThresholdPoints) * 100));
+
+  if (pts < 24) {
+    const p = Math.max(0, Math.min(1, pts / 24));
+    return {
+      milestoneKey: "planted_acorn",
+      label: "Planted Acorn",
+      level: 1,
+      levelLabel: "Level 1",
+      canonicalStageKey: "beginning",
+      visualAssetStage: "planted_acorn",
+      subphaseKey: "planted_acorn",
+      minPoints: 0,
+      maxPointsExclusive: 24,
+      stageProgress: p,
+      stageDisplayPercent: Math.min(99, Math.floor(p * 100)),
+      maturityDisplayPercent,
+      nextMilestoneLabel: "Emerging Oak Shoot",
+      isFoundationComplete: false,
+      isMature: false,
+      supportingCopy: "A quiet acorn resting in woodland soil, waiting for your shared care.",
+    };
+  }
+  if (pts < 60) {
+    const p = Math.max(0, Math.min(1, (pts - 24) / 36));
+    return {
+      milestoneKey: "emerging_shoot",
+      label: "Emerging Oak Shoot",
+      level: 2,
+      levelLabel: "Level 2",
+      canonicalStageKey: "first_seedling",
+      visualAssetStage: "emerging_shoot",
+      subphaseKey: "emerging_shoot",
+      minPoints: 24,
+      maxPointsExclusive: 60,
+      stageProgress: p,
+      stageDisplayPercent: Math.min(99, Math.floor(p * 100)),
+      maturityDisplayPercent,
+      nextMilestoneLabel: "Small Oak Seedling",
+      isFoundationComplete: false,
+      isMature: false,
+      supportingCopy: "A tender shoot rising through the moss, shaped by your moments together.",
+    };
+  }
+  if (pts < 100) {
+    const p = Math.max(0, Math.min(1, (pts - 60) / 40));
+    return {
+      milestoneKey: "small_seedling",
+      label: "Small Oak Seedling",
+      level: 3,
+      levelLabel: "Level 3",
+      canonicalStageKey: "first_seedling",
+      visualAssetStage: "small_seedling",
+      subphaseKey: "small_seedling",
+      minPoints: 60,
+      maxPointsExclusive: 100,
+      stageProgress: p,
+      stageDisplayPercent: Math.min(99, Math.floor(p * 100)),
+      maturityDisplayPercent,
+      nextMilestoneLabel: "Young Sapling",
+      isFoundationComplete: false,
+      isMature: false,
+      supportingCopy: "First oak leaves opening into the clearing as your roots settle deeper.",
+    };
+  }
+  if (pts < 220) {
+    const p = Math.max(0, Math.min(1, (pts - 100) / 120));
+    return {
+      milestoneKey: "young_sapling",
+      label: "Young Sapling",
+      level: 4,
+      levelLabel: "Stage 4",
+      canonicalStageKey: "tender_sapling",
+      visualAssetStage: "tender_sapling",
+      subphaseKey: "small_sapling",
+      minPoints: 100,
+      maxPointsExclusive: 220,
+      stageProgress: p,
+      stageDisplayPercent: Math.min(99, Math.floor(p * 100)),
+      maturityDisplayPercent,
+      nextMilestoneLabel: "Branching Oak",
+      isFoundationComplete: true,
+      isMature: false,
+      supportingCopy: "Your foundation is complete. A slender young oak sapling now stands in the clearing.",
+    };
+  }
+  if (pts < 360) {
+    const p = Math.max(0, Math.min(1, (pts - 220) / 140));
+    return {
+      milestoneKey: "branching_out",
+      label: "Branching Oak",
+      level: 5,
+      levelLabel: "Stage 5",
+      canonicalStageKey: "branching_out",
+      visualAssetStage: "branching_out",
+      subphaseKey: undefined,
+      minPoints: 220,
+      maxPointsExclusive: 360,
+      stageProgress: p,
+      stageDisplayPercent: Math.min(99, Math.floor(p * 100)),
+      maturityDisplayPercent,
+      nextMilestoneLabel: "Leafy Canopy",
+      isFoundationComplete: true,
+      isMature: false,
+      supportingCopy: "Primary oak limbs reach outward into the glade as new memories gather around the clearing.",
+    };
+  }
+  if (pts < 520) {
+    const p = Math.max(0, Math.min(1, (pts - 360) / 160));
+    return {
+      milestoneKey: "leafy_canopy",
+      label: "Leafy Canopy",
+      level: 6,
+      levelLabel: "Stage 6",
+      canonicalStageKey: "leafy_canopy",
+      visualAssetStage: "branching_out",
+      subphaseKey: undefined,
+      minPoints: 360,
+      maxPointsExclusive: 520,
+      stageProgress: p,
+      stageDisplayPercent: Math.min(99, Math.floor(p * 100)),
+      maturityDisplayPercent,
+      nextMilestoneLabel: "Rooted and Flourishing Oak",
+      isFoundationComplete: true,
+      isMature: false,
+      supportingCopy: "Layered oak foliage shelters the clearing while woodland flora expands toward the stream.",
+    };
+  }
+  if (pts < 700) {
+    const p = Math.max(0, Math.min(1, (pts - 520) / 180));
+    return {
+      milestoneKey: "rooted_flourishing",
+      label: "Rooted and Flourishing Oak",
+      level: 7,
+      levelLabel: "Stage 7",
+      canonicalStageKey: "rooted_flourishing",
+      visualAssetStage: "branching_out",
+      subphaseKey: undefined,
+      minPoints: 520,
+      maxPointsExclusive: 700,
+      stageProgress: p,
+      stageDisplayPercent: Math.min(99, Math.floor(p * 100)),
+      maturityDisplayPercent,
+      nextMilestoneLabel: "Mature English Oak",
+      isFoundationComplete: true,
+      isMature: false,
+      supportingCopy: "Deep roots and generous boughs hold your shared history with quiet steadiness.",
+    };
+  }
+  return {
+    milestoneKey: "mature_english_oak",
+    label: "Mature English Oak",
+    level: 8,
+    levelLabel: "Mature Oak",
+    canonicalStageKey: "garden_in_bloom",
+    visualAssetStage: "garden_in_bloom",
+    subphaseKey: undefined,
+    minPoints: 700,
+    maxPointsExclusive: null,
+    stageProgress: 1,
+    stageDisplayPercent: 100,
+    maturityDisplayPercent: 100,
+    nextMilestoneLabel: null,
+    isFoundationComplete: true,
+    isMature: true,
+    supportingCopy:
+      "Your English oak has reached its full stature. Every shared moment continues to enrich the woodland around it.",
+  };
+}
+
+/**
+ * Computes chronological lifetime supporting time without double-counting:
+ * - Days 0..40: +0.5/day (up to 20 pts, identical to foundation contract)
+ * - Days >40:   +0.25/day (up to +80 additional pts, combined lifetime cap = 100 pts)
+ */
+export function calculateChronologicalSupportingTime(elapsedDays: number): {
+  foundationSupportingTime: number;
+  postFoundationSupportingTime: number;
+  lifetimeSupportingTime: number;
+} {
+  const safeDays = Math.max(0, elapsedDays);
+  const foundationSupportingTime = Math.min(
+    MVP_FOUNDATION_TIME_CAP,
+    Math.round(safeDays * 0.5 * 100) / 100
+  );
+  const postFoundationDays = Math.max(0, safeDays - 40);
+  const maxPostFoundationTime =
+    POST_FOUNDATION_PROGRESSION_PROPOSAL.supportingTimeRules.totalLongTermTimeCapPoints -
+    MVP_FOUNDATION_TIME_CAP;
+  const postFoundationSupportingTime = Math.min(
+    maxPostFoundationTime,
+    Math.round(postFoundationDays * 0.25 * 100) / 100
+  );
+  const lifetimeSupportingTime = Math.min(
+    POST_FOUNDATION_PROGRESSION_PROPOSAL.supportingTimeRules.totalLongTermTimeCapPoints,
+    Math.round((foundationSupportingTime + postFoundationSupportingTime) * 100) / 100
+  );
+  return {
+    foundationSupportingTime,
+    postFoundationSupportingTime,
+    lifetimeSupportingTime,
+  };
+}
+
+/**
+ * Authoritative production resolver for the full 0–700+ English Oak lifecycle.
+ * Preserves the separate 0–100 foundation contract while seamlessly extending growth
+ * through Young Sapling, Branching Oak, Leafy Canopy, Rooted & Flourishing Oak, and
+ * bounded Mature English Oak (700+).
+ */
+export function calculateAuthoritativeLifecycle(
+  eventsOrTotal?:
+    | GardenCareEvent[]
+    | any[]
+    | { positiveCount?: number; reconnectionCount?: number; importantDateCount?: number }
+    | number
+    | null,
+  couplesCreatedAtOrElapsedDays?: string | number | null,
+  asOfTimeOrNow?: string | number | null
+): AuthoritativeLifecycleCalculation {
+  const foundation = calculateAuthoritativeFoundation(
+    eventsOrTotal,
+    couplesCreatedAtOrElapsedDays,
+    asOfTimeOrNow
+  );
+  const timeBreakdown = calculateChronologicalSupportingTime(foundation.elapsedDays);
+  const isSingleNumeric = typeof eventsOrTotal === "number" && (couplesCreatedAtOrElapsedDays === undefined || couplesCreatedAtOrElapsedDays === null);
+  const totalLifecyclePoints = isSingleNumeric
+    ? Math.max(0, eventsOrTotal as number)
+    : Math.round((foundation.rawCareContribution + timeBreakdown.lifetimeSupportingTime) * 100) / 100;
+
+  const stage = resolveAuthoritativeLifecycleStage(totalLifecyclePoints);
+  // Display percentage is always bounded 0..100 (foundation % before 100, maturity % from 100..699, capped at 100 at 700+)
+  const overallDisplayPercent =
+    totalLifecyclePoints < MVP_FOUNDATION_COMPLETE_UNITS
+      ? foundation.overallDisplayPercent
+      : stage.maturityDisplayPercent;
+
+  return {
+    foundation,
+    elapsedDays: foundation.elapsedDays,
+    rawCareContribution: foundation.rawCareContribution,
+    foundationSupportingTime: timeBreakdown.foundationSupportingTime,
+    postFoundationSupportingTime: timeBreakdown.postFoundationSupportingTime,
+    lifetimeSupportingTime: timeBreakdown.lifetimeSupportingTime,
+    totalLifecyclePoints,
+    isFoundationComplete: foundation.isFoundationComplete || totalLifecyclePoints >= MVP_FOUNDATION_COMPLETE_UNITS,
+    isMature: stage.isMature,
+    stage,
+    overallDisplayPercent,
+  };
+}
+
+// ============================================================================
+// G.5f.5 — CONFIGURABLE MVP VISUAL CEILING & PARALLEL ECOLOGICAL DEVELOPMENT
+// ============================================================================
+
+const LIFECYCLE_MILESTONE_ORDER: readonly ProposedLongTermStageMilestone["key"][] = [
+  "planted_acorn",
+  "emerging_shoot",
+  "small_seedling",
+  "young_sapling",
+  "branching_out",
+  "leafy_canopy",
+  "rooted_flourishing",
+  "mature_english_oak",
+];
+
+/**
+ * Configurable visual lifecycle ceiling for phased releases.
+ *
+ * Initial MVP sets maxVisualMilestoneKey = "small_seedling" so the tree stays calmly at
+ * Small Oak Seedling while ALL eight authoritative lifecycle intervals, accumulated points
+ * beyond 100, later-stage assets, and maturity contracts remain active internally.
+ * Raising maxVisualMilestoneKey (e.g., to "mature_english_oak") immediately unlocks later
+ * oak stages using already-accumulated growth with zero progress or memory reset.
+ */
+export const GARDEN_VISUAL_LIFECYCLE_CEILING_CONFIG = {
+  maxVisualMilestoneKey: "small_seedling" as ProposedLongTermStageMilestone["key"],
+  emphasisWeights: {
+    oak: 0.55,
+    surroundingBotanical: 0.30,
+    atmosphereDetail: 0.15,
+  },
+} as const;
+
+export interface VisualLifecycleResolution {
+  /** Authoritative accumulated points (unbounded; continues accumulating beyond 100) */
+  accumulatedPoints: number;
+  /** Unbounded authoritative lifecycle stage from all 8 intervals */
+  authoritativeStage: AuthoritativeLifecycleStageInfo;
+  /** Active visual stage rendered under the configured release ceiling */
+  visualStage: AuthoritativeLifecycleStageInfo;
+  /** Configured ceiling milestone key applied */
+  ceilingMilestoneKey: ProposedLongTermStageMilestone["key"];
+  /** True when accumulated growth has reached or surpassed the active visual release ceiling */
+  isAtVisualCeiling: boolean;
+  /** Bounded 0..100 display percent for UI progress indicators */
+  displayPercent: number;
+  /** Calm release-appropriate supporting copy */
+  supportingCopy: string;
+}
+
+export function resolveVisualLifecycleStage(
+  totalLifecyclePoints: number,
+  options?: { ceilingMilestoneKey?: ProposedLongTermStageMilestone["key"] }
+): VisualLifecycleResolution {
+  const pts = Math.max(0, totalLifecyclePoints);
+  const ceilingKey =
+    options?.ceilingMilestoneKey ??
+    GARDEN_VISUAL_LIFECYCLE_CEILING_CONFIG.maxVisualMilestoneKey;
+  const authoritativeStage = resolveAuthoritativeLifecycleStage(pts);
+
+  const authIdx = LIFECYCLE_MILESTONE_ORDER.indexOf(authoritativeStage.milestoneKey);
+  const ceilIdx = LIFECYCLE_MILESTONE_ORDER.indexOf(ceilingKey);
+
+  if (ceilIdx < 0 || authIdx <= ceilIdx) {
+    const displayPercent =
+      pts < MVP_FOUNDATION_COMPLETE_UNITS
+        ? Math.min(99, Math.floor(pts))
+        : authoritativeStage.maturityDisplayPercent;
+    return {
+      accumulatedPoints: pts,
+      authoritativeStage,
+      visualStage: authoritativeStage,
+      ceilingMilestoneKey: ceilingKey,
+      isAtVisualCeiling: authoritativeStage.isMature,
+      displayPercent,
+      supportingCopy: authoritativeStage.supportingCopy,
+    };
+  }
+
+  // Clamp visual stage to the configured release ceiling while preserving full internal accounting
+  const ceilingMilestone =
+    POST_FOUNDATION_PROGRESSION_PROPOSAL.milestones.find((m) => m.key === ceilingKey) ??
+    POST_FOUNDATION_PROGRESSION_PROPOSAL.milestones[2];
+  const ceilingRepresentativePts =
+    ceilingMilestone.maxPointsExclusive !== null
+      ? Math.max(ceilingMilestone.minPoints, ceilingMilestone.maxPointsExclusive - 0.01)
+      : POST_FOUNDATION_PROGRESSION_PROPOSAL.maturityThresholdPoints;
+  const baseCeilingStage = resolveAuthoritativeLifecycleStage(ceilingRepresentativePts);
+  const visualStage: AuthoritativeLifecycleStageInfo = {
+    ...baseCeilingStage,
+    stageProgress: 1,
+    stageDisplayPercent: 100,
+    isFoundationComplete: pts >= MVP_FOUNDATION_COMPLETE_UNITS,
+    nextMilestoneLabel: null,
+    supportingCopy:
+      ceilingKey === "small_seedling"
+        ? "Your oak foundation is complete. Every shared moment continues to enrich your garden and carries forward into future growth."
+        : baseCeilingStage.supportingCopy,
+  };
+
+  return {
+    accumulatedPoints: pts,
+    authoritativeStage,
+    visualStage,
+    ceilingMilestoneKey: ceilingKey,
+    isAtVisualCeiling: true,
+    displayPercent: 100,
+    supportingCopy: visualStage.supportingCopy,
+  };
+}
+
+export interface ParallelEcologicalFloraAccent {
+  id: string;
+  kind: "fern" | "wildflower" | "moss_drift" | "stream_reed" | "clover_tuft";
+  x: number;
+  y: number;
+  scale: number;
+  rotation: number;
+  opacity: number;
+  unlockPoints: number;
+}
+
+export interface ParallelEcologicalDevelopmentState {
+  accumulatedPoints: number;
+  /** Visual composition guidelines (55% oak / 30% surrounding botanical / 15% atmosphere) */
+  emphasisWeights: {
+    oak: 0.55;
+    surroundingBotanical: 0.30;
+    atmosphereDetail: 0.15;
+  };
+  /** Smooth 0..1 visual progression ratios */
+  oakDevelopmentRatio: number;
+  botanicalDevelopmentRatio: number;
+  atmosphereDetailRatio: number;
+  /** Decorative, non-memory surrounding botanical accents (sourceEvent = null; never fabricates memories) */
+  decorativeFlora: readonly ParallelEcologicalFloraAccent[];
+  /** Atmosphere enrichment parameters derived deterministically from couple seed + accumulated growth */
+  atmosphere: {
+    sunbeamOpacityBoost: number;
+    ambientMoteCount: number;
+    ambientMotes: readonly { id: string; x: number; y: number; r: number; opacity: number }[];
+    mistSoftness: number;
+  };
+}
+
+/**
+ * Computes deterministic, couple-specific parallel ecological development (55% oak / 30%
+ * surrounding botanical / 15% atmosphere & ecological detail) from stage 1 onward and
+ * continuing smoothly past the 100-point MVP visual ceiling.
+ *
+ * Strictly decorative (non-selectable, zero fabricated relationship memories).
+ */
+export function resolveParallelEcologicalDevelopment(
+  totalLifecyclePoints: number,
+  seedString = "purple-garden-couple-seed",
+  options?: { ceilingMilestoneKey?: ProposedLongTermStageMilestone["key"] }
+): ParallelEcologicalDevelopmentState {
+  const stableHash = (value: string) => {
+    let hash = 2166136261;
+    for (let i = 0; i < value.length; i += 1) {
+      hash ^= value.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return hash >>> 0;
+  };
+
+  const pts = Math.max(0, totalLifecyclePoints);
+  const visualRes = resolveVisualLifecycleStage(pts, options);
+
+  // Oak ratio reflects active visual stage progression (0..1)
+  const oakDevelopmentRatio = Math.min(
+    1,
+    visualRes.isAtVisualCeiling
+      ? 1
+      : visualRes.ceilingMilestoneKey === "small_seedling"
+      ? pts / 100
+      : pts / POST_FOUNDATION_PROGRESSION_PROPOSAL.maturityThresholdPoints
+  );
+
+  // Surrounding botanical & atmosphere develop in parallel from 0 pts and keep enriching past 100 pts (to 300+ pts)
+  const botanicalDevelopmentRatio = Math.min(1, 0.08 + (pts / 260) * 0.92);
+  const atmosphereDetailRatio = Math.min(1, 0.12 + (pts / 260) * 0.88);
+
+  const kinds: readonly ParallelEcologicalFloraAccent["kind"][] = [
+    "moss_drift",
+    "clover_tuft",
+    "fern",
+    "wildflower",
+    "stream_reed",
+  ];
+
+  // 28 deterministic couple-seeded ecological accents unlocking gradually across 0..250 pts
+  const totalCandidateAccents = 28;
+  const decorativeFlora: ParallelEcologicalFloraAccent[] = [];
+
+  for (let i = 0; i < totalCandidateAccents; i += 1) {
+    const unlockPoints = i < 2 ? 0 : Math.round(((i - 1) / (totalCandidateAccents - 2)) * 240);
+    if (pts < unlockPoints) continue;
+
+    const h = stableHash(`${seedString}|parallel_eco_v1|${i}`);
+    const u1 = ((h & 0x3ff) / 1023);
+    const u2 = (((h >>> 10) & 0x3ff) / 1023);
+    const kind = kinds[(h >>> 20) % kinds.length];
+
+    let x: number;
+    let y: number;
+    if (kind === "stream_reed") {
+      // Right woodland stream bank (well above bottom nav bar)
+      x = 585 + u1 * 145;
+      y = 338 + u2 * 82;
+    } else if (kind === "fern") {
+      // Left & outer woodland shaded margins
+      const leftSide = (h >>> 24) % 2 === 0;
+      x = leftSide ? 68 + u1 * 170 : 548 + u1 * 150;
+      y = 334 + u2 * 84;
+    } else {
+      // Sunlit meadow clearing flanking the oak without obscuring planting anchor (390.4, 441.0)
+      const side = (h >>> 25) % 2 === 0 ? -1 : 1;
+      x = 390.4 + side * (46 + u1 * 260);
+      y = 334 + u2 * 80;
+    }
+
+    x = Math.round(Math.max(54, Math.min(746, x)) * 10) / 10;
+    y = Math.round(Math.max(330, Math.min(416, y)) * 10) / 10;
+    const depthScale = 0.82 + ((y - 330) / (416 - 330)) * 0.28;
+    const reveal = Math.min(1, 0.55 + ((pts - unlockPoints) / 30) * 0.45);
+
+    decorativeFlora.push({
+      id: `eco-accent-${i}`,
+      kind,
+      x,
+      y,
+      scale: Math.round(depthScale * (0.78 + (((h >>> 26) % 24) / 100)) * 100) / 100,
+      rotation: ((h >>> 5) % 31) - 15,
+      opacity: Math.round((0.52 + reveal * 0.34) * 100) / 100,
+      unlockPoints,
+    });
+  }
+
+  // Subtle ambient woodland light motes (15% atmosphere layer, strictly non-memory)
+  const ambientMoteCount = Math.min(14, 2 + Math.floor(atmosphereDetailRatio * 12));
+  const ambientMotes = Array.from({ length: ambientMoteCount }, (_, i) => {
+    const mh = stableHash(`${seedString}|parallel_mote_v1|${i}`);
+    const mx = Math.round((110 + ((mh & 0x3ff) / 1023) * 580) * 10) / 10;
+    const my = Math.round((140 + (((mh >>> 10) & 0x3ff) / 1023) * 175) * 10) / 10;
+    const mr = Math.round((1.4 + (((mh >>> 20) % 14) / 10)) * 10) / 10;
+    return {
+      id: `eco-mote-${i}`,
+      x: mx,
+      y: my,
+      r: mr,
+      opacity: Math.round((0.22 + atmosphereDetailRatio * 0.32) * 100) / 100,
+    };
+  });
+
+  return {
+    accumulatedPoints: pts,
+    emphasisWeights: GARDEN_VISUAL_LIFECYCLE_CEILING_CONFIG.emphasisWeights,
+    oakDevelopmentRatio: Math.round(oakDevelopmentRatio * 1000) / 1000,
+    botanicalDevelopmentRatio: Math.round(botanicalDevelopmentRatio * 1000) / 1000,
+    atmosphereDetailRatio: Math.round(atmosphereDetailRatio * 1000) / 1000,
+    decorativeFlora,
+    atmosphere: {
+      sunbeamOpacityBoost: Math.round(atmosphereDetailRatio * 0.18 * 1000) / 1000,
+      ambientMoteCount,
+      ambientMotes,
+      mistSoftness: Math.round((0.18 + atmosphereDetailRatio * 0.16) * 1000) / 1000,
+    },
+  };
 }

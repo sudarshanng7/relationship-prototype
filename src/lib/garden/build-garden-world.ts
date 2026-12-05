@@ -203,7 +203,9 @@ export function buildGardenWorld(
         }
 
         let sourceType: GardenMemorySource["sourceType"];
-        if (ev.kind === "positive_moment") {
+        if (ev.kind === "completed_challenge") {
+          sourceType = "completed_challenge";
+        } else if (ev.kind === "positive_moment") {
           sourceType = "shared_positive";
         } else if (ev.kind === "reconnection") {
           sourceType = "completed_reconnection";
@@ -213,7 +215,11 @@ export function buildGardenWorld(
 
         const canonicalHeading = getCanonicalEventHeading(ev);
         const targetRoute =
-          ev.kind === "positive_moment" || ev.kind === "reconnection"
+          ev.kind === "completed_challenge"
+            ? `/challenge-lifecycle-preview?id=${ev.id}`
+            : ev.kind === "important_date"
+            ? `/profile?importantDateId=${ev.id}`
+            : ev.kind === "positive_moment" || ev.kind === "reconnection"
             ? `/event/${ev.id}`
             : null;
 
@@ -979,15 +985,17 @@ export function buildGardenWorld(
 
     const subBounds: BoundingBox2D[] = [];
     if (typeof gd.cx === "number" && typeof gd.cy === "number") {
-      const rx = gd.rx || 8;
-      const ry = gd.ry || 8;
+      const isDecorativeFlower = gd.type === "flower" || gd.type === "bud";
+      const rx = gd.rx || (isDecorativeFlower ? 6.5 : 8);
+      const ryTop = gd.ry || (isDecorativeFlower ? 6.5 : 8);
+      const ryBottom = gd.ry || (isDecorativeFlower ? 11.5 : 8);
       subBounds.push({
         minX: gd.cx - rx,
-        minY: gd.cy - ry,
+        minY: gd.cy - ryTop,
         maxX: gd.cx + rx,
-        maxY: gd.cy + ry,
+        maxY: gd.cy + ryBottom,
         width: rx * 2,
-        height: ry * 2,
+        height: ryTop + ryBottom,
       });
     }
     if (gd.d) subBounds.push(computeApproximatePathBounds(gd.d));

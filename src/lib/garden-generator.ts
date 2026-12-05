@@ -162,6 +162,7 @@ export type GardenCareEvent = {
   id: string;
   kind: "positive_moment" | "reconnection" | "important_date" | "completed_challenge";
   occurredAt: string;
+  introducedAt?: string | null;
   category?: string | null;
   createdAt?: string | null;
   displayTitle?: string | null;
@@ -3487,12 +3488,18 @@ export function generateGardenSVGScene(
       });
     }
 
-    // Base ground sprout
+    // Couple-seeded decorative meadow wildflower placed naturally in visible clearing
+    // (guaranteed >=40px screen-space clearance above bottom Explore controls across 360..1280 widths)
+    const sproutSide = (seed & 1) === 0 ? -1 : 1;
+    const sproutCx = Math.round(
+      Math.max(286, Math.min(514, 390 + sproutSide * (46 + (seed % 44)))) * 10
+    ) / 10;
+    const sproutCy = Math.round((356 + ((seed >>> 4) % 26)) * 10) / 10;
     groundDetails.push({
       id: "sprout-friend",
       type: "flower",
-      cx: 365,
-      cy: 432,
+      cx: sproutCx,
+      cy: sproutCy,
       color: palette.blossomSecondary,
       accentColor: palette.accentLeaf,
     });
@@ -3633,10 +3640,14 @@ export function generateGardenSVGScene(
       opacity: 0.88,
     });
 
-    // Base ground flora
+    // Couple-seeded decorative wildflowers distributed across visible left/right clearing
+    const saplingLeftCx = Math.round((294 + (seed % 48)) * 10) / 10;
+    const saplingLeftCy = Math.round((344 + ((seed >>> 3) % 30)) * 10) / 10;
+    const saplingRightCx = Math.round((444 + ((seed >>> 5) % 58)) * 10) / 10;
+    const saplingRightCy = Math.round((352 + ((seed >>> 7) % 30)) * 10) / 10;
     groundDetails.push(
-      { id: "sapling-flower-1", type: "flower", cx: 345, cy: 438, color: palette.blossomPrimary },
-      { id: "sapling-flower-2", type: "flower", cx: 455, cy: 444, color: palette.blossomSecondary }
+      { id: "sapling-flower-1", type: "flower", cx: saplingLeftCx, cy: saplingLeftCy, color: palette.blossomPrimary },
+      { id: "sapling-flower-2", type: "flower", cx: saplingRightCx, cy: saplingRightCy, color: palette.blossomSecondary }
     );
   }
 
@@ -3830,10 +3841,14 @@ export function generateGardenSVGScene(
       }
     );
 
-    // Base ground flora nestled beside root flanks
+    // Couple-seeded decorative wildflowers nestled beside root flanks in middle distance
+    const branchLeftCx = Math.round((314 + (seed % 32)) * 10) / 10;
+    const branchLeftCy = Math.round((336 + ((seed >>> 3) % 20)) * 10) / 10;
+    const branchRightCx = Math.round((446 + ((seed >>> 5) % 36)) * 10) / 10;
+    const branchRightCy = Math.round((338 + ((seed >>> 7) % 22)) * 10) / 10;
     groundDetails.push(
-      { id: "branching-flower-1", type: "flower", cx: 334, cy: 336, color: palette.blossomPrimary },
-      { id: "branching-flower-2", type: "flower", cx: 458, cy: 338, color: palette.blossomSecondary }
+      { id: "branching-flower-1", type: "flower", cx: branchLeftCx, cy: branchLeftCy, color: palette.blossomPrimary },
+      { id: "branching-flower-2", type: "flower", cx: branchRightCx, cy: branchRightCy, color: palette.blossomSecondary }
     );
   }
 
@@ -4083,18 +4098,24 @@ export function generateGardenSVGScene(
       }
     );
 
-    // Natural undergrowth grouping nestled beside root flanks and forward clearing
+    // Natural couple-seeded undergrowth grouping across middle-distance and visible foreground clearing
+    const gf1Cx = Math.round((312 + (seed % 32)) * 10) / 10;
+    const gf1Cy = Math.round((336 + ((seed >>> 2) % 16)) * 10) / 10;
+    const gf2Cx = Math.round((446 + ((seed >>> 4) % 36)) * 10) / 10;
+    const gf2Cy = Math.round((338 + ((seed >>> 6) % 18)) * 10) / 10;
+    const gf3Cx = Math.round((334 + ((seed >>> 8) % 36)) * 10) / 10;
+    const gf3Cy = Math.round((356 + ((seed >>> 10) % 22)) * 10) / 10;
     groundDetails.push(
-      { id: "ground-flower-1", type: "flower", cx: 332, cy: 336, color: palette.blossomSecondary },
-      { id: "ground-flower-2", type: "flower", cx: 456, cy: 338, color: palette.blossomSecondary },
-      { id: "ground-flower-3", type: "flower", cx: 360, cy: 354, color: palette.blossomPrimary }
+      { id: "ground-flower-1", type: "flower", cx: gf1Cx, cy: gf1Cy, color: palette.blossomSecondary },
+      { id: "ground-flower-2", type: "flower", cx: gf2Cx, cy: gf2Cy, color: palette.blossomSecondary },
+      { id: "ground-flower-3", type: "flower", cx: gf3Cx, cy: gf3Cy, color: palette.blossomPrimary }
     );
     if (isFlourishing || totalGrowthUnits >= 76) {
       groundDetails.push({
         id: "ground-flower-4",
         type: "flower",
-        cx: 428,
-        cy: 356,
+        cx: Math.round((422 + ((seed >>> 12) % 32)) * 10) / 10,
+        cy: Math.round((358 + ((seed >>> 14) % 20)) * 10) / 10,
         color: palette.blossomSecondary,
       });
     }
@@ -4102,8 +4123,8 @@ export function generateGardenSVGScene(
       groundDetails.push({
         id: "ground-flower-5",
         type: "flower",
-        cx: 495,
-        cy: 420,
+        cx: Math.round((462 + ((seed >>> 16) % 44)) * 10) / 10,
+        cy: Math.round((370 + ((seed >>> 18) % 14)) * 10) / 10,
         color: palette.blossomPrimary,
       });
     }

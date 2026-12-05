@@ -29,6 +29,7 @@ import {
   zoomCameraAroundPoint,
   focusScenicRegion,
   focusFeatureBounds,
+  clampCameraTarget,
   resolveNodeAtScreenCoordinate,
   type GardenInputMode,
   type GardenScreenHitOptions,
@@ -41,8 +42,18 @@ import {
   getPreviousMemory,
   resolveGardenWorldPresentation,
   resolveLifecycleVisualPhase,
+  resolveMvpFoundationPresentation,
+  resolveMvpFoundationMemoryMarkers,
+  resolveVisualLifecycleStage,
+  buildBotanicalMemoryClusters,
+  findClusterForMemory,
+  type BotanicalMemoryCluster,
   resolvePlantInspectionCamera,
   calculateAuthoritativeFoundation,
+  derivePainterlyCoupleDNA,
+  NEW_GROWTH_HIGHLIGHT_DURATION_MS,
+  resolveNewGrowthHighlightTarget,
+  type NewGrowthHighlightTarget,
 } from "@/lib/garden";
 import { GardenVisualizer } from "./GardenVisualizer";
 
@@ -59,6 +70,14 @@ export interface GardenExplorerProps {
   careSignals?: GardenCareSignals;
   careEvents?: GardenCareEvent[];
   initialFeatureId?: string | null;
+  newGrowthHighlightEventId?: string | null;
+  unseenNewGrowthEvents?: readonly GardenCareEvent[];
+  onNewGrowthHighlightPresented?: (
+    eventKind: GardenCareEvent["kind"],
+    sourceId: string
+  ) => Promise<boolean> | void;
+  onSelectNextUnseenNewGrowth?: (eventId: string) => void;
+  onNewGrowthHighlightComplete?: () => void;
   initialCameraMode?: GardenCameraMode;
   onClose: () => void;
 }
@@ -91,6 +110,11 @@ export function GardenExplorer({
   careSignals,
   careEvents = [],
   initialFeatureId = null,
+  newGrowthHighlightEventId = null,
+  unseenNewGrowthEvents = [],
+  onNewGrowthHighlightPresented,
+  onSelectNextUnseenNewGrowth,
+  onNewGrowthHighlightComplete,
   initialCameraMode,
   onClose,
 }: GardenExplorerProps) {
@@ -122,17 +146,20 @@ export function GardenExplorer({
     return calculateZoomBounds(CANONICAL_SCENE_BOUNDS, viewport, 0, "viewport_cover");
   }, [viewport]);
 
-  // Pure canonical camera state initialized with interactive safe viewport
+  // Pure canonical camera state initialized with viewport_cover so artwork always fills viewport
   const [cameraState, setCameraState] = useState<GardenCameraState>(() => {
-    return createCameraFromFitStrategy(CANONICAL_SCENE_BOUNDS, { width: 360, height: 480 }, "safe_viewport");
+    return createCameraFromFitStrategy(CANONICAL_SCENE_BOUNDS, { width: 360, height: 480 }, "viewport_cover");
   });
 
   const cameraStateRef = useRef<GardenCameraState>(cameraState);
-  cameraStateRef.current = cameraState;
+  useEffect(() => {
+    cameraStateRef.current = cameraState;
+  }, [cameraState]);
 
   // Selected feature / memory state
   const [selectedNode, setSelectedNode] = useState<GardenNode | null>(null);
   const [selectedMemoryIndex, setSelectedMemoryIndex] = useState<number>(-1);
+  const [activeCluster, setActiveCluster] = useState<BotanicalMemoryCluster | null>(null);
 
   // Horizontal scroll indicator state for scenic/memory strip
   const scrollViewRef = useRef<ScrollView>(null);
@@ -223,26 +250,69 @@ export function GardenExplorer({
   const canvasRef = useRef<View>(null);
   const dragStartCamera = useRef<GardenCameraState | null>(null);
   const isDraggingRef = useRef(false);
-  const initialFocusDoneRef = useRef(false);
+  const lastFocusedFeatureIdRef = useRef<string | null>(null);
+  const lastNewGrowthEventRef = useRef<string | null>(null);
+  const newGrowthTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [activeNewGrowthHighlight, setActiveNewGrowthHighlight] =
+    useState<NewGrowthHighlightTarget | null>(null);
 
   // Two-finger pinch zoom tracking refs
   const initialPinchDistanceRef = useRef<number | null>(null);
   const initialPinchCameraRef = useRef<GardenCameraState | null>(null);
   const initialPinchFocalRef = useRef<{ x: number; y: number } | null>(null);
 
+  const coupleDNA = useMemo(() => derivePainterlyCoupleDNA(seedString), [seedString]);
+
+  const mvpFoundation = useMemo(
+    () =>
+      resolveMvpFoundationPresentation(
+        typeof totalGrowthUnits === "number"
+          ? totalGrowthUnits
+          : careEvents && careEvents.length > 0
+          ? careEvents
+          : 0,
+        careGrowthUnits,
+        timeGrowthUnits
+      ),
+    [totalGrowthUnits, careGrowthUnits, timeGrowthUnits, careEvents]
+  );
+
   // Resolved presentation geometry of the world aligning camera and hit testing
   // with active structure scaling, offset, and couple DNA
   const presentationWorld = useMemo(() => {
     return resolveGardenWorldPresentation(world, {
       cropPreset: "middle_distance",
+      coupleDNA,
       mvpFoundationMemories: true,
+      careEvents,
+      totalGrowthUnits,
+      careGrowthUnits,
+      timeGrowthUnits,
     });
-  }, [world]);
+  }, [world, coupleDNA, careEvents, totalGrowthUnits, careGrowthUnits, timeGrowthUnits]);
 
   // Canonical chronological collection of explorable earned memories
   const explorableMemories = useMemo(() => {
     return getExplorableMemories(presentationWorld, careEvents);
   }, [presentationWorld, careEvents]);
+
+  const lifecycleStage = useMemo(
+    () => resolveVisualLifecycleStage(totalGrowthUnits).visualStage,
+    [totalGrowthUnits]
+  );
+
+  // Stage-aware canonical markers and botanical clusters for high-density touch accessibility
+  const botanicalClusters = useMemo(() => {
+    const markers = resolveMvpFoundationMemoryMarkers(
+      careEvents,
+      seedString,
+      totalGrowthUnits,
+      totalGrowthUnits >= 100
+        ? { stagePhase: lifecycleStage.visualAssetStage }
+        : undefined
+    );
+    return buildBotanicalMemoryClusters(markers, { clusterRadiusPx: 24 });
+  }, [careEvents, seedString, totalGrowthUnits, lifecycleStage.visualAssetStage]);
 
   // Active memory item
   const activeMemory: ExplorableMemoryItem | null = useMemo(() => {
@@ -277,10 +347,23 @@ export function GardenExplorer({
               initialLimits.minZoom,
               initialLimits.maxZoom
             );
+            const coverZoom = Math.min(
+              initialLimits.maxZoom,
+              Math.max(initialLimits.minZoom, inspectCam.zoom)
+            );
+            const clampedInspect = clampCameraTarget(
+              { x: inspectCam.targetX, y: inspectCam.targetY },
+              CANONICAL_SCENE_BOUNDS,
+              {
+                target: { x: inspectCam.targetX, y: inspectCam.targetY },
+                zoom: coverZoom,
+              },
+              nextVp
+            );
             setCameraState({
-              targetX: inspectCam.targetX,
-              targetY: inspectCam.targetY,
-              zoom: Math.min(initialLimits.maxZoom, Math.max(initialLimits.minZoom, inspectCam.zoom)),
+              targetX: clampedInspect.x,
+              targetY: clampedInspect.y,
+              zoom: coverZoom,
               viewportWidth: nextVp.width,
               viewportHeight: nextVp.height,
             });
@@ -320,7 +403,27 @@ export function GardenExplorer({
         zoomLimits.maxZoom,
         56
       );
-      setCameraState(focusedCam);
+      const coverZoom = Math.min(
+        zoomLimits.maxZoom,
+        Math.max(zoomLimits.minZoom, focusedCam.zoom)
+      );
+      // Offset targetY downward in world space so the focused element sits in the upper usable area above the bottom detail sheet
+      const panelOffsetWorld = coverZoom > 0 ? 90 / coverZoom : 0;
+      const clampedFocused = clampCameraTarget(
+        { x: focusedCam.targetX, y: focusedCam.targetY + panelOffsetWorld },
+        CANONICAL_SCENE_BOUNDS,
+        {
+          target: { x: focusedCam.targetX, y: focusedCam.targetY + panelOffsetWorld },
+          zoom: coverZoom,
+        },
+        viewport
+      );
+      setCameraState({
+        ...focusedCam,
+        zoom: coverZoom,
+        targetX: clampedFocused.x,
+        targetY: clampedFocused.y,
+      });
 
       try {
         if (mem.accessibilityLabel && AccessibilityInfo.announceForAccessibility) {
@@ -354,18 +457,105 @@ export function GardenExplorer({
     focusOnMemory(mem, targetIdx);
   }, [explorableMemories, selectedMemoryIndex, focusOnMemory]);
 
+  // Cleanup temporary new-growth highlight timer on unmount
+  useEffect(() => {
+    return () => {
+      if (newGrowthTimerRef.current) {
+        clearTimeout(newGrowthTimerRef.current);
+        newGrowthTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  // Event-specific new-growth highlight & focus handler (G.5d.1)
+  useEffect(() => {
+    if (!newGrowthHighlightEventId) {
+      lastNewGrowthEventRef.current = null;
+      if (newGrowthTimerRef.current) {
+        clearTimeout(newGrowthTimerRef.current);
+        newGrowthTimerRef.current = null;
+      }
+      return;
+    }
+    if (!hasLayout) return;
+    if (lastNewGrowthEventRef.current === newGrowthHighlightEventId) return;
+
+    const target = resolveNewGrowthHighlightTarget(
+      newGrowthHighlightEventId,
+      careEvents,
+      explorableMemories
+    );
+    if (!target) return;
+
+    const focusTimer = setTimeout(() => {
+      lastNewGrowthEventRef.current = newGrowthHighlightEventId;
+      lastFocusedFeatureIdRef.current = target.nodeId;
+      focusOnMemory(target.memory, target.memoryIndex);
+      const semanticKey = `${target.eventKind}:${target.eventId}`;
+      const containingCluster = findClusterForMemory(botanicalClusters, semanticKey);
+      setActiveCluster(
+        containingCluster && containingCluster.isGrouped ? containingCluster : null
+      );
+      setActiveNewGrowthHighlight(target);
+      void onNewGrowthHighlightPresented?.(target.eventKind, target.eventId);
+
+      if (newGrowthTimerRef.current) {
+        clearTimeout(newGrowthTimerRef.current);
+      }
+      newGrowthTimerRef.current = setTimeout(() => {
+        setActiveNewGrowthHighlight(null);
+        newGrowthTimerRef.current = null;
+        onNewGrowthHighlightComplete?.();
+      }, NEW_GROWTH_HIGHLIGHT_DURATION_MS);
+    }, 0);
+
+    return () => {
+      clearTimeout(focusTimer);
+    };
+  }, [
+    newGrowthHighlightEventId,
+    hasLayout,
+    careEvents,
+    explorableMemories,
+    focusOnMemory,
+    botanicalClusters,
+    onNewGrowthHighlightPresented,
+    onNewGrowthHighlightComplete,
+  ]);
+
+  const effectiveNewGrowthHighlight =
+    newGrowthHighlightEventId &&
+    activeNewGrowthHighlight &&
+    activeNewGrowthHighlight.eventId === newGrowthHighlightEventId
+      ? activeNewGrowthHighlight
+      : null;
+
+  const remainingUnseenEvents = useMemo(
+    () =>
+      (unseenNewGrowthEvents || []).filter(
+        (ev) => ev.id !== effectiveNewGrowthHighlight?.eventId
+      ),
+    [unseenNewGrowthEvents, effectiveNewGrowthHighlight]
+  );
+
   // Initial feature ID handler (e.g. invoked from Garden Story Player)
   useEffect(() => {
-    if (!initialFeatureId || !hasLayout || initialFocusDoneRef.current) return;
-    initialFocusDoneRef.current = true;
+    if (!initialFeatureId) {
+      lastFocusedFeatureIdRef.current = null;
+      return;
+    }
+    if (newGrowthHighlightEventId) return;
+    if (!hasLayout || lastFocusedFeatureIdRef.current === initialFeatureId) return;
     const memIdx = findMemoryIndexByNodeId(explorableMemories, initialFeatureId);
     if (memIdx >= 0) {
+      lastFocusedFeatureIdRef.current = initialFeatureId;
       focusOnMemory(explorableMemories[memIdx], memIdx);
     } else {
       const node = Object.values(presentationWorld.nodes).find(
         (n) => n.legacyFeatureId === initialFeatureId || n.id === initialFeatureId
       );
       if (node) {
+        lastFocusedFeatureIdRef.current = initialFeatureId;
         setSelectedNode(node);
         setSelectedMemoryIndex(-1);
         const cam = focusFeatureBounds(
@@ -376,12 +566,28 @@ export function GardenExplorer({
           zoomLimits.maxZoom,
           56
         );
-        setCameraState(cam);
+        const coverZoom = Math.min(
+          zoomLimits.maxZoom,
+          Math.max(zoomLimits.minZoom, cam.zoom)
+        );
+        const clampedCam = clampCameraTarget(
+          { x: cam.targetX, y: cam.targetY },
+          CANONICAL_SCENE_BOUNDS,
+          { target: { x: cam.targetX, y: cam.targetY }, zoom: coverZoom },
+          viewport
+        );
+        setCameraState({
+          ...cam,
+          zoom: coverZoom,
+          targetX: clampedCam.x,
+          targetY: clampedCam.y,
+        });
         setCameraMode("explore");
       }
     }
   }, [
     initialFeatureId,
+    newGrowthHighlightEventId,
     hasLayout,
     explorableMemories,
     focusOnMemory,
@@ -448,6 +654,17 @@ export function GardenExplorer({
           setSelectedMemoryIndex(memIdx);
           setCameraMode("memory_focus");
           const mem = explorableMemories[memIdx];
+          const eventKind =
+            mem.source.sourceType === "shared_positive"
+              ? "positive_moment"
+              : mem.source.sourceType === "completed_reconnection"
+              ? "reconnection"
+              : mem.source.sourceType;
+          const semanticKey = `${eventKind}:${mem.source.sourceId}`;
+          const containingCluster = findClusterForMemory(botanicalClusters, semanticKey);
+          setActiveCluster(
+            containingCluster && containingCluster.isGrouped ? containingCluster : null
+          );
           try {
             if (mem.accessibilityLabel && AccessibilityInfo.announceForAccessibility) {
               AccessibilityInfo.announceForAccessibility(mem.accessibilityLabel);
@@ -456,12 +673,13 @@ export function GardenExplorer({
           return;
         }
       }
+      setActiveCluster(null);
       setSelectedMemoryIndex(-1);
       if (hitNode) {
         setCameraMode("explore");
       }
     },
-    [presentationWorld, viewport, explorableMemories, resolveInputMode]
+    [presentationWorld, viewport, explorableMemories, resolveInputMode, botanicalClusters]
   );
 
   // PanResponder for mobile 1-finger pan, 2-finger pinch zoom, and pointer drag with unified threshold
@@ -670,15 +888,29 @@ export function GardenExplorer({
     );
   }, [viewport, zoomLimits]);
 
-  // Reset View to interactive safe viewport
+  // Reset View to viewport_cover camera so artwork fills 100% of viewport
   const handleResetView = useCallback(() => {
-    setCameraState(
-      createCameraFromFitStrategy(CANONICAL_SCENE_BOUNDS, viewport, "safe_viewport")
+    const coverCam = createCameraFromFitStrategy(CANONICAL_SCENE_BOUNDS, viewport, "viewport_cover");
+    const coverZoom = Math.min(
+      zoomLimits.maxZoom,
+      Math.max(zoomLimits.minZoom, coverCam.zoom)
     );
+    const clampedCover = clampCameraTarget(
+      { x: coverCam.targetX, y: coverCam.targetY },
+      CANONICAL_SCENE_BOUNDS,
+      { target: { x: coverCam.targetX, y: coverCam.targetY }, zoom: coverZoom },
+      viewport
+    );
+    setCameraState({
+      ...coverCam,
+      zoom: coverZoom,
+      targetX: clampedCover.x,
+      targetY: clampedCover.y,
+    });
     setSelectedNode(null);
     setSelectedMemoryIndex(-1);
     setCameraMode("overview");
-  }, [viewport]);
+  }, [viewport, zoomLimits]);
 
   // Focus camera on plant at permanent planting anchor without altering object world position or depth
   const handleFocusPlant = useCallback(() => {
@@ -698,14 +930,24 @@ export function GardenExplorer({
       zoomLimits.minZoom,
       zoomLimits.maxZoom
     );
+    const coverZoom = Math.min(
+      zoomLimits.maxZoom,
+      Math.max(zoomLimits.minZoom, inspectCam.zoom)
+    );
+    const clampedInspect = clampCameraTarget(
+      { x: inspectCam.targetX, y: inspectCam.targetY },
+      CANONICAL_SCENE_BOUNDS,
+      { target: { x: inspectCam.targetX, y: inspectCam.targetY }, zoom: coverZoom },
+      viewport
+    );
     setCameraState({
-      targetX: inspectCam.targetX,
-      targetY: inspectCam.targetY,
-      zoom: Math.min(zoomLimits.maxZoom, Math.max(zoomLimits.minZoom, inspectCam.zoom)),
+      targetX: clampedInspect.x,
+      targetY: clampedInspect.y,
+      zoom: coverZoom,
       viewportWidth: viewport.width,
       viewportHeight: viewport.height,
     });
-  }, [cameraMode, handleResetView, viewport, zoomLimits, totalGrowthUnits, world.totalGrowthUnits, careEvents.length]);
+  }, [cameraMode, handleResetView, viewport, zoomLimits, totalGrowthUnits, world.totalGrowthUnits, careEvents]);
   const handleInspectPlant = handleFocusPlant;
 
   // Filter available scenic regions
@@ -743,11 +985,13 @@ export function GardenExplorer({
     [presentationWorld, viewport, zoomLimits, isReduceMotion, updateScrollAvailability]
   );
 
-  // Descriptive label for decorative / landscape nodes
+  // Descriptive label for decorative / landscape / structural growth nodes
   const decorativeLabel = useMemo(() => {
     if (!selectedNode || selectedNode.isEarned) return null;
-    if (selectedNode.role === "trunk") return "Ancient Oak Trunk";
-    if (selectedNode.role === "root") return "Ancient Oak Root Base";
+    if (selectedNode.role === "trunk") {
+      return mvpFoundation.label || "Planted Acorn";
+    }
+    if (selectedNode.role === "root") return "Oak Root System";
     if (selectedNode.role === "foliage") return "Canopy Foliage";
     if (selectedNode.role === "branch") return "Living Oak Branch";
     if (selectedNode.role === "terrain_region") {
@@ -766,7 +1010,15 @@ export function GardenExplorer({
       return "Garden Pollinator Visitor";
     }
     return "Garden Feature";
-  }, [selectedNode]);
+  }, [selectedNode, mvpFoundation.label]);
+
+  const decorativeHint = useMemo(() => {
+    if (!selectedNode || selectedNode.isEarned) return null;
+    if (selectedNode.role === "trunk") {
+      return `${mvpFoundation.levelLabel} · ${mvpFoundation.supportingCopy}`;
+    }
+    return "A living part of your shared sanctuary.";
+  }, [selectedNode, mvpFoundation.levelLabel, mvpFoundation.supportingCopy]);
 
   // Theme-derived colors
   const cardBg = isLight ? "#FFFFFF" : isDim ? "#2A2232" : "#1A1420";
@@ -898,15 +1150,188 @@ export function GardenExplorer({
             exploreMode={true}
             cropPreset="middle_distance"
             highlightFeatureId={
+              effectiveNewGrowthHighlight?.nodeId ||
               activeMemory?.legacyFeatureId ||
               selectedNode?.legacyFeatureId ||
               selectedNode?.id ||
               null
             }
+            highlightVariant={
+              effectiveNewGrowthHighlight &&
+              (!activeMemory || activeMemory.nodeId === effectiveNewGrowthHighlight.nodeId)
+                ? "new_growth"
+                : "selection"
+            }
             style={styles.fullVisualizer}
           />
         </View>
       </View>
+
+      {/* 2B. Temporary Non-Blocking New-Growth Contextual Banner (G.5d.1, ~8s) */}
+      {effectiveNewGrowthHighlight && (
+        <View
+          pointerEvents="box-none"
+          style={styles.newGrowthBannerContainer}
+        >
+          <View
+            style={[
+              styles.newGrowthBanner,
+              {
+                backgroundColor: isLight
+                  ? "rgba(255, 252, 244, 0.96)"
+                  : "rgba(38, 30, 46, 0.95)",
+                borderColor: isLight ? "#E6C875" : "#C4A654",
+              },
+            ]}
+            accessibilityRole="summary"
+            accessibilityLabel={`${effectiveNewGrowthHighlight.bannerTitle}. ${effectiveNewGrowthHighlight.bannerSubtitle}`}
+          >
+            <View style={styles.newGrowthBannerTextCol}>
+              <Text
+                style={[
+                  styles.newGrowthBannerTitle,
+                  { color: isLight ? "#5B4214" : "#F5DF9C" },
+                ]}
+                numberOfLines={1}
+              >
+                ✦ {effectiveNewGrowthHighlight.bannerTitle}
+              </Text>
+              <Text
+                style={[
+                  styles.newGrowthBannerSubtitle,
+                  { color: theme.secondaryText },
+                ]}
+                numberOfLines={2}
+              >
+                {effectiveNewGrowthHighlight.bannerSubtitle}
+              </Text>
+              {remainingUnseenEvents.length > 0 && onSelectNextUnseenNewGrowth && (
+                <Pressable
+                  style={styles.newGrowthNextBtn}
+                  onPress={() => {
+                    onSelectNextUnseenNewGrowth(remainingUnseenEvents[0].id);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Discover next new element, ${remainingUnseenEvents.length} remaining`}
+                  hitSlop={6}
+                >
+                  <Text
+                    style={[
+                      styles.newGrowthNextBtnText,
+                      { color: theme.primaryAccent },
+                    ]}
+                  >
+                    +{remainingUnseenEvents.length} more new · Next ›
+                  </Text>
+                </Pressable>
+              )}
+            </View>
+            <Pressable
+              style={styles.newGrowthDismissBtn}
+              onPress={() => {
+                if (newGrowthTimerRef.current) {
+                  clearTimeout(newGrowthTimerRef.current);
+                  newGrowthTimerRef.current = null;
+                }
+                setActiveNewGrowthHighlight(null);
+                onNewGrowthHighlightComplete?.();
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Dismiss new growth notice"
+              hitSlop={8}
+            >
+              <Text style={[styles.newGrowthDismissText, { color: theme.mutedText }]}>
+                ✕
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+      )}
+
+      {/* 2C. Interactive Botanical Cluster Selector (G.5f.3 high-density touch accessibility) */}
+      {activeCluster && activeCluster.isGrouped && (
+        <View
+          style={[
+            styles.clusterPickerContainer,
+            {
+              backgroundColor: overlayBg,
+              borderColor: cardBorder,
+            },
+          ]}
+          accessibilityRole="summary"
+          accessibilityLabel={`${activeCluster.label}. Select any memory in this cluster.`}
+        >
+          <View style={styles.clusterPickerHeader}>
+            <Text
+              style={[styles.clusterPickerTitle, { color: theme.primaryText }]}
+              numberOfLines={1}
+            >
+              🌿 {activeCluster.label}
+            </Text>
+            <Pressable
+              onPress={() => setActiveCluster(null)}
+              accessibilityRole="button"
+              accessibilityLabel="Close cluster selector"
+              hitSlop={8}
+            >
+              <Text style={{ color: theme.mutedText, fontSize: 13, fontWeight: "600" }}>
+                ✕
+              </Text>
+            </Pressable>
+          </View>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.clusterPickerChips}
+          >
+            {activeCluster.members.map((member) => {
+              const memberIdx = explorableMemories.findIndex(
+                (m) => m.source.sourceId === member.sourceId
+              );
+              const memberItem = memberIdx >= 0 ? explorableMemories[memberIdx] : null;
+              const isSelected = memberIdx >= 0 && memberIdx === selectedMemoryIndex;
+              return (
+                <Pressable
+                  key={member.semanticKey}
+                  style={[
+                    styles.clusterMemberChip,
+                    {
+                      backgroundColor: isSelected
+                        ? theme.primaryAccent
+                        : isLight
+                        ? "rgba(244, 241, 249, 0.96)"
+                        : "rgba(44, 36, 56, 0.96)",
+                      borderColor: isSelected ? theme.primaryAccent : cardBorder,
+                    },
+                  ]}
+                  onPress={() => {
+                    if (memberItem && memberIdx >= 0) {
+                      focusOnMemory(memberItem, memberIdx);
+                    }
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    memberItem
+                      ? `Select ${memberItem.source.canonicalHeading}`
+                      : `Select memory ${member.sourceId}`
+                  }
+                >
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      fontWeight: "600",
+                      color: isSelected ? "#FFFFFF" : theme.primaryText,
+                    }}
+                    numberOfLines={1}
+                  >
+                    {memberItem?.source.canonicalHeading || "Shared memory"}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        </View>
+      )}
 
       {/* 3. Floating Zoom Controls (+ / -) */}
       <View
@@ -1257,7 +1682,7 @@ export function GardenExplorer({
                     { color: isLight ? "#2D5A3A" : "#82C194" },
                   ]}
                 >
-                  BOTANICAL FEATURE
+                  {selectedNode.role === "trunk" ? "GROWTH STAGE" : "BOTANICAL FEATURE"}
                 </Text>
               </View>
               {selectedNode.scenicRegion && (
@@ -1288,7 +1713,7 @@ export function GardenExplorer({
               {decorativeLabel}
             </Text>
             <Text style={[styles.featureHint, { color: theme.secondaryText }]}>
-              A living part of your shared sanctuary.
+              {decorativeHint}
             </Text>
           </View>
         </View>
@@ -1618,5 +2043,97 @@ const styles = StyleSheet.create({
   },
   memoryActionPlaceholder: {
     flex: 1,
+  },
+  newGrowthBannerContainer: {
+    position: "absolute",
+    top: 66,
+    left: 12,
+    right: 64,
+    zIndex: 18,
+  },
+  newGrowthBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 8,
+    paddingHorizontal: 11,
+    borderRadius: 12,
+    borderWidth: 1,
+    gap: 8,
+    shadowColor: "#000",
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 3,
+  },
+  newGrowthBannerTextCol: {
+    flex: 1,
+    gap: 2,
+  },
+  newGrowthBannerTitle: {
+    fontSize: 12,
+    fontWeight: "700",
+    letterSpacing: 0.2,
+  },
+  newGrowthBannerSubtitle: {
+    fontSize: 11,
+    lineHeight: 15,
+  },
+  newGrowthDismissBtn: {
+    width: 24,
+    height: 24,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  newGrowthDismissText: {
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  newGrowthNextBtn: {
+    marginTop: 4,
+    alignSelf: "flex-start",
+  },
+  newGrowthNextBtnText: {
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  clusterPickerContainer: {
+    position: "absolute",
+    left: 14,
+    right: 68,
+    bottom: 158,
+    borderRadius: 14,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    gap: 8,
+    zIndex: 18,
+    shadowColor: "#000",
+    shadowOpacity: 0.14,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 4,
+  },
+  clusterPickerHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  clusterPickerTitle: {
+    fontSize: 12,
+    fontWeight: "700",
+    flex: 1,
+  },
+  clusterPickerChips: {
+    flexDirection: "row",
+    gap: 6,
+    paddingRight: 6,
+  },
+  clusterMemberChip: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 999,
+    borderWidth: 1,
+    maxWidth: 180,
   },
 });

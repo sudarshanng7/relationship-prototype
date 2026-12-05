@@ -16,10 +16,15 @@
 
 import {
   type CanonicalStageKeyOrBeginning,
+  type EarlyLifeSubphaseKey,
+  EARLY_LIFE_PLANT_BOUNDS,
   getEligiblePainterlyAssetForStage,
   isPainterlyAvailableForStage,
   resolveCanonicalStageKey,
+  resolveVisualLifecycleStage,
+  resolveMvpMarkerBoundsSpec,
   resolveMvpFoundationMemoryMarkers,
+  resolveMvpFoundationPresentation,
   resolveMvpFoundationUnits,
 } from "./stage-contracts";
 import type { GardenCareEvent } from "../garden-generator";
@@ -38,13 +43,16 @@ import type {
   TreeCompositionPresetName,
 } from "./world-types";
 import {
+  EARLY_LIFE_PREVIEW_TARGET_SLOTS,
   STAGE_STRUCTURAL_ASSET_SLOTS,
   TREE_COMPOSITION_PRESETS,
   adaptCanonicalAnchorToPainterly,
+  isCanonicalBranchingAssetKey,
+  isCanonicalMatureAssetKey,
+  isCanonicalSaplingAssetKey,
 } from "./asset-manifest";
 import type { PainterlyCoupleDNA } from "./couple-dna";
 
-export type { GardenRendererMode, BotanicalAttachmentTarget } from "./world-types";
 
 export const DEFAULT_GARDEN_RENDERER_MODE: GardenRendererMode =
   "painterly_when_eligible";
@@ -571,6 +579,257 @@ export function resolveFeaturePresentationGeometry(
   };
 }
 
+export interface EarlyLifeRasterRect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  growthScale: number;
+  meaningfulLocalBounds: BoundingBox2D;
+}
+
+/**
+ * Resolves the exact local-space raster image rect and meaningful non-transparent
+ * pixel bounds for early-life structural oak subphases, shared between
+ * PainterlyTreeStructure and presentation-world geometry resolution.
+ */
+export function resolveEarlyLifeRasterRect(
+  subphaseKey: EarlyLifeSubphaseKey | null | undefined,
+  foundationLevelProgress?: number
+): EarlyLifeRasterRect | null {
+  if (!subphaseKey || subphaseKey === "small_sapling") {
+    return null;
+  }
+  const slot = EARLY_LIFE_PREVIEW_TARGET_SLOTS[subphaseKey];
+  const cal = slot?.calibrationTransform;
+  if (!slot?.fileExists || slot.status !== "development_preview" || !cal) {
+    return null;
+  }
+
+  const boundedProgress = Math.max(0, Math.min(1, foundationLevelProgress ?? 1));
+  const growthScale =
+    subphaseKey === "planted_acorn"
+      ? 0.94 + boundedProgress * 0.06
+      : subphaseKey === "emerging_shoot"
+      ? 0.82 + boundedProgress * 0.18
+      : 0.84 + boundedProgress * 0.16;
+
+  const left = 390.4 - slot.sourceContactPoint.x * cal.scale * growthScale;
+  const top = 441.0 - slot.sourceContactPoint.y * cal.scale * growthScale;
+  const width = slot.sourceDimensions.width * cal.scale * growthScale;
+  const height = slot.sourceDimensions.height * cal.scale * growthScale;
+
+  const ab = slot.meaningfulAlphaBounds;
+  const minX = 390.4 - (slot.sourceContactPoint.x - ab.minX) * cal.scale * growthScale;
+  const maxX = 390.4 + (ab.maxX - slot.sourceContactPoint.x) * cal.scale * growthScale;
+  const minY = 441.0 - (slot.sourceContactPoint.y - ab.minY) * cal.scale * growthScale;
+  const maxY = 441.0 + (ab.maxY - slot.sourceContactPoint.y) * cal.scale * growthScale;
+
+  return {
+    left,
+    top,
+    width,
+    height,
+    growthScale,
+    meaningfulLocalBounds: {
+      minX,
+      minY,
+      maxX,
+      maxY,
+      width: Math.max(0.1, maxX - minX),
+      height: Math.max(0.1, maxY - minY),
+    },
+  };
+}
+
+export interface ResolvedStructuralOakPresentation {
+  subphaseKey: EarlyLifeSubphaseKey | null;
+  localBounds: BoundingBox2D;
+  localRootBounds: BoundingBox2D;
+  worldBounds: BoundingBox2D;
+  worldAnchor: Point2D;
+  worldRootBounds: BoundingBox2D;
+  worldRootAnchor: Point2D;
+  transform: TreePresentationTransform;
+}
+
+function projectLocalBoundsByTreeTransform(
+  bounds: BoundingBox2D,
+  transform: TreePresentationTransform
+): BoundingBox2D {
+  const rad = ((transform.rotation || 0) * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  const corners: Point2D[] = [
+    { x: bounds.minX, y: bounds.minY },
+    { x: bounds.maxX, y: bounds.minY },
+    { x: bounds.minX, y: bounds.maxY },
+    { x: bounds.maxX, y: bounds.maxY },
+  ].map((pt) => {
+    const rx = rad !== 0 ? pt.x * cos - pt.y * sin : pt.x;
+    const ry = rad !== 0 ? pt.x * sin + pt.y * cos : pt.y;
+    return {
+      x: transform.offsetX + rx * transform.totalScale,
+      y: transform.offsetY + ry * transform.totalScale,
+    };
+  });
+
+  const minX = Math.round(Math.min(...corners.map((c) => c.x)) * 10) / 10;
+  const maxX = Math.round(Math.max(...corners.map((c) => c.x)) * 10) / 10;
+  const minY = Math.round(Math.min(...corners.map((c) => c.y)) * 10) / 10;
+  const maxY = Math.round(Math.max(...corners.map((c) => c.y)) * 10) / 10;
+
+  return {
+    minX,
+    minY,
+    maxX,
+    maxY,
+    width: Math.round((maxX - minX) * 10) / 10,
+    height: Math.round((maxY - minY) * 10) / 10,
+  };
+}
+
+/**
+ * Resolves the exact structural oak geometry (bounds & center anchor) in both
+ * local structure space and final presented world space so rendering, hit testing,
+ * and selection highlighting operate on identical coordinates.
+ */
+export function resolveStructuralOakPresentationGeometry(options?: {
+  stageKey?: CanonicalStageKeyOrBeginning;
+  structuralAssetKey?: string | null;
+  subphaseKey?: EarlyLifeSubphaseKey | null;
+  foundationLevelProgress?: number;
+  mvpFoundationMemories?: boolean;
+  totalGrowthUnits?: number;
+  careGrowthUnits?: number;
+  timeGrowthUnits?: number;
+  careEvents?: GardenCareEvent[];
+  cropPreset?: TreeCompositionPresetName;
+  calibrationTransform?: {
+    x?: number;
+    y?: number;
+    scale?: number;
+    rotation?: number;
+  };
+  coupleDNA?: PainterlyCoupleDNA;
+}): ResolvedStructuralOakPresentation | null {
+  const stageKey = options?.stageKey ?? "beginning";
+  const foundation = options?.mvpFoundationMemories
+    ? resolveMvpFoundationPresentation(
+        typeof options?.totalGrowthUnits === "number"
+          ? options.totalGrowthUnits
+          : options?.careEvents && options.careEvents.length > 0
+          ? options.careEvents
+          : 0,
+        options?.careGrowthUnits,
+        options?.timeGrowthUnits
+      )
+    : null;
+
+  const effectiveSubphase: EarlyLifeSubphaseKey | null =
+    options?.subphaseKey ??
+    foundation?.subphaseKey ??
+    (stageKey === "beginning"
+      ? "planted_acorn"
+      : stageKey === "first_seedling"
+      ? (options?.totalGrowthUnits ?? 0) <= 8
+        ? "emerging_shoot"
+        : "small_seedling"
+      : stageKey === "tender_sapling"
+      ? "small_sapling"
+      : null);
+
+  const effectiveProgress =
+    options?.foundationLevelProgress ?? foundation?.levelProgress;
+
+  let localBounds: BoundingBox2D | null = null;
+  let localRootBounds: BoundingBox2D = {
+    minX: 386.4,
+    minY: 439.5,
+    maxX: 394.4,
+    maxY: 442.5,
+    width: 8.0,
+    height: 3.0,
+  };
+
+  if (
+    !effectiveSubphase &&
+    (stageKey === "garden_in_bloom" ||
+      isCanonicalMatureAssetKey(options?.structuralAssetKey))
+  ) {
+    localBounds = STAGE_STRUCTURAL_ASSET_SLOTS.garden_in_bloom.structuralBounds;
+    localRootBounds = STAGE_STRUCTURAL_ASSET_SLOTS.garden_in_bloom.rootBounds;
+  } else if (
+    !effectiveSubphase &&
+    stageKey === "branching_out" &&
+    isCanonicalBranchingAssetKey(options?.structuralAssetKey)
+  ) {
+    localBounds = STAGE_STRUCTURAL_ASSET_SLOTS.branching_out.structuralBounds;
+    localRootBounds = STAGE_STRUCTURAL_ASSET_SLOTS.branching_out.rootBounds;
+  } else if (
+    effectiveSubphase === "small_sapling" ||
+    isCanonicalSaplingAssetKey(options?.structuralAssetKey)
+  ) {
+    localBounds = STAGE_STRUCTURAL_ASSET_SLOTS.tender_sapling.structuralBounds;
+    localRootBounds = STAGE_STRUCTURAL_ASSET_SLOTS.tender_sapling.rootBounds;
+  } else if (effectiveSubphase) {
+    const raster = resolveEarlyLifeRasterRect(effectiveSubphase, effectiveProgress);
+    if (raster) {
+      localBounds = raster.meaningfulLocalBounds;
+    } else if (effectiveSubphase === "planted_acorn") {
+      localBounds = {
+        minX: 384.0,
+        minY: 435.0,
+        maxX: 396.5,
+        maxY: 443.5,
+        width: 12.5,
+        height: 8.5,
+      };
+    } else if (effectiveSubphase === "emerging_shoot") {
+      localBounds = {
+        minX: 384.0,
+        minY: 411.0,
+        maxX: 396.5,
+        maxY: 442.0,
+        width: 12.5,
+        height: 31.0,
+      };
+    } else {
+      localBounds = EARLY_LIFE_PLANT_BOUNDS.small_seedling.localBounds;
+    }
+  }
+
+  if (!localBounds) {
+    return null;
+  }
+
+  const transform = resolveTreePresentationTransform({
+    cropPreset: options?.cropPreset,
+    calibrationTransform: options?.calibrationTransform,
+    coupleDNA: options?.coupleDNA,
+  });
+
+  const worldBounds = projectLocalBoundsByTreeTransform(localBounds, transform);
+  const worldRootBounds = projectLocalBoundsByTreeTransform(localRootBounds, transform);
+
+  return {
+    subphaseKey: effectiveSubphase,
+    localBounds,
+    localRootBounds,
+    worldBounds,
+    worldAnchor: {
+      x: Math.round(((worldBounds.minX + worldBounds.maxX) / 2) * 10) / 10,
+      y: Math.round(((worldBounds.minY + worldBounds.maxY) / 2) * 10) / 10,
+    },
+    worldRootBounds,
+    worldRootAnchor: {
+      x: Math.round(((worldRootBounds.minX + worldRootBounds.maxX) / 2) * 10) / 10,
+      y: Math.round(((worldRootBounds.minY + worldRootBounds.maxY) / 2) * 10) / 10,
+    },
+    transform,
+  };
+}
+
 /**
  * Resolves a GardenWorld by projecting every node's worldBounds and anchorPoint
  * into the resolved presentation geometry of the active structure.
@@ -589,6 +848,12 @@ export function resolveGardenWorldPresentation(
     stageKey?: CanonicalStageKeyOrBeginning;
     structuralAssetKey?: string | null;
     mvpFoundationMemories?: boolean;
+    careEvents?: GardenCareEvent[];
+    subphaseKey?: EarlyLifeSubphaseKey | null;
+    foundationLevelProgress?: number;
+    totalGrowthUnits?: number;
+    careGrowthUnits?: number;
+    timeGrowthUnits?: number;
   }
 ): GardenWorld {
   if (!world || !world.nodes) return world;
@@ -602,9 +867,60 @@ export function resolveGardenWorldPresentation(
         )
       : "branching_out");
 
+  const structuralOakGeom = resolveStructuralOakPresentationGeometry({
+    stageKey,
+    structuralAssetKey: options?.structuralAssetKey,
+    subphaseKey: options?.subphaseKey,
+    foundationLevelProgress: options?.foundationLevelProgress,
+    mvpFoundationMemories: options?.mvpFoundationMemories,
+    totalGrowthUnits: options?.totalGrowthUnits ?? world.totalGrowthUnits,
+    careGrowthUnits: options?.careGrowthUnits ?? world.careGrowthUnits,
+    timeGrowthUnits: options?.timeGrowthUnits ?? world.timeGrowthUnits,
+    careEvents: options?.careEvents,
+    cropPreset: options?.cropPreset,
+    calibrationTransform: options?.calibrationTransform,
+    coupleDNA: options?.coupleDNA,
+  });
+
   const resolvedNodes: Record<string, GardenNode> = {};
 
   for (const [nodeId, node] of Object.entries(world.nodes)) {
+    // In bounded MVP painterly presentation, PainterlyTreeStructure renders the unified
+    // early-life/stage structure rather than legacy procedural bark/root/stem foliage strokes.
+    if (
+      options?.mvpFoundationMemories &&
+      !node.isEarned &&
+      (node.id.startsWith("tree-bark-texture-") ||
+        node.id.startsWith("tree-root-") ||
+        node.id.startsWith("tree-branch-") ||
+        node.id.startsWith("canopy-shadow-") ||
+        node.id.startsWith("canopy-highlight-") ||
+        node.id.startsWith("structural:foliage:"))
+    ) {
+      continue;
+    }
+
+    if (structuralOakGeom && (node.id === "tree-trunk" || node.id === "tree-root")) {
+      const targetBounds =
+        node.id === "tree-root"
+          ? structuralOakGeom.worldRootBounds
+          : structuralOakGeom.worldBounds;
+      const targetAnchor =
+        node.id === "tree-root"
+          ? structuralOakGeom.worldRootAnchor
+          : structuralOakGeom.worldAnchor;
+
+      resolvedNodes[nodeId] = {
+        ...node,
+        anchorPoint: targetAnchor,
+        worldBounds: targetBounds,
+        isCanopyAttached: true,
+        isGroundAttached: false,
+        isRootAttached: node.id === "tree-root",
+      };
+      continue;
+    }
+
     const role =
       node.role === "bud_blossom_fruit"
         ? "blossom"
@@ -646,19 +962,25 @@ export function resolveGardenWorldPresentation(
       continue;
     }
 
-    const halfW = (node.worldBounds.width / 2) * geom.scale;
-    const halfH = (node.worldBounds.height / 2) * geom.scale;
+    const relMinX = (node.worldBounds.minX - anchor.x) * geom.scale;
+    const relMaxX = (node.worldBounds.maxX - anchor.x) * geom.scale;
+    const relMinY = (node.worldBounds.minY - anchor.y) * geom.scale;
+    const relMaxY = (node.worldBounds.maxY - anchor.y) * geom.scale;
+    const minX = Math.round((geom.x + relMinX) * 10) / 10;
+    const maxX = Math.round((geom.x + relMaxX) * 10) / 10;
+    const minY = Math.round((geom.y + relMinY) * 10) / 10;
+    const maxY = Math.round((geom.y + relMaxY) * 10) / 10;
 
     const updatedNode = {
       ...node,
       anchorPoint: { x: geom.x, y: geom.y },
       worldBounds: {
-        minX: Math.round((geom.x - halfW) * 10) / 10,
-        minY: Math.round((geom.y - halfH) * 10) / 10,
-        maxX: Math.round((geom.x + halfW) * 10) / 10,
-        maxY: Math.round((geom.y + halfH) * 10) / 10,
-        width: Math.round(halfW * 2 * 10) / 10,
-        height: Math.round(halfH * 2 * 10) / 10,
+        minX,
+        minY,
+        maxX,
+        maxY,
+        width: Math.round((maxX - minX) * 10) / 10,
+        height: Math.round((maxY - minY) * 10) / 10,
       },
       isCanopyAttached: geom.isCanopyAttached,
       isGroundAttached: geom.isGroundAttached,
@@ -678,54 +1000,111 @@ export function resolveGardenWorldPresentation(
   }
 
   const resolvedGroups: Record<string, EarnedFeatureGroup> = {};
-  if (options?.mvpFoundationMemories && world.earnedFeatureGroups) {
-    const markerEvents: GardenCareEvent[] = Object.values(
-      world.earnedFeatureGroups
-    ).map((group) => ({
-      id: group.sourceEvent.id,
-      kind: group.sourceEvent.kind,
-      occurredAt: group.sourceEvent.authoritativeTimestamp || "",
-      createdAt: group.sourceEvent.authoritativeTimestamp || null,
-    }));
+  if (options?.mvpFoundationMemories && (options?.careEvents?.length || world.earnedFeatureGroups)) {
+    const markerEvents: GardenCareEvent[] =
+      options?.careEvents && options.careEvents.length > 0
+        ? options.careEvents
+        : Object.values(world.earnedFeatureGroups || {}).map((group) => ({
+            id: group.sourceEvent.id,
+            kind: group.sourceEvent.kind,
+            occurredAt: group.sourceEvent.authoritativeTimestamp || "",
+            createdAt: group.sourceEvent.authoritativeTimestamp || null,
+          }));
+    const effectiveGrowthUnits =
+      typeof options?.totalGrowthUnits === "number"
+        ? options.totalGrowthUnits
+        : world.totalGrowthUnits;
+    const markerUnits =
+      effectiveGrowthUnits > 100
+        ? effectiveGrowthUnits
+        : resolveMvpFoundationUnits(
+            world.totalGrowthUnits,
+            world.careGrowthUnits,
+            world.timeGrowthUnits
+          );
+    const markerStagePhase =
+      markerUnits >= 100
+        ? resolveVisualLifecycleStage(markerUnits).visualStage.visualAssetStage
+        : undefined;
     const markers = resolveMvpFoundationMemoryMarkers(
       markerEvents,
       world.seedString,
-      resolveMvpFoundationUnits(
-        world.totalGrowthUnits,
-        world.careGrowthUnits,
-        world.timeGrowthUnits
-      )
+      markerUnits,
+      markerStagePhase ? { stagePhase: markerStagePhase } : undefined
     );
 
     for (const marker of markers) {
-      const group = world.earnedFeatureGroups[marker.semanticKey];
-      const primaryId = group?.nodeIds[0];
-      const primaryNode = primaryId ? resolvedNodes[primaryId] : null;
-      if (!group || !primaryId || !primaryNode) continue;
+      const existingGroup = world.earnedFeatureGroups[marker.semanticKey];
+      const primaryId = existingGroup?.nodeIds[0] || `earned:${marker.semanticKey}`;
+      const existingNode = resolvedNodes[primaryId];
 
-      const isSaplingLeaf = marker.visualKind === "sapling_leaf";
-      const boundsWidth = isSaplingLeaf ? 5.2 : 9.0;
-      const boundsHeight = isSaplingLeaf ? 4.8 : 7.0;
-      const halfW = boundsWidth / 2;
-
-      resolvedNodes[primaryId] = {
-        ...primaryNode,
-        anchorPoint: { x: marker.x, y: marker.y },
-        worldBounds: {
-          minX: marker.x - halfW,
-          minY: isSaplingLeaf ? marker.y - 4.8 : marker.y - 3.5,
-          maxX: marker.x + halfW,
-          maxY: isSaplingLeaf ? marker.y + 0.5 : marker.y + 3.5,
-          width: boundsWidth,
-          height: boundsHeight,
-        },
-        attachmentTarget: marker.attachment === "tree" ? "canopy" : "terrain",
-        scenicRegion: marker.attachment === "tree" ? "crown" : "root_grove",
-        isCanopyAttached: marker.attachment === "tree",
-        isGroundAttached: marker.attachment === "ground",
-        isRootAttached: false,
-        mvpMemoryVisualKind: marker.visualKind,
+      const markerScale = marker.scale || 1;
+      const spec = resolveMvpMarkerBoundsSpec(marker.visualKind, markerScale);
+      const halfW = spec.width / 2;
+      const halfH = spec.height / 2;
+      const centerY = marker.y + spec.centerOffsetY;
+      const worldBounds = {
+        minX: Math.round((marker.x - halfW) * 10) / 10,
+        minY: Math.round((centerY - halfH) * 10) / 10,
+        maxX: Math.round((marker.x + halfW) * 10) / 10,
+        maxY: Math.round((centerY + halfH) * 10) / 10,
+        width: spec.width,
+        height: spec.height,
       };
+
+      if (existingGroup && existingNode) {
+        resolvedNodes[primaryId] = {
+          ...existingNode,
+          anchorPoint: { x: marker.x, y: marker.y },
+          worldBounds,
+          depthLayer: Math.max(existingNode.depthLayer ?? 0, 50),
+          attachmentTarget: marker.attachment === "tree" ? "canopy" : "terrain",
+          scenicRegion: marker.attachment === "tree" ? "crown" : "root_grove",
+          isCanopyAttached: marker.attachment === "tree",
+          isGroundAttached: marker.attachment === "ground",
+          isRootAttached: false,
+          mvpMemoryVisualKind: marker.visualKind,
+        };
+      } else {
+        const synthesizedSourceEvent = existingGroup?.sourceEvent ?? {
+          id: marker.sourceId,
+          kind: marker.kind,
+          semanticKey: marker.semanticKey,
+          authoritativeTimestamp: "",
+          growthUnits: 1,
+        };
+        const synthesizedNode: any = {
+          id: primaryId,
+          role: marker.attachment === "tree" ? "blossom" : "moss",
+          kind: marker.visualKind,
+          isEarned: true,
+          semanticKey: marker.semanticKey,
+          legacyFeatureId: existingGroup?.nodeIds?.[0] ?? primaryId,
+          anchorPoint: { x: marker.x, y: marker.y },
+          worldBounds,
+          depthLayer: 50,
+          attachmentTarget: marker.attachment === "tree" ? "canopy" : "terrain",
+          scenicRegion: marker.attachment === "tree" ? "crown" : "root_grove",
+          isCanopyAttached: marker.attachment === "tree",
+          isGroundAttached: marker.attachment === "ground",
+          isRootAttached: false,
+          mvpMemoryVisualKind: marker.visualKind,
+          sourceEvent: synthesizedSourceEvent,
+          sourceMemory: existingGroup?.sourceMemory,
+        };
+        resolvedNodes[primaryId] = synthesizedNode;
+        resolvedGroups[marker.semanticKey] = {
+          ...(existingGroup ?? {
+            semanticKey: marker.semanticKey,
+            sourceEvent: synthesizedSourceEvent,
+            primaryFeatureId: primaryId,
+            nodeIds: [primaryId],
+          }),
+          nodeIds: existingGroup?.nodeIds?.length ? existingGroup.nodeIds : [primaryId],
+          anchor: { x: marker.x, y: marker.y },
+          bounds: worldBounds,
+        };
+      }
     }
   }
 

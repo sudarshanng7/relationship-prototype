@@ -14,3 +14,4 @@ export * from "./renderer-config";
 export * from "./couple-dna";
 export * from "./ambient-life";
 export * from "./explorable-memories";
+export * from "./new-growth-highlight";
